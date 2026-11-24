@@ -230,11 +230,14 @@ public class InvoicePdfGeneratorService {
             document.add(infoTable);
             document.add(new Paragraph(" "));
 
+            int rentalDays = resolveRentalDays(booking);
+            String rentalDurationDisplay = rentalDays + " Day" + (rentalDays > 1 ? "s" : "");
+
             // 3. Scenario 2 (Confirmed Specifications) & Scenario 3 (Final Odometer Telemetry)
             if (scenario == 2) {
-                PdfPTable specTable = new PdfPTable(4);
+                PdfPTable specTable = new PdfPTable(5);
                 specTable.setWidthPercentage(100);
-                specTable.setWidths(new float[]{25, 25, 25, 25});
+                specTable.setWidths(new float[]{20, 20, 20, 20, 20});
 
                 String tripTypeDisplay = (booking.getTripType() != null ? booking.getTripType() : "ONE_WAY").replace("_", " ");
                 Integer pkgKm = resolveBookedDistanceKm(booking);
@@ -247,6 +250,7 @@ public class InvoicePdfGeneratorService {
 
                 addTelemetryCell(specTable, "SERVICE TYPE", tripTypeDisplay, borderColor, lightBg);
                 addTelemetryCell(specTable, "INCLUDED PACKAGE", pkgVal, borderColor, lightBg);
+                addTelemetryCell(specTable, "RENTAL DURATION", rentalDurationDisplay, borderColor, lightBg);
                 addTelemetryCell(specTable, "PICKUP SCHEDULE", pickupTimeVal, borderColor, lightBg);
                 addTelemetryCell(specTable, "EXTRA KM RATE", extraRateVal, borderColor, lightBg);
 
@@ -289,7 +293,7 @@ public class InvoicePdfGeneratorService {
             int sNo = 1;
 
             // Row 1: Base Rental Duty (Package minus customer addons)
-            addTableRow(itemsTable, String.valueOf(sNo++), "Intercity Chauffeur Passenger Rental (" + cleanCity(pickupCity) + " to " + cleanCity(dropCity) + ")", "9966", "1 Trip", "Rs " + formatCurrency(baseRentalFare), normalFont, normalFont, metaFont, normalFont, normalBoldFont, borderColor);
+            addTableRow(itemsTable, String.valueOf(sNo++), "Intercity Chauffeur Passenger Rental (" + cleanCity(pickupCity) + " to " + cleanCity(dropCity) + ")", "9966", rentalDurationDisplay, "Rs " + formatCurrency(baseRentalFare), normalFont, normalFont, metaFont, normalFont, normalBoldFont, borderColor);
 
             // Customer Selected Add-ons (Visible across ALL Scenarios 1, 2, 3)
             for (BookingAddonItem a : addons) {
@@ -591,5 +595,34 @@ public class InvoicePdfGeneratorService {
             }
         }
         return null;
+    }
+
+    private int resolveRentalDays(Booking booking) {
+        if (booking == null) return 1;
+        if (booking.getSpecialInstructions() != null) {
+            java.util.regex.Matcher dm = java.util.regex.Pattern.compile("(?:Rental Days:\\s*|\\()(\\d+)\\s*Days?", java.util.regex.Pattern.CASE_INSENSITIVE)
+                    .matcher(booking.getSpecialInstructions());
+            if (dm.find()) {
+                try {
+                    return Integer.parseInt(dm.group(1));
+                } catch (Exception ignored) {}
+            }
+        }
+        if (booking.getDropAddress() != null) {
+            java.util.regex.Matcher dm = java.util.regex.Pattern.compile("(\\d+)\\s*Days?", java.util.regex.Pattern.CASE_INSENSITIVE)
+                    .matcher(booking.getDropAddress());
+            if (dm.find()) {
+                try {
+                    return Integer.parseInt(dm.group(1));
+                } catch (Exception ignored) {}
+            }
+        }
+        if (booking.getReturnDateTime() != null && booking.getPickupDateTime() != null) {
+            long diffDays = java.time.temporal.ChronoUnit.DAYS.between(booking.getPickupDateTime().toLocalDate(), booking.getReturnDateTime().toLocalDate());
+            if (diffDays > 0) {
+                return (int) diffDays;
+            }
+        }
+        return 1;
     }
 }

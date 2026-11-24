@@ -1,5 +1,6 @@
 package com.grabrentals.customer.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -41,8 +42,10 @@ public class BookingCreateRequest {
     private String dropAddress;
 
     @NotNull(message = "Pickup date and time is required")
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm[:ss]")
     private LocalDateTime pickupDateTime;
 
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm[:ss]")
     private LocalDateTime returnDateTime;
 
     @NotBlank(message = "Vehicle category is required")
@@ -83,6 +86,12 @@ public class BookingCreateRequest {
     private Integer petCount;
     private BigDecimal petCharge;
     private BigDecimal vendorPetPayout;
+
+    // Dynamic tariff calculation parameters:
+    private BigDecimal ratePerKm;
+    private BigDecimal driverBata;
+    private Integer rentalDays;
+    private Double distanceKm;
 
     // Optional direct assignment by admin/operations:
     private java.util.UUID assignedVehicleId;

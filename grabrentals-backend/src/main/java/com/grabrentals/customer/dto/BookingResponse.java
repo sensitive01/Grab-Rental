@@ -126,6 +126,7 @@ public class BookingResponse {
 
     // Customer Booked Route Distance
     private Integer distanceKm;
+    private Integer rentalDays;
     private java.util.List<BookingAddonItem> addons;
 
     public static BookingResponse fromEntity(Booking b) {
@@ -133,6 +134,7 @@ public class BookingResponse {
 
         // Extract customer-side route distance from special_instructions or actual_km
         Integer dist = null;
+        Integer days = null;
         BigDecimal extractedRate = b.getExtraKmRate();
         if (b.getSpecialInstructions() != null) {
             java.util.regex.Matcher mDist = java.util.regex.Pattern.compile("Distance:\\s*(\\d+(\\.\\d+)?)\\s*km", java.util.regex.Pattern.CASE_INSENSITIVE)
@@ -140,6 +142,14 @@ public class BookingResponse {
             if (mDist.find()) {
                 try {
                     dist = (int) Math.round(Double.parseDouble(mDist.group(1)));
+                } catch (Exception ignored) {}
+            }
+
+            java.util.regex.Matcher mDays = java.util.regex.Pattern.compile("(?:Rental Days:\\s*|\\()(\\d+)\\s*Days?", java.util.regex.Pattern.CASE_INSENSITIVE)
+                    .matcher(b.getSpecialInstructions());
+            if (mDays.find()) {
+                try {
+                    days = Integer.parseInt(mDays.group(1));
                 } catch (Exception ignored) {}
             }
 
@@ -157,6 +167,24 @@ public class BookingResponse {
             dist = (int) Math.round(b.getActualKm());
         }
 
+        if (days == null && b.getDropAddress() != null) {
+            java.util.regex.Matcher dm = java.util.regex.Pattern.compile("(\\d+)\\s*Days?", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(b.getDropAddress());
+            if (dm.find()) {
+                try {
+                    days = Integer.parseInt(dm.group(1));
+                } catch (Exception ignored) {}
+            }
+        }
+        if (days == null && b.getReturnDateTime() != null && b.getPickupDateTime() != null) {
+            long diffDays = java.time.temporal.ChronoUnit.DAYS.between(b.getPickupDateTime().toLocalDate(), b.getReturnDateTime().toLocalDate());
+            if (diffDays > 0) {
+                days = (int) diffDays;
+            }
+        }
+        if (days == null || days < 1) {
+            days = 1;
+        }
+
         String resolvedPaymentStatus = b.getPaymentStatus();
         if (b.getStatus() == BookingStatus.COMPLETED) {
             if ("UNDER_REVIEW".equalsIgnoreCase(resolvedPaymentStatus) || resolvedPaymentStatus == null || "PENDING".equalsIgnoreCase(resolvedPaymentStatus)) {
@@ -167,6 +195,7 @@ public class BookingResponse {
         BookingResponseBuilder builder = BookingResponse.builder()
                 .id(b.getId())
                 .distanceKm(dist)
+                .rentalDays(days)
                 .extraKmRate(extractedRate)
                 .bookingReference(b.getBookingReference())
                 .customerId(b.getCustomer() != null ? b.getCustomer().getId() : null)
@@ -298,15 +327,17 @@ public class BookingResponse {
         if (b == null) return list;
 
         String spec = b.getSpecialInstructions() != null ? b.getSpecialInstructions() : "";
+        String specLower = spec.toLowerCase();
 
         // 1. Language Chauffeur
-        if (spec.toLowerCase().contains("language chauffeur") || spec.toLowerCase().contains("language")) {
-            java.util.regex.Matcher m = java.util.regex.Pattern.compile("Language Chauffeur\\s*\\(([^)]+)\\)(?:\\s*\\([?₹](\\d+)\\))?", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(spec);
+        if (specLower.contains("language chauffeur") || specLower.contains("language driver")) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("Language Chauffeur\\s*(?:\\(([^)]+)\\))?\\s*(?:\\([?₹]?(\\d+)\\))?", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(spec);
             String lang = "English";
             BigDecimal fee = new BigDecimal("199.00");
             if (m.find()) {
-                if (m.group(1) != null && !m.group(1).isBlank()) lang = m.group(1).trim();
+                if (m.group(1) != null && !m.group(1).isBlank() && !m.group(1).matches("\\d+")) lang = m.group(1).trim();
                 if (m.group(2) != null) fee = new BigDecimal(m.group(2));
+                else if (m.group(1) != null && m.group(1).matches("\\d+")) fee = new BigDecimal(m.group(1));
             }
             list.add(BookingAddonItem.builder()
                     .id("language_chauffeur")
@@ -319,16 +350,16 @@ public class BookingResponse {
                     .build());
         }
 
-        // 2. Luggage Carrier / Roof Carrier
-        if (spec.toLowerCase().contains("luggage carrier") || spec.toLowerCase().contains("roof carrier")) {
-            java.util.regex.Matcher m = java.util.regex.Pattern.compile("Luggage Carrier[^?₹)]*[?₹](\\d+)", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(spec);
+        // 2. Luggage Carrier / Rooftop Carrier
+        if (specLower.contains("luggage") || specLower.contains("roof")) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:Luggage\\s*/\\s*Rooftop Carrier|Luggage Carrier Added|Luggage Carrier|Roof\\s*top Carrier)[^?₹)]*\\(?[?₹]?(\\d+)\\)?", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(spec);
             BigDecimal fee = new BigDecimal("249.00");
-            if (m.find()) {
+            if (m.find() && m.group(1) != null) {
                 fee = new BigDecimal(m.group(1));
             }
             list.add(BookingAddonItem.builder()
                     .id("luggage_carrier")
-                    .name("Luggage / Roof Top Carrier")
+                    .name("Luggage / Rooftop Carrier")
                     .description("Mounted carrier for extra luggage capacity")
                     .sacCode("9966")
                     .packageQty("1 Unit")
@@ -338,10 +369,10 @@ public class BookingResponse {
         }
 
         // 3. Vehicle < 3 Years Old
-        if (spec.toLowerCase().contains("less than 3 years") || spec.toLowerCase().contains("< 3 years")) {
-            java.util.regex.Matcher m = java.util.regex.Pattern.compile("Less than 3 years[^?₹)]*[?₹](\\d+)", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(spec);
+        if (specLower.contains("< 3 years") || specLower.contains("less than 3 years")) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:Guaranteed Car < 3 Years|Car < 3 Years|Less than 3 years)[^?₹)]*\\(?[?₹]?(\\d+)\\)?", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(spec);
             BigDecimal fee = new BigDecimal("299.00");
-            if (m.find()) {
+            if (m.find() && m.group(1) != null) {
                 fee = new BigDecimal(m.group(1));
             }
             list.add(BookingAddonItem.builder()
@@ -355,17 +386,17 @@ public class BookingResponse {
                     .build());
         }
 
-        // 4. Expressway FASTag Included
-        if (spec.toLowerCase().contains("expressway fastag") || spec.toLowerCase().contains("expressway toll")) {
-            java.util.regex.Matcher m = java.util.regex.Pattern.compile("Expressway Fastag[^?₹)]*[?₹](\\d+)", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(spec);
-            BigDecimal fee = new BigDecimal("415.00");
-            if (m.find()) {
+        // 4. FASTag Tolls
+        if (specLower.contains("fastag") || specLower.contains("toll") || (b.getTollCharges() != null && b.getTollCharges().compareTo(BigDecimal.ZERO) > 0)) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:FASTag Tolls|Expressway FASTag Pass|Expressway FASTag|Highway FASTag)[^?₹)]*\\(?[?₹]?(\\d+)\\)?", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(spec);
+            BigDecimal fee = b.getTollCharges() != null && b.getTollCharges().compareTo(BigDecimal.ZERO) > 0 ? b.getTollCharges() : new BigDecimal("350.00");
+            if (m.find() && m.group(1) != null) {
                 fee = new BigDecimal(m.group(1));
             }
             list.add(BookingAddonItem.builder()
                     .id("expressway")
-                    .name("Expressway FASTag Toll Pass")
-                    .description("Prepaid express highway fastag permit")
+                    .name("FASTag Highway Tolls")
+                    .description("Prepaid electronic highway toll plaza pass")
                     .sacCode("9966")
                     .packageQty("1 Trip")
                     .price(fee)
@@ -373,20 +404,102 @@ public class BookingResponse {
                     .build());
         }
 
-        // 5. Pet Friendly Accommodation
-        boolean isPet = Boolean.TRUE.equals(b.getIsPetFriendly()) || spec.contains("Pet Friendly Cab") || spec.contains("Pet Fee");
+        // 5. State Permit / Entry Tax
+        if (specLower.contains("permit") || specLower.contains("entry tax") || (b.getPermitCharges() != null && b.getPermitCharges().compareTo(BigDecimal.ZERO) > 0)) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:State Permit\\s*/\\s*Entry Tax|State Permit|Border Entry Tax)[^?₹)]*\\(?[?₹]?(\\d+)\\)?", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(spec);
+            BigDecimal fee = b.getPermitCharges() != null && b.getPermitCharges().compareTo(BigDecimal.ZERO) > 0 ? b.getPermitCharges() : new BigDecimal("500.00");
+            if (m.find() && m.group(1) != null) {
+                fee = new BigDecimal(m.group(1));
+            }
+            list.add(BookingAddonItem.builder()
+                    .id("state_permit")
+                    .name("State Permit / Entry Tax")
+                    .description("Inter-state border commercial entry tax & permit")
+                    .sacCode("9966")
+                    .packageQty("1 Permit")
+                    .price(fee)
+                    .emoji("📋")
+                    .build());
+        }
+
+        // 6. Parking Charges
+        if (specLower.contains("parking") || (b.getParkingCharges() != null && b.getParkingCharges().compareTo(BigDecimal.ZERO) > 0)) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("Parking Charges[^?₹)]*\\(?[?₹]?(\\d+)\\)?", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(spec);
+            BigDecimal fee = b.getParkingCharges() != null && b.getParkingCharges().compareTo(BigDecimal.ZERO) > 0 ? b.getParkingCharges() : new BigDecimal("100.00");
+            if (m.find() && m.group(1) != null) {
+                fee = new BigDecimal(m.group(1));
+            }
+            list.add(BookingAddonItem.builder()
+                    .id("parking_charges")
+                    .name("Parking Charges Allowance")
+                    .description("Airport, railway & local parking fees")
+                    .sacCode("9966")
+                    .packageQty("Actuals")
+                    .price(fee)
+                    .emoji("🅿️")
+                    .build());
+        }
+
+        // 7. Driver Allowance (Bata)
+        if (specLower.contains("allowance") || specLower.contains("bata") || (b.getDriverAllowanceCharges() != null && b.getDriverAllowanceCharges().compareTo(BigDecimal.ZERO) > 0)) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:Driver Allowance|Driver Bata)[^?₹)]*\\(?[?₹]?(\\d+)\\)?", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(spec);
+            BigDecimal fee = b.getDriverAllowanceCharges() != null && b.getDriverAllowanceCharges().compareTo(BigDecimal.ZERO) > 0 ? b.getDriverAllowanceCharges() : new BigDecimal("400.00");
+            if (m.find() && m.group(1) != null) {
+                fee = new BigDecimal(m.group(1));
+            }
+            list.add(BookingAddonItem.builder()
+                    .id("driver_allowance")
+                    .name("Driver Allowance (Bata)")
+                    .description("Additional driver day/night allowance")
+                    .sacCode("9966")
+                    .packageQty("1 Duty")
+                    .price(fee)
+                    .emoji("👨‍✈️")
+                    .build());
+        }
+
+        // 8. Pet Friendly Accommodation
+        boolean isPet = Boolean.TRUE.equals(b.getIsPetFriendly()) || specLower.contains("pet friendly") || specLower.contains("pet fee") || (b.getPetCharge() != null && b.getPetCharge().compareTo(BigDecimal.ZERO) > 0);
         if (isPet) {
             String pType = b.getPetType() != null && !b.getPetType().isBlank() ? b.getPetType() : "Pet";
             int pCount = b.getPetCount() != null && b.getPetCount() > 0 ? b.getPetCount() : 1;
             BigDecimal pCharge = b.getPetCharge() != null && b.getPetCharge().compareTo(BigDecimal.ZERO) > 0 ? b.getPetCharge() : BigDecimal.ZERO;
+            if (pCharge.compareTo(BigDecimal.ZERO) == 0) {
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("Pet Friendly Cab[^?₹)]*Fee:\\s*[?₹]?(\\d+)", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(spec);
+                if (m.find() && m.group(1) != null) {
+                    pCharge = new BigDecimal(m.group(1));
+                } else {
+                    pCharge = new BigDecimal("500.00");
+                }
+            }
             list.add(BookingAddonItem.builder()
                     .id("pet_friendly")
-                    .name("Pet Friendly Accommodation (" + pType + " × " + pCount + ")")
+                    .name("Pet Friendly Cab (" + pType + " × " + pCount + ")")
                     .description("Cabin seat protector & pet sanitization package")
                     .sacCode("9966")
                     .packageQty("1 Surcharge")
                     .price(pCharge)
                     .emoji("🐾")
+                    .build());
+        }
+
+        // 9. Other Extras
+        if (specLower.contains("other extras") || (b.getOtherCharges() != null && b.getOtherCharges().compareTo(BigDecimal.ZERO) > 0)) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("Other Extras(?::\\s*([^()]+))?\\s*\\(?[?₹]?(\\d+)\\)?", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(spec);
+            String note = "";
+            BigDecimal fee = b.getOtherCharges() != null && b.getOtherCharges().compareTo(BigDecimal.ZERO) > 0 ? b.getOtherCharges() : new BigDecimal("250.00");
+            if (m.find()) {
+                if (m.group(1) != null) note = m.group(1).trim();
+                if (m.group(2) != null) fee = new BigDecimal(m.group(2));
+            }
+            list.add(BookingAddonItem.builder()
+                    .id("other_extras")
+                    .name(note.isEmpty() ? "Other Extras" : "Other Extras (" + note + ")")
+                    .description(note.isEmpty() ? "Custom extra charges or special accommodations" : note)
+                    .sacCode("9966")
+                    .packageQty("1 Unit")
+                    .price(fee)
+                    .emoji("➕")
                     .build());
         }
 

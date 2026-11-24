@@ -92,6 +92,10 @@ export default function TripClosingModal({ isOpen, onClose, trip, onTripComplete
   const [permitCharges, setPermitCharges] = useState(() => (trip?.permitCharges ? String(trip.permitCharges) : ""));
   const [parkingCharges, setParkingCharges] = useState(() => (trip?.parkingCharges ? String(trip.parkingCharges) : ""));
   const [driverAllowance, setDriverAllowance] = useState(() => (trip?.driverAllowanceCharges ? String(trip.driverAllowanceCharges) : ""));
+  const [luggageCharges, setLuggageCharges] = useState("");
+  const [petCharges, setPetCharges] = useState("");
+  const [languageCharges, setLanguageCharges] = useState("");
+  const [newCarCharges, setNewCarCharges] = useState("");
   const [otherCharges, setOtherCharges] = useState(() => (trip?.otherCharges ? String(trip.otherCharges) : ""));
   const [otherChargesNotes, setOtherChargesNotes] = useState(() => (trip?.otherChargesNotes || ""));
 
@@ -117,6 +121,14 @@ export default function TripClosingModal({ isOpen, onClose, trip, onTripComplete
       if (amount) setParkingCharges(amount);
     } else if (selectedChargeType === "ALLOWANCE") {
       if (amount) setDriverAllowance(amount);
+    } else if (selectedChargeType === "LUGGAGE") {
+      if (amount) setLuggageCharges(amount);
+    } else if (selectedChargeType === "PET") {
+      if (amount) setPetCharges(amount);
+    } else if (selectedChargeType === "LANGUAGE") {
+      if (amount) setLanguageCharges(amount);
+    } else if (selectedChargeType === "NEW_CAR") {
+      if (amount) setNewCarCharges(amount);
     } else if (selectedChargeType === "OTHER") {
       if (amount) setOtherCharges(amount);
       if (chargeNotesInput.trim()) setOtherChargesNotes(chargeNotesInput.trim());
@@ -133,6 +145,10 @@ export default function TripClosingModal({ isOpen, onClose, trip, onTripComplete
     if (key === "PERMIT") setPermitCharges("");
     if (key === "PARKING") setParkingCharges("");
     if (key === "ALLOWANCE") setDriverAllowance("");
+    if (key === "LUGGAGE") setLuggageCharges("");
+    if (key === "PET") setPetCharges("");
+    if (key === "LANGUAGE") setLanguageCharges("");
+    if (key === "NEW_CAR") setNewCarCharges("");
     if (key === "OTHER") {
       setOtherCharges("");
       setOtherChargesNotes("");
@@ -239,9 +255,13 @@ export default function TripClosingModal({ isOpen, onClose, trip, onTripComplete
     const permit = activeExtraKeys.includes("PERMIT") ? Math.max(0, Number(permitCharges) || 0) : 0;
     const parking = activeExtraKeys.includes("PARKING") ? Math.max(0, Number(parkingCharges) || 0) : 0;
     const allowance = activeExtraKeys.includes("ALLOWANCE") ? Math.max(0, Number(driverAllowance) || 0) : 0;
+    const luggage = activeExtraKeys.includes("LUGGAGE") ? Math.max(0, Number(luggageCharges) || 0) : 0;
+    const pet = activeExtraKeys.includes("PET") ? Math.max(0, Number(petCharges) || 0) : 0;
+    const language = activeExtraKeys.includes("LANGUAGE") ? Math.max(0, Number(languageCharges) || 0) : 0;
+    const newCar = activeExtraKeys.includes("NEW_CAR") ? Math.max(0, Number(newCarCharges) || 0) : 0;
     const other = activeExtraKeys.includes("OTHER") ? Math.max(0, Number(otherCharges) || 0) : 0;
 
-    const totalExtrasBeforeGst = extraKmCost + toll + permit + parking + allowance + other;
+    const totalExtrasBeforeGst = extraKmCost + toll + permit + parking + allowance + luggage + pet + language + newCar + other;
     
     // 5% GST on extra items
     const extrasGst = Math.round(totalExtrasBeforeGst * 0.05);
@@ -259,6 +279,10 @@ export default function TripClosingModal({ isOpen, onClose, trip, onTripComplete
       permit,
       parking,
       allowance,
+      luggage,
+      pet,
+      language,
+      newCar,
       other,
       totalExtrasBeforeGst,
       extrasGst,
@@ -275,6 +299,10 @@ export default function TripClosingModal({ isOpen, onClose, trip, onTripComplete
     permitCharges,
     parkingCharges,
     driverAllowance,
+    luggageCharges,
+    petCharges,
+    languageCharges,
+    newCarCharges,
     otherCharges,
     initialBaseFare,
     advancePaid
@@ -420,8 +448,14 @@ export default function TripClosingModal({ isOpen, onClose, trip, onTripComplete
         permitCharges: calculations.permit,
         parkingCharges: calculations.parking,
         driverAllowance: calculations.allowance,
-        otherCharges: calculations.other,
-        otherChargesNotes: otherChargesNotes.trim() || null,
+        otherCharges: calculations.other + calculations.luggage + calculations.pet + calculations.language + calculations.newCar,
+        otherChargesNotes: [
+          calculations.luggage > 0 ? `Luggage: ₹${calculations.luggage}` : null,
+          calculations.pet > 0 ? `Pet: ₹${calculations.pet}` : null,
+          calculations.language > 0 ? `Language: ₹${calculations.language}` : null,
+          calculations.newCar > 0 ? `Car<3Yrs: ₹${calculations.newCar}` : null,
+          otherChargesNotes.trim() || null
+        ].filter(Boolean).join(" | ") || null,
         closingNotes: closingNotes.trim() || null,
         paymentMethod: paymentMethod || "CASH",
         paymentProofUrl: upiProofPreview || null,
@@ -1135,6 +1169,18 @@ export default function TripClosingModal({ isOpen, onClose, trip, onTripComplete
                           } else if (key === "ALLOWANCE") {
                             value = driverAllowance;
                             onChangeValue = (e) => setDriverAllowance(e.target.value);
+                          } else if (key === "LUGGAGE") {
+                            value = luggageCharges;
+                            onChangeValue = (e) => setLuggageCharges(e.target.value);
+                          } else if (key === "PET") {
+                            value = petCharges;
+                            onChangeValue = (e) => setPetCharges(e.target.value);
+                          } else if (key === "LANGUAGE") {
+                            value = languageCharges;
+                            onChangeValue = (e) => setLanguageCharges(e.target.value);
+                          } else if (key === "NEW_CAR") {
+                            value = newCarCharges;
+                            onChangeValue = (e) => setNewCarCharges(e.target.value);
                           } else if (key === "OTHER") {
                             value = otherCharges;
                             onChangeValue = (e) => setOtherCharges(e.target.value);
@@ -1258,6 +1304,34 @@ export default function TripClosingModal({ isOpen, onClose, trip, onTripComplete
                         <div className="flex justify-between items-center text-slate-300">
                           <span>Driver Allowance:</span>
                           <span className="font-bold text-white">+{formatINR(calculations.allowance)}</span>
+                        </div>
+                      )}
+
+                      {calculations.luggage > 0 && (
+                        <div className="flex justify-between items-center text-slate-300">
+                          <span>Luggage / Rooftop Carrier:</span>
+                          <span className="font-bold text-white">+{formatINR(calculations.luggage)}</span>
+                        </div>
+                      )}
+
+                      {calculations.pet > 0 && (
+                        <div className="flex justify-between items-center text-slate-300">
+                          <span>Pet Surcharge:</span>
+                          <span className="font-bold text-white">+{formatINR(calculations.pet)}</span>
+                        </div>
+                      )}
+
+                      {calculations.language > 0 && (
+                        <div className="flex justify-between items-center text-slate-300">
+                          <span>Language Chauffeur:</span>
+                          <span className="font-bold text-white">+{formatINR(calculations.language)}</span>
+                        </div>
+                      )}
+
+                      {calculations.newCar > 0 && (
+                        <div className="flex justify-between items-center text-slate-300">
+                          <span>Guaranteed Car &lt; 3 Years:</span>
+                          <span className="font-bold text-white">+{formatINR(calculations.newCar)}</span>
                         </div>
                       )}
 

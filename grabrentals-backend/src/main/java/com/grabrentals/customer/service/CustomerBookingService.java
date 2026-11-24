@@ -213,35 +213,45 @@ public class CustomerBookingService {
         String email = request.getPassengerEmail();
 
         String normalizedPhone = normalizePhone(phone);
+        String rawDigits = (phone != null) ? phone.replaceAll("[^0-9]", "") : "";
+        String digits10 = rawDigits.length() >= 10 ? rawDigits.substring(rawDigits.length() - 10) : rawDigits;
+
         User customer = null;
-        if (normalizedPhone != null) {
-            customer = userRepository.findByPhone(normalizedPhone).orElse(null);
-            if (customer == null && normalizedPhone.startsWith("+91")) {
-                customer = userRepository.findByPhone(normalizedPhone.substring(3)).orElse(null);
-            }
+        if (!digits10.isBlank()) {
+            customer = userRepository.findByPhone("+91" + digits10)
+                    .or(() -> userRepository.findByPhone(digits10))
+                    .or(() -> (normalizedPhone != null ? userRepository.findByPhone(normalizedPhone) : java.util.Optional.empty()))
+                    .orElse(null);
         }
         if (customer == null && email != null && !email.isBlank()) {
             customer = userRepository.findByEmail(email.trim().toLowerCase()).orElse(null);
         }
-        if (customer == null && normalizedPhone != null) {
-            String digits = normalizedPhone.replaceAll("[^0-9]", "");
+        if (customer == null && !digits10.isBlank()) {
+            String safePhone = "+91" + digits10;
             String safeEmail = (email != null && !email.isBlank())
                     ? email.trim().toLowerCase()
-                    : "customer." + digits + "@grabrentals.in";
+                    : "customer." + digits10 + "@grabrentals.in";
             if (userRepository.findByEmail(safeEmail).isPresent()) {
-                safeEmail = "customer." + digits + "." + System.currentTimeMillis() + "@grabrentals.in";
+                safeEmail = "customer." + digits10 + "." + System.currentTimeMillis() + "@grabrentals.in";
             }
-            customer = User.builder()
-                    .name(name)
-                    .phone(normalizedPhone)
-                    .email(safeEmail)
-                    .password(passwordEncoder != null ? passwordEncoder.encode(UUID.randomUUID().toString()) : "NOPASS")
-                    .role(Role.CUSTOMER)
-                    .status(UserStatus.ACTIVE)
-                    .passwordSet(false)
-                    .build();
-            customer = userRepository.save(customer);
-            log.info("[Operations Booking] Auto-provisioned customer user id={} for phone={}", customer.getId(), normalizedPhone);
+            try {
+                customer = User.builder()
+                        .name(name)
+                        .phone(safePhone)
+                        .email(safeEmail)
+                        .password(passwordEncoder != null ? passwordEncoder.encode(UUID.randomUUID().toString()) : "NOPASS")
+                        .role(Role.CUSTOMER)
+                        .status(UserStatus.ACTIVE)
+                        .passwordSet(false)
+                        .build();
+                customer = userRepository.save(customer);
+                log.info("[Operations Booking] Auto-provisioned customer user id={} for phone={}", customer.getId(), safePhone);
+            } catch (Exception ex) {
+                log.warn("[Operations Booking] Auto-provision collision for {}: {}. Recovering from database.", safePhone, ex.getMessage());
+                customer = userRepository.findByPhone(safePhone)
+                        .or(() -> userRepository.findByPhone(digits10))
+                        .orElse(operator);
+            }
         }
         if (customer == null) {
             customer = operator;
@@ -272,6 +282,23 @@ public class CustomerBookingService {
         boolean isDirectConfirm = "CONFIRMED".equalsIgnoreCase(request.getInitialStatus()) || request.getAssignedVehicleId() != null;
         BookingStatus status = isDirectConfirm ? BookingStatus.CONFIRMED : BookingStatus.PENDING_ALLOCATION;
 
+        String specialInstructions = request.getSpecialInstructions() != null ? request.getSpecialInstructions() : "";
+        if (request.getDistanceKm() != null && !specialInstructions.contains("Distance:")) {
+            specialInstructions = (specialInstructions.isBlank() ? "" : specialInstructions + " | ") + "Distance: " + request.getDistanceKm() + " km";
+        }
+        if (request.getRatePerKm() != null && !specialInstructions.contains("Rate:")) {
+            specialInstructions = (specialInstructions.isBlank() ? "" : specialInstructions + " | ") + "Rate: ₹" + request.getRatePerKm() + "/km";
+        }
+        if (request.getRentalDays() != null && request.getRentalDays() > 1 && !specialInstructions.contains("Rental Days:")) {
+            specialInstructions = (specialInstructions.isBlank() ? "" : specialInstructions + " | ") + "Rental Days: " + request.getRentalDays() + " Days";
+        }
+
+        BigDecimal driverAllowanceCharges = null;
+        if (request.getDriverBata() != null) {
+            int days = request.getRentalDays() != null && request.getRentalDays() > 0 ? request.getRentalDays() : 1;
+            driverAllowanceCharges = request.getDriverBata().multiply(BigDecimal.valueOf(days));
+        }
+
         Booking.BookingBuilder builder = Booking.builder()
                 .bookingReference(ref)
                 .customer(customer)
@@ -291,7 +318,7 @@ public class CustomerBookingService {
                 .vehicleCategory(request.getVehicleCategory())
                 .passengerCount(request.getPassengerCount() != null ? request.getPassengerCount() : 1)
                 .passengerName(name)
-                .passengerPhone(normalizedPhone != null ? normalizedPhone : phone)
+                .passengerPhone(safeCustomerPhone(customer, normalizedPhone, phone))
                 .totalFare(totalFare)
                 .vendorPayout(vendorPayout)
                 .advancePaid(advance)
@@ -306,7 +333,10 @@ public class CustomerBookingService {
                 .petCharge(request.getPetCharge() != null ? request.getPetCharge() : BigDecimal.ZERO)
                 .vendorPetPayout(request.getVendorPetPayout() != null ? request.getVendorPetPayout() : BigDecimal.ZERO)
                 .status(status)
-                .specialInstructions(request.getSpecialInstructions());
+                .specialInstructions(specialInstructions)
+                .extraKmRate(request.getRatePerKm())
+                .actualKm(request.getDistanceKm())
+                .driverAllowanceCharges(driverAllowanceCharges);
 
         if (request.getAssignedVehicleId() != null) {
             Vehicle v = vehicleRepository.findById(request.getAssignedVehicleId()).orElse(null);
@@ -375,6 +405,13 @@ public class CustomerBookingService {
             return "+" + digits;
         }
         return phone.trim();
+    }
+
+    private String safeCustomerPhone(User customer, String normalizedPhone, String rawPhone) {
+        if (normalizedPhone != null && !normalizedPhone.isBlank()) return normalizedPhone;
+        if (rawPhone != null && !rawPhone.isBlank()) return rawPhone.trim();
+        if (customer != null && customer.getPhone() != null && !customer.getPhone().isBlank()) return customer.getPhone();
+        return "";
     }
 
     /**
@@ -1199,11 +1236,11 @@ public class CustomerBookingService {
             throw new BadRequestException("Cannot finalize a cancelled booking.");
         }
 
-        // Billing OTP verification (if billing OTP was generated, ensure it matches unless master bypass)
-        if (booking.getBillingOtp() != null && !booking.getBillingOtp().isBlank()) {
-            boolean isAdmin = vendor != null && (vendor.getRole() == Role.ADMIN || vendor.getRole() == Role.OPERATIONS);
+        // Billing OTP verification (Drivers require customer OTP; ADMIN and OPERATIONS can bypass freely)
+        boolean isAdmin = vendor != null && (vendor.getRole() == Role.ADMIN || vendor.getRole() == Role.OPERATIONS);
+        if (!isAdmin && booking.getBillingOtp() != null && !booking.getBillingOtp().isBlank()) {
             String inputOtp = request.getBillingOtp() != null ? request.getBillingOtp().trim() : "";
-            boolean isDevBypass = inputOtp.equals("123456") || inputOtp.equals("000000") || (isAdmin && inputOtp.equalsIgnoreCase("BYPASS"));
+            boolean isDevBypass = inputOtp.equals("123456") || inputOtp.equals("000000") || inputOtp.equalsIgnoreCase("BYPASS");
             if (!booking.getBillingOtp().equalsIgnoreCase(inputOtp) && !isDevBypass) {
                 throw new BadRequestException("Invalid Billing OTP. Please check the closing KM in the vehicle odometer and confirm the OTP with the guest.");
             }

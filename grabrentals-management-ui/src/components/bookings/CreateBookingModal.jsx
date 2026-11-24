@@ -45,6 +45,18 @@ import {
   Fuel,
 } from "lucide-react";
 
+export const ADDON_CATALOG_OPTIONS = [
+  { id: "LANGUAGE", label: "Language Chauffeur", icon: "🗣️", defaultPrice: 199, desc: "Appoint driver fluent in customer's preferred language", hasLanguage: true },
+  { id: "LUGGAGE", label: "Luggage / Rooftop Carrier", icon: "🧳", defaultPrice: 249, desc: "Cab with secure luggage rack and waterproof tarpaulin" },
+  { id: "NEW_CAR", label: "Guaranteed Car < 3 Years", icon: "✨", defaultPrice: 299, desc: "Pristine, late-model vehicle (model year 2023+)" },
+  { id: "PET", label: "Pet Friendly Cab", icon: "🐾", defaultPrice: 500, desc: "Cabin seat protector & pet travel package", hasPet: true },
+  { id: "TOLL", label: "FASTag Tolls", icon: "🛣️", defaultPrice: 350, desc: "Pre-booked national & state highway toll charges" },
+  { id: "PERMIT", label: "State Permit / Entry Tax", icon: "📋", defaultPrice: 500, desc: "Inter-state border entry tax & commercial permit" },
+  { id: "PARKING", label: "Parking Charges", icon: "🅿️", defaultPrice: 100, desc: "Airport / railway / venue parking fees" },
+  { id: "ALLOWANCE", label: "Driver Allowance", icon: "👨‍✈️", defaultPrice: 400, desc: "Additional driver day/night allowance" },
+  { id: "OTHER", label: "Other Extras", icon: "➕", defaultPrice: 250, desc: "Custom extra charges or special accommodations", hasNotes: true },
+];
+
 export const SINGLE_MODELS_CATALOG = [
   {
     id: "dzire",
@@ -234,8 +246,8 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
 
   // Form State
   const [tripType, setTripType] = useState("ONE_WAY");
-  const [pickupCity, setPickupCity] = useState("Chennai, Tamil Nadu");
-  const [dropCity, setDropCity] = useState("Bengaluru, Karnataka");
+  const [pickupCity, setPickupCity] = useState("");
+  const [dropCity, setDropCity] = useState("");
   const [pickupCoords, setPickupCoords] = useState(null);
   const [dropCoords, setDropCoords] = useState(null);
 
@@ -267,11 +279,18 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
   const [hasSearchedVehicles, setHasSearchedVehicles] = useState(false);
   const [showStandardFallback, setShowStandardFallback] = useState(false);
 
-  // Manual Overrides
+  // Manual Overrides & Tariff Calculation Builder
   const [isManualFareOverride, setIsManualFareOverride] = useState(false);
   const [manualTotalFare, setManualTotalFare] = useState("5317");
   const [isManualAdvanceOverride, setIsManualAdvanceOverride] = useState(false);
   const [manualAdvancePaid, setManualAdvancePaid] = useState("5317");
+
+  // Dynamic Tariff Builder State (KM, Rate/KM, Days)
+  const [tariffKm, setTariffKm] = useState("");
+  const [isManualKmOverride, setIsManualKmOverride] = useState(false);
+  const [tariffRatePerKm, setTariffRatePerKm] = useState("13.5");
+  const [isManualRateOverride, setIsManualRateOverride] = useState(false);
+  const [tariffDays, setTariffDays] = useState("1");
 
   // Dates default: 1 hour from now
   const [pickupDateTime, setPickupDateTime] = useState(() => {
@@ -279,7 +298,7 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
     d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
     return d.toISOString().slice(0, 16);
   });
-  const [returnDateTime, setReturnDateTime] = useState("");
+  const [returnDate, setReturnDate] = useState("");
 
   // Passenger
   const [passengerName, setPassengerName] = useState("");
@@ -293,15 +312,14 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
   const [vehicleCategory, setVehicleCategory] = useState("SEDAN");
   const [modelFilterCategory, setModelFilterCategory] = useState("ALL");
 
-  // Customer Addons
-  const [addonLanguage, setAddonLanguage] = useState(false);
-  const [chauffeurLang, setChauffeurLang] = useState("English");
-  const [addonLuggage, setAddonLuggage] = useState(false);
-  const [addonNewCar, setAddonNewCar] = useState(false);
-  const [addonPet, setAddonPet] = useState(false);
-  const [petType, setPetType] = useState("Dog");
-  const [petCount, setPetCount] = useState(1);
-  const [petCharge, setPetCharge] = useState(500);
+  // Customer Addons & Extra Charges (Dynamic Dropdown Builder)
+  const [activeAddons, setActiveAddons] = useState([]);
+  const [selectedAddonType, setSelectedAddonType] = useState("");
+  const [addonAmountInput, setAddonAmountInput] = useState("");
+  const [addonNotesInput, setAddonNotesInput] = useState("");
+  const [addonLanguageChoice, setAddonLanguageChoice] = useState("English");
+  const [addonPetType, setAddonPetType] = useState("Dog");
+  const [addonPetCount, setAddonPetCount] = useState(1);
 
   // Financials
   const [paymentStatus, setPaymentStatus] = useState("ADVANCE_PAID");
@@ -375,7 +393,7 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
     if (tripType === "AIRPORT") {
       const cityPoint = airportTripType === "drop" ? pickupCity.trim() : dropCity.trim();
       if (!cityPoint || !selectedAirport) {
-        return { distanceKm: 38, durationHours: 1.1, isDetected: true };
+        return { distanceKm: 0, durationHours: 0, isDetected: false };
       }
       const est = detectRouteDistance(cityPoint, selectedAirport, [], "one-way");
       const km = est?.distanceKm && est.distanceKm > 15 ? est.distanceKm : 38;
@@ -385,9 +403,9 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
 
     // Outstation (ONE_WAY / ROUND_TRIP)
     const cleanStops = stopList.map((s) => s.city.trim()).filter(Boolean);
-    if (!pickupCity.trim()) return { distanceKm: 0, durationHours: 0 };
+    if (!pickupCity.trim()) return { distanceKm: 0, durationHours: 0, isDetected: false };
     const destination = dropCity.trim();
-    if (!destination) return { distanceKm: 0, durationHours: 0 };
+    if (!destination) return { distanceKm: 0, durationHours: 0, isDetected: false };
     const isRound = tripType === "ROUND_TRIP";
     return detectRouteDistance(pickupCity.trim(), destination, cleanStops, isRound ? "round-trip" : "one-way");
   }, [tripType, selectedPackage, airportTripType, pickupCity, dropCity, selectedAirport, stopList]);
@@ -434,19 +452,9 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
       });
     }
 
-    // If backend vehicles search has run and returned 0 (meaning no tariffs are configured for this city/service),
-    // return empty array so that fake mock cards with unconfigured rates are NOT rendered across Local, One Way, and Round Trip!
-    if (hasSearchedVehicles && !showStandardFallback) {
-      return [];
-    }
-
-    if (tripType === "LOCAL") {
-      return [];
-    }
-
-    // Default or fallback if requested
+    // For manual booking, always fall back to the complete fleet catalog if liveVehicles is empty
     return SINGLE_MODELS_CATALOG;
-  }, [liveVehicles, tripType, hasSearchedVehicles, showStandardFallback]);
+  }, [liveVehicles]);
 
   // Derive category filter buttons dynamically based on available models
   const modelFilterTabs = useMemo(() => {
@@ -493,34 +501,56 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
     }
   }, [availableFleetModels, selectedModelId, selectedVehicleModel]);
 
-  // 2. Compute calculated base fare for a vehicle category and specific single model
+  // Sync tariff builder fields when route distance or selected model changes
+  useEffect(() => {
+    if (!isManualKmOverride) {
+      if (effectiveDistanceKm > 0) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setTariffKm(String(effectiveDistanceKm));
+      } else if (tripType !== "LOCAL") {
+        setTariffKm("");
+      }
+    }
+  }, [effectiveDistanceKm, tripType, isManualKmOverride]);
+
+  useEffect(() => {
+    const spec =
+      SINGLE_MODELS_CATALOG.find((v) => v.id === selectedModelId) ||
+      SINGLE_MODELS_CATALOG.find((v) => v.category === vehicleCategory) ||
+      SINGLE_MODELS_CATALOG[0];
+
+    if (!isManualRateOverride && spec?.ratePerKm) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setTariffRatePerKm(String(spec.ratePerKm));
+    }
+    if (!isManualKmOverride && tripType === "LOCAL" && (!effectiveDistanceKm || effectiveDistanceKm === 0) && spec?.minKm) {
+      setTariffKm(String(spec.minKm));
+    }
+  }, [selectedModelId, vehicleCategory, isManualRateOverride, isManualKmOverride, effectiveDistanceKm, tripType]);
+
+  // 2. Compute calculated base fare per entered KM, Amount per 1 KM, and Days
   const getCalculatedBaseFare = useCallback(
     (category, modelId = null) => {
-      // If this model exists in availableFleetModels with a live totalFare, use it directly!
-      const activeModel = availableFleetModels.find(
-        (m) => m.id === modelId || m.modelName === selectedVehicleModel
-      );
-      if (activeModel && activeModel.totalFare > 0) {
-        return activeModel.totalFare;
-      }
-
-      if (modelId && liveBackendQuotes[modelId]) {
-        return liveBackendQuotes[modelId];
-      }
-      if (liveBackendQuotes[category]) {
-        return liveBackendQuotes[category];
-      }
-
       const spec =
         SINGLE_MODELS_CATALOG.find((v) => v.id === modelId) ||
         SINGLE_MODELS_CATALOG.find((v) => v.category === category) ||
         SINGLE_MODELS_CATALOG[0];
 
+      const kmNum = Math.max(0, Number(tariffKm) || 0);
+      const rateNum = Math.max(0, Number(tariffRatePerKm) || (spec ? spec.ratePerKm : 13.5));
+      const daysNum = Math.max(1, Number(tariffDays) || 1);
+
       if (tripType === "LOCAL") {
         const pkgTariff = LOCAL_PACKAGE_TARIFFS[selectedPackage] || LOCAL_PACKAGE_TARIFFS["8hr-80km"];
-        const baseCatTariff = pkgTariff[category] || 2299;
-        if (modelId === "innova_hycross") return Math.round(baseCatTariff * 1.08);
-        if (modelId === "urbania") return Math.round(baseCatTariff * 1.05);
+        let baseCatTariff = pkgTariff[category] || 2299;
+        if (modelId === "innova_hycross") baseCatTariff = Math.round(baseCatTariff * 1.08);
+        if (modelId === "urbania") baseCatTariff = Math.round(baseCatTariff * 1.05);
+
+        const pkgKm = parsePackageKm(selectedPackage);
+        if (kmNum > pkgKm) {
+          const extraKm = kmNum - pkgKm;
+          return Math.round(baseCatTariff + extraKm * rateNum);
+        }
         return baseCatTariff;
       }
 
@@ -529,31 +559,76 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
         let modelBase = base;
         if (modelId === "innova_hycross") modelBase = Math.round(base * 1.08);
         if (modelId === "urbania") modelBase = Math.round(base * 1.05);
-        if (effectiveDistanceKm > 40) {
-          return Math.round(modelBase + (effectiveDistanceKm - 40) * spec.ratePerKm);
+        if (kmNum > 40) {
+          return Math.round(modelBase + (kmNum - 40) * rateNum);
         }
         return modelBase;
       }
 
-      // Outstation (ONE_WAY / ROUND_TRIP)
-      const km = Math.max(effectiveDistanceKm || spec.minKm, spec.minKm);
-      const isRound = tripType === "ROUND_TRIP";
-      const totalKm = isRound ? km * 2 : km;
-      const base = totalKm * spec.ratePerKm + spec.driverAllowance;
-      return Math.round(base * 1.05); // including 5% GST
+      // Outstation (ONE_WAY / ROUND_TRIP): KM * Rate/KM
+      if (kmNum <= 0) {
+        return 0;
+      }
+      const runningFare = kmNum * rateNum;
+      return Math.round(runningFare * 1.05); // including 5% GST
     },
-    [availableFleetModels, selectedVehicleModel, liveBackendQuotes, tripType, selectedPackage, effectiveDistanceKm]
+    [tariffKm, tariffRatePerKm, tariffDays, tripType, selectedPackage]
   );
 
-  // 3. Total add-on price
+  // 3. Dynamic total add-on price
   const addonsTotal = useMemo(() => {
-    let sum = 0;
-    if (addonLanguage) sum += 199;
-    if (addonLuggage) sum += 249;
-    if (addonNewCar) sum += 299;
-    if (addonPet) sum += Number(petCharge) || 500;
-    return sum;
-  }, [addonLanguage, addonLuggage, addonNewCar, addonPet, petCharge]);
+    return activeAddons.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+  }, [activeAddons]);
+
+  const handleAddAddon = useCallback(() => {
+    if (!selectedAddonType) return;
+    const cfg = ADDON_CATALOG_OPTIONS.find((c) => c.id === selectedAddonType);
+    if (!cfg) return;
+
+    const parsedAmt = Number(addonAmountInput);
+    const amt = !isNaN(parsedAmt) && parsedAmt >= 0 ? parsedAmt : cfg.defaultPrice;
+
+    const newItem = {
+      id: selectedAddonType,
+      label: cfg.label,
+      icon: cfg.icon,
+      amount: amt,
+      notes: selectedAddonType === "OTHER" ? addonNotesInput.trim() : "",
+      language: selectedAddonType === "LANGUAGE" ? addonLanguageChoice : null,
+      petType: selectedAddonType === "PET" ? addonPetType : null,
+      petCount: selectedAddonType === "PET" ? addonPetCount : null,
+    };
+
+    setActiveAddons((prev) => {
+      const filtered = prev.filter((item) => item.id !== selectedAddonType);
+      return [...filtered, newItem];
+    });
+
+    setIsManualFareOverride(false);
+    setIsManualAdvanceOverride(false);
+    setSelectedAddonType("");
+    setAddonAmountInput("");
+    setAddonNotesInput("");
+  }, [selectedAddonType, addonAmountInput, addonNotesInput, addonLanguageChoice, addonPetType, addonPetCount]);
+
+  const handleRemoveAddon = useCallback((id) => {
+    setActiveAddons((prev) => prev.filter((item) => item.id !== id));
+    setIsManualFareOverride(false);
+    setIsManualAdvanceOverride(false);
+  }, []);
+
+  const handleUpdateAddonAmount = useCallback((id, newAmount) => {
+    setActiveAddons((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, amount: Math.max(0, Number(newAmount) || 0) } : item))
+    );
+    setIsManualFareOverride(false);
+    setIsManualAdvanceOverride(false);
+  }, []);
+
+  const availableAddonOptions = useMemo(() => {
+    const activeIds = activeAddons.map((a) => a.id);
+    return ADDON_CATALOG_OPTIONS.filter((c) => c.id === "OTHER" || !activeIds.includes(c.id));
+  }, [activeAddons]);
 
   // 4. Derived automated total fare and advance amount
   const autoBaseFare = getCalculatedBaseFare(vehicleCategory, selectedModelId);
@@ -569,6 +644,30 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
   const fareNum = Number(currentTotalFareStr) || 0;
   const advanceNum = Number(currentAdvancePaidStr) || 0;
   const balanceDue = Math.max(0, fareNum - advanceNum);
+
+  // Sub-breakdowns for dynamic formula breakdown bar
+  const kmNum = Math.max(0, Number(tariffKm) || 0);
+  const rateNum = Math.max(0, Number(tariffRatePerKm) || 0);
+  const daysNum = Math.max(1, Number(tariffDays) || 1);
+  const kmRunningSubtotal = Math.round(kmNum * rateNum);
+
+  const localPkgKm = parsePackageKm(selectedPackage);
+  const localExtraKm = Math.max(0, kmNum - localPkgKm);
+  const localExtraCharge = Math.round(localExtraKm * rateNum);
+
+  const localBaseFareOnly = useMemo(() => {
+    if (tripType !== "LOCAL") return 0;
+    const pkgTariff = LOCAL_PACKAGE_TARIFFS[selectedPackage] || LOCAL_PACKAGE_TARIFFS["8hr-80km"];
+    let baseCatTariff = pkgTariff[vehicleCategory] || 2299;
+    if (selectedModelId === "innova_hycross") baseCatTariff = Math.round(baseCatTariff * 1.08);
+    if (selectedModelId === "urbania") baseCatTariff = Math.round(baseCatTariff * 1.05);
+    return baseCatTariff;
+  }, [tripType, selectedPackage, vehicleCategory, selectedModelId]);
+
+  const localPkgBase = localBaseFareOnly + localExtraCharge;
+
+  const preGstBase = tripType === "LOCAL" ? localPkgBase : (kmNum > 0 ? kmRunningSubtotal : 0);
+  const gstAmount = tripType === "AIRPORT" ? 0 : Math.max(0, autoBaseFare - preGstBase);
 
   // Async fetch of backend quotes from /api/vehicles/search
   useEffect(() => {
@@ -597,6 +696,16 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
           fromCityClean = airportTripType === "drop" ? cleanCityName(pickupCity) : selectedAirport;
           toParam = airportTripType === "drop" ? selectedAirport : dropCity.trim();
           toCityClean = airportTripType === "drop" ? selectedAirport : cleanCityName(dropCity);
+        }
+
+        if (tripType !== "LOCAL" && (!fromParam || !toParam)) {
+          if (!isCancelled) {
+            setBackendDistanceKm(null);
+            setLiveVehicles([]);
+            setLiveBackendQuotes({});
+            setIsCalculatingPrice(false);
+          }
+          return;
         }
 
         const res = await operationsApi.searchAvailableVehicles({
@@ -696,8 +805,13 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
       onToast?.({ type: "error", message: "Passenger Name is required." });
       return;
     }
-    if (!passengerPhone.trim()) {
-      onToast?.({ type: "error", message: "Passenger Phone Number is required for WhatsApp dispatch." });
+    const cleanDigits = passengerPhone.replace(/[^0-9]/g, "");
+    if (!passengerPhone.trim() || cleanDigits.length < 10) {
+      onToast?.({ type: "error", message: "Please enter a valid 10-digit Passenger Phone Number." });
+      return;
+    }
+    if (!pickupDateTime || !pickupDateTime.trim()) {
+      onToast?.({ type: "error", message: "Pickup Date & Time is required." });
       return;
     }
     if (tripType !== "AIRPORT" || airportTripType === "drop") {
@@ -723,21 +837,33 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
     setSubmitting(true);
 
     try {
-      // Build special instructions string incorporating add-ons & trip details
+      // Build special instructions string incorporating add-ons, trip details & tariff formula
       const instructionParts = [];
       if (selectedVehicleModel) {
         instructionParts.push(`Vehicle: ${selectedVehicleModel}`);
       }
       if (tripType === "LOCAL") {
-        instructionParts.push(`Local Hourly Package: ${formatPackageLabel(selectedPackage)}`);
+        instructionParts.push(`Local Hourly Package: ${formatPackageLabel(selectedPackage)} (${tariffDays} Day${tariffDays > 1 ? "s" : ""})`);
       } else if (tripType === "AIRPORT") {
         instructionParts.push(`Airport Transfer: ${airportTripType === "drop" ? "Drop to Airport" : "Pickup from Airport"} (${selectedAirport})`);
+      } else {
+        instructionParts.push(`Distance: ${tariffKm} km | Rate: ₹${tariffRatePerKm}/km`);
       }
       if (specialNotes.trim()) instructionParts.push(specialNotes.trim());
-      if (addonLanguage) instructionParts.push(`Language Chauffeur (${chauffeurLang}) (₹199)`);
-      if (addonLuggage) instructionParts.push(`Luggage Carrier Added (₹249)`);
-      if (addonNewCar) instructionParts.push(`Car < 3 Years (₹299)`);
-      if (addonPet) instructionParts.push(`Pet Friendly Cab (${petType} × ${petCount}, Pet Fee: ₹${petCharge})`);
+
+      const petAddon = activeAddons.find((a) => a.id === "PET");
+      const tollAddon = activeAddons.find((a) => a.id === "TOLL");
+      const permitAddon = activeAddons.find((a) => a.id === "PERMIT");
+      const parkingAddon = activeAddons.find((a) => a.id === "PARKING");
+      const allowanceAddon = activeAddons.find((a) => a.id === "ALLOWANCE");
+
+      activeAddons.forEach((item) => {
+        let text = `${item.label} (₹${item.amount})`;
+        if (item.id === "LANGUAGE" && item.language) text = `Language Chauffeur (${item.language}) (₹${item.amount})`;
+        if (item.id === "PET") text = `Pet Friendly Cab (${item.petType || "Pet"} × ${item.petCount || 1}, Fee: ₹${item.amount})`;
+        if (item.id === "OTHER" && item.notes) text = `Other Extras: ${item.notes} (₹${item.amount})`;
+        instructionParts.push(text);
+      });
 
       // Determine pickup and drop city based on trip type
       let resolvedPickupCity = pickupCity.trim();
@@ -746,7 +872,7 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
 
       if (tripType === "LOCAL") {
         resolvedDropCity = pickupCity.trim();
-        resolvedDropAddress = dropAddress.trim() || `${pickupCity.trim()} City Center - Local Usage (${formatPackageLabel(selectedPackage)})`;
+        resolvedDropAddress = dropAddress.trim() || `${pickupCity.trim()} City Center - Local Usage (${formatPackageLabel(selectedPackage)}, ${tariffDays} Day${tariffDays > 1 ? "s" : ""})`;
       } else if (tripType === "AIRPORT") {
         if (airportTripType === "drop") {
           resolvedPickupCity = pickupCity.trim();
@@ -764,6 +890,20 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
         : [];
       const stopsSerialized = cleanStops.length > 0 ? cleanStops.join(" | ") : null;
 
+      // Safe ISO datetime string helper (prevents double :00:00)
+      const sanitizeIsoDateTime = (dt) => {
+        if (!dt) return null;
+        const s = String(dt).trim();
+        if (!s) return null;
+        if (s.length === 10) {
+          const timePart = pickupDateTime && pickupDateTime.length >= 16 ? pickupDateTime.slice(11, 16) : "23:59";
+          return `${s}T${timePart}:00`;
+        }
+        if (s.length === 16) return `${s}:00`;
+        if (s.length >= 19) return s.slice(0, 19);
+        return s;
+      };
+
       const payload = {
         tripType,
         pickupCity: resolvedPickupCity,
@@ -771,8 +911,8 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
         stops: stopsSerialized,
         pickupAddress: pickupAddress.trim(),
         dropAddress: resolvedDropAddress,
-        pickupDateTime: `${pickupDateTime}:00`,
-        returnDateTime: tripType === "ROUND_TRIP" && returnDateTime ? `${returnDateTime}:00` : null,
+        pickupDateTime: sanitizeIsoDateTime(pickupDateTime),
+        returnDateTime: tripType === "ROUND_TRIP" && returnDate ? sanitizeIsoDateTime(returnDate) : null,
         vehicleCategory,
         passengerCount: Number(passengerCount) || 1,
         passengerName: passengerName.trim(),
@@ -783,24 +923,30 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
         paymentStatus,
         paymentMethod,
         paymentUtrNumber: paymentUtrNumber.trim() || null,
-        isPetFriendly: addonPet,
-        petType: addonPet ? petType : null,
-        petCount: addonPet ? Number(petCount) : 0,
-        petCharge: addonPet ? Number(petCharge) : 0,
+        isPetFriendly: Boolean(petAddon),
+        petType: petAddon ? (petAddon.petType || "Dog") : null,
+        petCount: petAddon ? (Number(petAddon.petCount) || 1) : 0,
+        petCharge: petAddon ? (Number(petAddon.amount) || 0) : 0,
+        tollCharges: tollAddon ? (Number(tollAddon.amount) || null) : null,
+        permitCharges: permitAddon ? (Number(permitAddon.amount) || null) : null,
+        parkingCharges: parkingAddon ? (Number(parkingAddon.amount) || null) : null,
         specialInstructions: instructionParts.join(" | "),
         initialStatus: dispatchMode === "DIRECT" ? "CONFIRMED" : "PENDING_ALLOCATION",
         assignedVehicleId: dispatchMode === "DIRECT" && selectedVehicleId ? selectedVehicleId : null,
         assignedDriverId: dispatchMode === "DIRECT" && selectedDriverId ? selectedDriverId : null,
+        ratePerKm: Number(tariffRatePerKm) || null,
+        driverBata: allowanceAddon ? (Number(allowanceAddon.amount) || null) : null,
+        rentalDays: Number(tariffDays) || 1,
+        distanceKm: Number(tariffKm) || null,
       };
 
       const res = await operationsApi.createBooking(payload);
 
       if (res && res.success) {
+        const ref = res.data?.bookingReference || "CREATED";
         onToast?.({
           type: "success",
-          message: `Booking #${res.data?.bookingReference || "CREATED"} created successfully! ${
-            dispatchMode === "DIRECT" ? "Scenario 2 Confirmed Voucher" : "Scenario 1 Estimate"
-          } dispatched via WhatsApp.`,
+          message: `Booking #${ref} created successfully! Payment page available at /pay/${ref}`,
         });
         onSuccess?.(res.data);
         onClose();
@@ -893,18 +1039,46 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
 
               {/* Route / Package Distance Telemetry Badge */}
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-50 border border-amber-200/80 rounded-full text-[11px] font-bold text-amber-900 shadow-2xs">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    effectiveDistanceKm > 0 || tripType === "LOCAL"
+                      ? "bg-emerald-500 animate-pulse"
+                      : "bg-slate-300"
+                  }`}
+                />
                 {tripType === "LOCAL" ? (
                   <span>
-                    Package: <strong className="font-mono">{formatPackageLabel(selectedPackage)}</strong> • Local Hourly Rental
+                    Package: <strong className="font-mono">{formatPackageLabel(selectedPackage)}</strong> • {tariffDays} Day{tariffDays > 1 ? "s" : ""} ({parsePackageKm(selectedPackage)} KM / {parsePackageHours(selectedPackage)} hrs)
                   </span>
                 ) : tripType === "AIRPORT" ? (
                   <span>
-                    Airport: <strong className="font-mono">{effectiveDistanceKm} KM</strong> • ~{effectiveDurationHours} hrs drive ({airportTripType === "drop" ? "Drop to Airport" : "Pickup from Airport"})
+                    {effectiveDistanceKm > 0 ? (
+                      <>
+                        Airport: <strong className="font-mono">{effectiveDistanceKm} KM</strong> • ~{effectiveDurationHours} hrs drive ({airportTripType === "drop" ? "Drop to Airport" : "Pickup from Airport"})
+                      </>
+                    ) : (
+                      <span className="text-amber-800/80 font-medium">
+                        Airport: Enter {airportTripType === "drop" ? "pickup location" : "destination"}
+                      </span>
+                    )}
                   </span>
                 ) : (
                   <span>
-                    Route: <strong className="font-mono">{effectiveDistanceKm} KM</strong> • ~{effectiveDurationHours} hrs drive
+                    {effectiveDistanceKm > 0 ? (
+                      tripType === "ROUND_TRIP" ? (
+                        <>
+                          Route: <strong className="font-mono">{effectiveDistanceKm} KM</strong>
+                        </>
+                      ) : (
+                        <>
+                          Route: <strong className="font-mono">{effectiveDistanceKm} KM</strong> • ~{effectiveDurationHours} hrs drive
+                        </>
+                      )
+                    ) : (
+                      <span className="text-amber-800/80 font-medium">
+                        Route: Enter pickup &amp; drop destination
+                      </span>
+                    )}
                   </span>
                 )}
                 {isCalculatingPrice && <Loader2 className="w-3 h-3 animate-spin text-amber-600" />}
@@ -953,7 +1127,11 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
                   <select
                     value={tripType}
                     onChange={(e) => {
-                      setTripType(e.target.value);
+                      const nextType = e.target.value;
+                      setTripType(nextType);
+                      if (nextType !== "LOCAL") {
+                        setTariffDays("1");
+                      }
                       setIsManualFareOverride(false);
                       setIsManualAdvanceOverride(false);
                     }}
@@ -1015,11 +1193,8 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
                   <div className="min-w-0">
                     <div className="h-5 flex items-center justify-between mb-1.5">
                       <label className="text-xs font-bold text-slate-700">
-                        Select Hourly Package <span className="text-rose-500">*</span>
+                        Hourly Package <span className="text-rose-500">*</span>
                       </label>
-                      <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded font-bold">
-                        Hourly &amp; Km
-                      </span>
                     </div>
                     <PackageSelectDropdown
                       value={selectedPackage}
@@ -1257,61 +1432,68 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
               )}
             </div>
 
-            {/* Dynamic Multi-Stop Builder (Only for Outstation ONE_WAY / ROUND_TRIP) */}
+            {/* Simple Add Stop Button & Dynamic Multi-Stop Builder */}
             {(tripType === "ONE_WAY" || tripType === "ROUND_TRIP") && (
-              <div className="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/80 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-amber-600" /> Intermediate Stops (Optional)
-                    {stopList.length > 0 && (
-                      <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded-full">
-                        {stopList.length} stop{stopList.length > 1 ? "s" : ""}
-                      </span>
-                    )}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleAddStop}
-                    disabled={stopList.length >= 5}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-white hover:bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-lg transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
-                  >
-                    <Plus className="w-3.5 h-3.5 text-amber-600" /> Add Stop
-                  </button>
-                </div>
-
+              <div className="space-y-2">
                 {stopList.length === 0 ? (
-                  <p className="text-[11px] text-slate-400 italic">
-                    No intermediate stops added. Click &quot;Add Stop&quot; to include via-cities (e.g. Vellore, Hosur) for route calculation.
-                  </p>
+                  <div className="flex justify-end -mt-1">
+                    <button
+                      type="button"
+                      onClick={handleAddStop}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-lg transition-colors cursor-pointer shadow-2xs"
+                    >
+                      <Plus className="w-3.5 h-3.5 text-amber-600" /> Add Stop
+                    </button>
+                  </div>
                 ) : (
-                  <div className="space-y-2 pt-1">
-                    {stopList.map((stop, idx) => (
-                      <div key={stop.id} className="flex items-center gap-2">
-                        <div className="w-16 h-[44px] shrink-0 flex items-center justify-center text-[10px] font-bold text-slate-600 bg-white rounded-xl border border-slate-200">
-                          Stop {idx + 1}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <LocationAutocompleteInput
-                            value={stop.city}
-                            onChange={(val, details) => handleUpdateStop(stop.id, val, details)}
-                            placeholder="e.g. Vellore, Tamil Nadu"
-                            iconColor="text-amber-500"
-                            onOpenMap={() => {
-                              setMapTarget(`stop-${stop.id}`);
-                              setIsMapModalOpen(true);
-                            }}
-                          />
-                        </div>
+                  <div className="bg-slate-50/80 p-3 rounded-2xl border border-slate-200/80 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-amber-600" /> Intermediate Stops
+                        <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded-full">
+                          {stopList.length} stop{stopList.length > 1 ? "s" : ""}
+                        </span>
+                      </span>
+                      {stopList.length < 5 && (
                         <button
                           type="button"
-                          onClick={() => handleRemoveStop(stop.id)}
-                          className="h-[44px] w-[44px] flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer shrink-0"
-                          title="Remove stop"
+                          onClick={handleAddStop}
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-white hover:bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-lg transition-colors cursor-pointer shadow-2xs"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Plus className="w-3 h-3 text-amber-600" /> Add Another Stop
                         </button>
-                      </div>
-                    ))}
+                      )}
+                    </div>
+
+                    <div className="space-y-2 pt-0.5">
+                      {stopList.map((stop, idx) => (
+                        <div key={stop.id} className="flex items-center gap-2">
+                          <div className="w-16 h-[44px] shrink-0 flex items-center justify-center text-[10px] font-bold text-slate-600 bg-white rounded-xl border border-slate-200">
+                            Stop {idx + 1}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <LocationAutocompleteInput
+                              value={stop.city}
+                              onChange={(val, details) => handleUpdateStop(stop.id, val, details)}
+                              placeholder="e.g. Vellore, Tamil Nadu"
+                              iconColor="text-amber-500"
+                              onOpenMap={() => {
+                                setMapTarget(`stop-${stop.id}`);
+                                setIsMapModalOpen(true);
+                              }}
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveStop(stop.id)}
+                            className="h-[44px] w-[44px] flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer shrink-0"
+                            title="Remove stop"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
@@ -1333,13 +1515,50 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
 
               {tripType === "ROUND_TRIP" && (
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Return Date &amp; Time</label>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">Return Date</label>
                   <input
-                    type="datetime-local"
-                    value={returnDateTime}
-                    onChange={(e) => setReturnDateTime(e.target.value)}
+                    type="date"
+                    value={returnDate}
+                    min={pickupDateTime ? pickupDateTime.slice(0, 10) : undefined}
+                    onChange={(e) => setReturnDate(e.target.value)}
                     className="w-full h-[44px] text-xs px-3 py-2 border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                   />
+                </div>
+              )}
+
+              {tripType === "LOCAL" && (
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-xs font-bold text-slate-700">
+                      Rental Duration (Days) <span className="text-rose-500">*</span>
+                    </label>
+                    <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded font-bold">
+                      {tariffDays ? `${tariffDays} Day${Number(tariffDays) > 1 ? "s" : ""}` : "1 Day"}
+                    </span>
+                  </div>
+                  <div className="relative flex items-center">
+                    <input
+                      type="number"
+                      min="1"
+                      max="60"
+                      value={tariffDays}
+                      onChange={(e) => {
+                        setTariffDays(e.target.value);
+                        setIsManualFareOverride(false);
+                        setIsManualAdvanceOverride(false);
+                      }}
+                      onBlur={() => {
+                        if (!tariffDays || Number(tariffDays) < 1) {
+                          setTariffDays("1");
+                        }
+                      }}
+                      className="w-full h-[44px] text-xs font-mono font-bold pl-3 pr-14 py-2 border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      placeholder="1"
+                    />
+                    <span className="absolute right-3 text-xs font-semibold text-slate-400 pointer-events-none">
+                      {Number(tariffDays) > 1 ? "Days" : "Day"}
+                    </span>
+                  </div>
                 </div>
               )}
             </div>
@@ -1380,14 +1599,214 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
             </div>
           </div>
 
-          {/* Section 3: Unique Fleet Model Selection (Single Model Parity - No Images) */}
+          {/* Customer Add-ons & Extra Charges Dropdown Builder */}
+          <div className="bg-slate-50 p-3.5 sm:p-4 rounded-2xl border border-slate-200 space-y-3 mt-4">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold text-slate-800 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" /> Select Customer Add-ons &amp; Extra Charges:
+              </span>
+              {addonsTotal > 0 && (
+                <span className="text-[11px] font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">
+                  Total Add-ons: ₹{addonsTotal.toLocaleString("en-IN")}
+                </span>
+              )}
+            </div>
+
+            {/* Dropdown Add Bar */}
+            <div className="p-3 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <div className="sm:col-span-6">
+                  <select
+                    value={selectedAddonType}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setSelectedAddonType(val);
+                      const cfg = ADDON_CATALOG_OPTIONS.find((c) => c.id === val);
+                      if (cfg) {
+                        setAddonAmountInput(String(cfg.defaultPrice));
+                      } else {
+                        setAddonAmountInput("");
+                      }
+                    }}
+                    className="w-full h-[40px] px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-amber-500 focus:bg-white cursor-pointer"
+                  >
+                    <option value="">
+                      {availableAddonOptions.length === 0
+                        ? "All standard add-ons added"
+                        : "+ Choose Add-on / Extra Charge to Add..."}
+                    </option>
+                    {availableAddonOptions.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.icon} {opt.label} (+₹{opt.defaultPrice})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="sm:col-span-4 relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+                    ₹
+                  </span>
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="Enter amount"
+                    value={addonAmountInput}
+                    onChange={(e) => setAddonAmountInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleAddAddon();
+                      }
+                    }}
+                    disabled={!selectedAddonType}
+                    className="w-full h-[40px] pl-7 pr-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-amber-500 focus:bg-white disabled:opacity-50"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <button
+                    type="button"
+                    onClick={handleAddAddon}
+                    disabled={!selectedAddonType}
+                    className="w-full h-[40px] inline-flex items-center justify-center gap-1.5 px-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-xs transition-colors disabled:opacity-50 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Contextual sub-options */}
+              {selectedAddonType === "LANGUAGE" && (
+                <div className="flex items-center gap-2 pt-1">
+                  <span className="text-[11px] font-bold text-slate-600">Preferred Language:</span>
+                  <select
+                    value={addonLanguageChoice}
+                    onChange={(e) => setAddonLanguageChoice(e.target.value)}
+                    className="text-xs border border-slate-200 rounded-lg px-2.5 py-1 bg-white font-medium focus:outline-none focus:ring-1 focus:ring-amber-500"
+                  >
+                    <option value="English">English</option>
+                    <option value="Hindi">Hindi</option>
+                    <option value="Kannada">Kannada</option>
+                    <option value="Tamil">Tamil</option>
+                    <option value="Telugu">Telugu</option>
+                    <option value="Malayalam">Malayalam</option>
+                  </select>
+                </div>
+              )}
+
+              {selectedAddonType === "PET" && (
+                <div className="flex items-center gap-2 pt-1 flex-wrap">
+                  <span className="text-[11px] font-bold text-slate-600">Pet Details:</span>
+                  <select
+                    value={addonPetType}
+                    onChange={(e) => setAddonPetType(e.target.value)}
+                    className="text-xs border border-slate-200 rounded-lg px-2.5 py-1 bg-white font-medium focus:outline-none focus:ring-1 focus:ring-amber-500"
+                  >
+                    <option value="Dog">Dog</option>
+                    <option value="Cat">Cat</option>
+                    <option value="Bird">Bird</option>
+                    <option value="Other Pet">Other Pet</option>
+                  </select>
+                  <div className="flex items-center gap-1">
+                    <span className="text-[11px] text-slate-500">Count:</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max="5"
+                      value={addonPetCount}
+                      onChange={(e) => setAddonPetCount(Math.max(1, Number(e.target.value) || 1))}
+                      className="w-16 text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {selectedAddonType === "OTHER" && (
+                <div className="pt-1">
+                  <input
+                    type="text"
+                    placeholder="Reason for Other Extras (e.g. Hill terrain / Night waiting)"
+                    value={addonNotesInput}
+                    onChange={(e) => setAddonNotesInput(e.target.value)}
+                    className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Active Add-ons List */}
+            <div className="space-y-1.5">
+              {activeAddons.length === 0 ? (
+                <div className="p-3 rounded-xl border border-dashed border-slate-200 bg-white text-center">
+                  <p className="text-[11px] font-bold text-slate-600">No add-ons or extra charges added</p>
+                  <p className="text-[10px] text-slate-400">Select an item above to add amenities, luggage carrier, toll or permit allowances.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {activeAddons.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between p-2.5 bg-white border border-slate-200 rounded-xl shadow-2xs gap-2"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-sm shrink-0">{item.icon}</span>
+                          <span className="text-xs font-bold text-slate-800 truncate">{item.label}</span>
+                        </div>
+                        {item.language && (
+                          <span className="inline-block mt-0.5 text-[10px] font-medium text-amber-800 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
+                            {item.language}
+                          </span>
+                        )}
+                        {item.petType && (
+                          <span className="inline-block mt-0.5 text-[10px] font-medium text-amber-800 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
+                            {item.petType} × {item.petCount || 1}
+                          </span>
+                        )}
+                        {item.notes && (
+                          <p className="text-[10px] text-slate-500 truncate mt-0.5">{item.notes}</p>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="relative">
+                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">
+                            ₹
+                          </span>
+                          <input
+                            type="number"
+                            min="0"
+                            value={item.amount}
+                            onChange={(e) => handleUpdateAddonAmount(item.id, e.target.value)}
+                            className="w-20 pl-5 pr-2 py-1 text-xs font-mono font-bold text-slate-900 border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-amber-500"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveAddon(item.id)}
+                          className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                          title="Remove add-on"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Section 4: Unique Fleet Model Selection (Single Model Parity - No Images) */}
           <div className="space-y-3 pt-4 border-t border-slate-100">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
                 <Car className="w-4 h-4 text-amber-500" /> Unique Fleet Model Selection
               </h4>
               <span className="text-[11px] text-slate-500">
-                Select a vehicle model to instantly calculate automated fare
+                Select a vehicle model to assign to this booking
               </span>
             </div>
 
@@ -1414,80 +1833,15 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
               </div>
             )}
 
-            {/* Single Vehicle Model Choosing Cards Grid or Empty State Banner */}
+            {/* Single Vehicle Model Choosing Cards Grid */}
             {filteredModels.length === 0 ? (
-              isCalculatingPrice ? (
-                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center space-y-2">
-                  <Loader2 className="w-6 h-6 animate-spin text-amber-500 mx-auto" />
-                  <p className="text-xs font-bold text-slate-700">
-                    Searching active vehicle tariffs for {cleanCityName(pickupCity)}...
-                  </p>
-                </div>
-              ) : (
-                <div className="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 sm:p-5 text-left space-y-3">
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center shrink-0 text-amber-700 mt-0.5">
-                      <AlertCircle className="w-5 h-5" />
-                    </div>
-                    <div className="space-y-1">
-                      <h5 className="text-xs font-black text-slate-900">
-                        {tripType === "LOCAL"
-                          ? `No Vehicle Tariffs Configured for ${cleanCityName(pickupCity) || "this city"} (${formatPackageLabel(selectedPackage)})`
-                          : tripType === "AIRPORT"
-                          ? `No Vehicle Tariffs Configured for Airport Transfer (${selectedAirport})`
-                          : `No Vehicle Tariffs Configured for ${cleanCityName(pickupCity)} → ${cleanCityName(dropCity)} (${
-                              tripType === "ROUND_TRIP" ? "Round Trip" : "One Way"
-                            })`}
-                      </h5>
-                      <p className="text-[11px] text-slate-600 leading-relaxed">
-                        There are currently no pricing rules added in the <strong>Pricing Matrix</strong> for{" "}
-                        <strong>
-                          {tripType === "LOCAL"
-                            ? `${cleanCityName(pickupCity) || "this city"} (${formatPackageLabel(selectedPackage)})`
-                            : tripType === "AIRPORT"
-                            ? `Airport Transfer (${selectedAirport})`
-                            : `${cleanCityName(pickupCity)} → ${cleanCityName(dropCity)} (${
-                                tripType === "ROUND_TRIP" ? "Round Trip" : "One Way"
-                              })`}
-                        </strong>.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-amber-200/60">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsManualFareOverride(true);
-                        setIsManualAdvanceOverride(true);
-                      }}
-                      className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
-                    >
-                      <CreditCard className="w-3.5 h-3.5" /> Enable Manual Fare Override
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowStandardFallback(true)}
-                      className="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
-                    >
-                      Show Standard Catalog
-                    </button>
-                    <a
-                      href="/admin/pricing"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-3 py-1.5 bg-white hover:bg-slate-100 border border-amber-300 text-amber-800 rounded-lg text-xs font-bold transition flex items-center gap-1.5"
-                    >
-                      Open Pricing Matrix ↗
-                    </a>
-                  </div>
-                </div>
-              )
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center text-xs font-semibold text-slate-500">
+                No vehicles found in this category.
+              </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
                 {filteredModels.map((v) => {
                   const isSelected = selectedModelId === v.id || selectedVehicleModel === v.modelName;
-                  const calculatedRate = v.totalFare || getCalculatedBaseFare(v.category, v.id);
 
                   return (
                     <button
@@ -1500,7 +1854,7 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
                         setIsManualFareOverride(false);
                         setIsManualAdvanceOverride(false);
                       }}
-                      className={`p-3 rounded-2xl border text-left transition relative cursor-pointer flex flex-col justify-between min-h-[96px] ${
+                      className={`p-3 rounded-2xl border text-left transition relative cursor-pointer flex flex-col justify-between ${
                         isSelected
                           ? "bg-amber-50/80 border-amber-500 shadow-sm ring-2 ring-amber-400"
                           : "bg-white border-slate-200 hover:border-amber-300 hover:bg-slate-50/50"
@@ -1531,173 +1885,172 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
                           {v.modelName}
                         </h5>
                       </div>
-
-                      <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
-                        <span className="text-[10px] text-slate-400 font-medium">Total Fare</span>
-                        <span className="text-xs font-mono font-black text-amber-700">
-                          {isCalculatingPrice ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] text-slate-400">
-                              <Loader2 className="w-3 h-3 animate-spin text-amber-600" /> Calc...
-                            </span>
-                          ) : (
-                            `₹${calculatedRate.toLocaleString("en-IN")}`
-                          )}
-                        </span>
-                      </div>
                     </button>
                   );
                 })}
               </div>
             )}
 
-            {/* Customer Add-ons Box */}
-            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3 mt-3">
-              <span className="text-[11px] font-bold text-slate-700 block">Select Customer Add-ons:</span>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <label className="flex items-start gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={addonLanguage}
-                    onChange={(e) => {
-                      setAddonLanguage(e.target.checked);
-                      setIsManualFareOverride(false);
-                      setIsManualAdvanceOverride(false);
-                    }}
-                    className="rounded text-amber-500 focus:ring-amber-400 mt-0.5"
-                  />
-                  <div>
-                    <span className="font-bold text-slate-800">🗣️ Language Chauffeur (+₹199)</span>
-                    <p className="text-[10px] text-slate-500">Appoint driver fluent in customer&apos;s preferred language</p>
-                    {addonLanguage && (
-                      <select
-                        value={chauffeurLang}
-                        onChange={(e) => setChauffeurLang(e.target.value)}
-                        className="mt-1 text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white font-medium"
-                      >
-                        <option value="English">English</option>
-                        <option value="Hindi">Hindi</option>
-                        <option value="Kannada">Kannada</option>
-                        <option value="Tamil">Tamil</option>
-                        <option value="Telugu">Telugu</option>
-                        <option value="Malayalam">Malayalam</option>
-                      </select>
-                    )}
-                  </div>
-                </label>
-
-                <label className="flex items-start gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={addonLuggage}
-                    onChange={(e) => {
-                      setAddonLuggage(e.target.checked);
-                      setIsManualFareOverride(false);
-                      setIsManualAdvanceOverride(false);
-                    }}
-                    className="rounded text-amber-500 focus:ring-amber-400 mt-0.5"
-                  />
-                  <div>
-                    <span className="font-bold text-slate-800">🧳 Luggage / Rooftop Carrier (+₹249)</span>
-                    <p className="text-[10px] text-slate-500">Cab with secure luggage rack and waterproof tarpaulin</p>
-                  </div>
-                </label>
-
-                <label className="flex items-start gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={addonNewCar}
-                    onChange={(e) => {
-                      setAddonNewCar(e.target.checked);
-                      setIsManualFareOverride(false);
-                      setIsManualAdvanceOverride(false);
-                    }}
-                    className="rounded text-amber-500 focus:ring-amber-400 mt-0.5"
-                  />
-                  <div>
-                    <span className="font-bold text-slate-800">✨ Guaranteed Car &lt; 3 Years (+₹299)</span>
-                    <p className="text-[10px] text-slate-500">Pristine, late-model vehicle (model year 2023+)</p>
-                  </div>
-                </label>
-
-                <label className="flex items-start gap-2.5 cursor-pointer sm:col-span-2">
-                  <input
-                    type="checkbox"
-                    checked={addonPet}
-                    onChange={(e) => {
-                      setAddonPet(e.target.checked);
-                      setIsManualFareOverride(false);
-                      setIsManualAdvanceOverride(false);
-                    }}
-                    className="rounded text-amber-500 focus:ring-amber-400 mt-0.5"
-                  />
-                  <div>
-                    <span className="font-bold text-slate-800">🐾 Pet Friendly Cab</span>
-                    <p className="text-[10px] text-slate-500">Cabin seat protector &amp; pet travel package</p>
-                    {addonPet && (
-                      <div className="flex items-center gap-2 mt-1">
-                        <select
-                          value={petType}
-                          onChange={(e) => setPetType(e.target.value)}
-                          className="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white font-medium"
-                        >
-                          <option value="Dog">Dog</option>
-                          <option value="Cat">Cat</option>
-                          <option value="Bird">Bird</option>
-                        </select>
-                        <input
-                          type="number"
-                          min="1"
-                          max="5"
-                          value={petCount}
-                          onChange={(e) => setPetCount(e.target.value)}
-                          className="w-16 text-xs border border-slate-200 rounded-lg px-2 py-1"
-                          placeholder="Count"
-                        />
-                        <input
-                          type="number"
-                          min="0"
-                          value={petCharge}
-                          onChange={(e) => {
-                            setPetCharge(e.target.value);
-                            setIsManualFareOverride(false);
-                            setIsManualAdvanceOverride(false);
-                          }}
-                          className="w-24 text-xs border border-slate-200 rounded-lg px-2 py-1 font-mono"
-                          placeholder="Fee (₹)"
-                        />
-                      </div>
-                    )}
-                  </div>
-                </label>
-              </div>
-            </div>
           </div>
 
-          {/* Section 4: Pricing & Advance Payment */}
+          {/* Section 5: Pricing & Payment Settlement */}
           <div className="space-y-3 pt-4 border-t border-slate-100">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
                 <CreditCard className="w-4 h-4 text-amber-500" /> Pricing &amp; Payment Settlement
               </h4>
 
-              {isManualFareOverride ? (
+              {isManualFareOverride || isManualKmOverride || isManualRateOverride ? (
                 <button
                   type="button"
                   onClick={() => {
                     setIsManualFareOverride(false);
                     setIsManualAdvanceOverride(false);
+                    setIsManualKmOverride(false);
+                    setIsManualRateOverride(false);
+                    setTariffDays("1");
+                    const spec =
+                      SINGLE_MODELS_CATALOG.find((v) => v.id === selectedModelId) ||
+                      SINGLE_MODELS_CATALOG.find((v) => v.category === vehicleCategory) ||
+                      SINGLE_MODELS_CATALOG[0];
+                    if (spec) {
+                      setTariffRatePerKm(String(spec.ratePerKm || 13.5));
+                      const isRound = tripType === "ROUND_TRIP";
+                      const dist = effectiveDistanceKm > 0 ? effectiveDistanceKm : (isRound ? spec.minKm * 2 : spec.minKm);
+                      setTariffKm(String(dist));
+                    }
                   }}
                   className="text-[11px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-lg flex items-center gap-1 cursor-pointer"
                 >
-                  <RefreshCw className="w-3 h-3 text-amber-600" /> Reset to Auto Fare (₹
-                  {autoTotalFare.toLocaleString("en-IN")})
+                  <RefreshCw className="w-3 h-3 text-amber-600" /> Reset to Default Tariffs
                 </button>
               ) : (
                 <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Auto-calculated (Editable)
                 </span>
               )}
+            </div>
+
+            {/* Interactive Tariff Calculation Builder (KM, Rate/KM, Days, Driver Bata) */}
+            <div className="bg-amber-50/70 border border-amber-200/90 rounded-2xl p-3.5 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-black uppercase tracking-wider text-amber-950 flex items-center gap-1.5">
+                  <Fuel className="w-3.5 h-3.5 text-amber-600" /> Dynamic Tariff Breakdown
+                </span>
+                <span className="text-[11px] font-medium text-amber-800">
+                  Total Fare auto-updates per entered field
+                </span>
+              </div>
+
+              {tripType === "LOCAL" && (
+                <div className="flex items-center justify-between px-3.5 py-2 bg-amber-50/70 border border-amber-200/80 rounded-xl text-xs">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-amber-800 font-bold">Package:</span>
+                    <span className="font-mono font-bold text-slate-800">
+                      {formatPackageLabel(selectedPackage)}
+                    </span>
+                    <span className="text-slate-400">•</span>
+                    <span className="text-amber-900 font-bold">
+                      {tariffDays ? `${tariffDays} Day${Number(tariffDays) > 1 ? "s" : ""}` : "1 Day"}
+                    </span>
+                    <span className="text-slate-400 font-medium">
+                      ({parsePackageKm(selectedPackage)} KM / {parsePackageHours(selectedPackage)} hrs included)
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-bold text-amber-800 bg-white px-2 py-0.5 rounded-lg border border-amber-200 shadow-2xs shrink-0">
+                    Base: ₹{localBaseFareOnly.toLocaleString("en-IN")}
+                  </span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="text-[11px] font-bold text-slate-700 block mb-1">
+                    Total Distance (KM) <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={tariffKm}
+                    onChange={(e) => {
+                      setTariffKm(e.target.value);
+                      setIsManualKmOverride(true);
+                      setIsManualFareOverride(false);
+                      setIsManualAdvanceOverride(false);
+                    }}
+                    className="w-full h-[40px] text-xs font-mono font-bold px-3 py-1.5 border border-amber-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    placeholder="e.g. 80"
+                  />
+                  <span className="text-[10px] text-slate-400 mt-0.5 block">
+                    {tripType === "LOCAL" ? `Package included: ${parsePackageKm(selectedPackage)} KM` : "Total billable KM"}
+                  </span>
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-bold text-slate-700 block mb-1">
+                    Amount / 1 KM (₹/km) <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="1"
+                    value={tariffRatePerKm}
+                    onChange={(e) => {
+                      setTariffRatePerKm(e.target.value);
+                      setIsManualRateOverride(true);
+                      setIsManualFareOverride(false);
+                      setIsManualAdvanceOverride(false);
+                    }}
+                    className="w-full h-[40px] text-xs font-mono font-bold px-3 py-1.5 border border-amber-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    placeholder="e.g. 14.5"
+                  />
+                  <span className="text-[10px] text-slate-400 mt-0.5 block">
+                    {tripType === "LOCAL" ? "Extra KM running rate" : "Vehicle running rate"}
+                  </span>
+                </div>
+              </div>
+
+              {/* Dynamic Live Formula Breakdown Bar */}
+              <div className="bg-white/95 border border-amber-200 rounded-xl px-3.5 py-2.5 text-[11px] text-slate-700 font-mono flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {tripType === "LOCAL" ? (
+                    localExtraKm > 0 ? (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-amber-50/80 border border-amber-200/80 font-bold text-amber-900">
+                        [ ({selectedPackage}: ₹{localBaseFareOnly.toLocaleString("en-IN")}) + ({localExtraKm} extra KM × ₹{tariffRatePerKm}/km = ₹{localExtraCharge.toLocaleString("en-IN")}) = ₹{localPkgBase.toLocaleString("en-IN")} ]
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-amber-50/80 border border-amber-200/80 font-bold text-amber-900">
+                        [ ({selectedPackage} Base = ₹{localPkgBase.toLocaleString("en-IN")}) ]
+                      </span>
+                    )
+                  ) : (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-amber-50/80 border border-amber-200/80 font-bold text-amber-900">
+                      [ ({tariffKm || 0} KM × ₹{tariffRatePerKm}/km) = ₹{kmRunningSubtotal.toLocaleString("en-IN")} ]
+                    </span>
+                  )}
+
+                  {addonsTotal > 0 && (
+                    <>
+                      <span className="text-slate-400 font-bold">+</span>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200/80 font-bold text-emerald-900">
+                        [ Add-ons: ₹{addonsTotal.toLocaleString("en-IN")} ]
+                      </span>
+                    </>
+                  )}
+
+                  {gstAmount > 0 && (
+                    <>
+                      <span className="text-slate-400 font-bold">+</span>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-slate-100 border border-slate-200 font-semibold text-slate-700">
+                        [ 5% GST: ₹{gstAmount.toLocaleString("en-IN")} ]
+                      </span>
+                    </>
+                  )}
+                </div>
+                <div className="font-black text-amber-950 text-xs px-2.5 py-1 bg-amber-100/90 border border-amber-300 rounded-lg">
+                  = ₹{autoTotalFare.toLocaleString("en-IN")}
+                </div>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

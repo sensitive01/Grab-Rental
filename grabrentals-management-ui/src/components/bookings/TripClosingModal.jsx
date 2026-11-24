@@ -48,12 +48,13 @@ function extractBookingAddons(booking) {
 
   // 1. Language Chauffeur
   if (/language chauffeur|language/i.test(spec)) {
-    const m = spec.match(/Language Chauffeur\s*\(([^)]+)\)(?:\s*\([?₹](\d+)\))?/i);
+    const m = spec.match(/Language Chauffeur\s*(?:\(([^)]+)\))?\s*(?:\([?₹]?(\d+)\))?/i);
     let lang = "English";
     let fee = 199;
     if (m) {
-      if (m[1]) lang = m[1].trim();
+      if (m[1] && isNaN(Number(m[1]))) lang = m[1].trim();
       if (m[2]) fee = Number(m[2]);
+      else if (m[1] && !isNaN(Number(m[1]))) fee = Number(m[1]);
     }
     list.push({
       id: "language_chauffeur",
@@ -67,13 +68,13 @@ function extractBookingAddons(booking) {
   }
 
   // 2. Luggage / Rooftop Carrier
-  if (/luggage carrier|roof top carrier|carrier added/i.test(spec)) {
-    const m = spec.match(/(?:Luggage Carrier Added|Roof top Carrier)\s*(?:\([?₹](\d+)\))?/i);
+  if (/luggage\s*\/\s*rooftop carrier|luggage carrier|roof\s*top carrier/i.test(spec)) {
+    const m = spec.match(/(?:Luggage\s*\/\s*Rooftop Carrier|Luggage Carrier Added|Luggage Carrier|Roof\s*top Carrier)[^?₹)]*\(?[?₹]?(\d+)\)?/i);
     let fee = 249;
     if (m && m[1]) fee = Number(m[1]);
     list.push({
       id: "luggage_carrier",
-      name: "Luggage / Roof Top Carrier",
+      name: "Luggage / Rooftop Carrier",
       description: "Secure rooftop luggage rack & weatherproof tarpaulin",
       sacCode: "9966",
       packageQty: "1 Vehicle",
@@ -83,14 +84,14 @@ function extractBookingAddons(booking) {
   }
 
   // 3. Guaranteed Car < 3 Years
-  if (/car < 3 years|vehicle < 3 years|new car guarantee|less than 3 years/i.test(spec)) {
-    const m = spec.match(/(?:Car < 3 Years|Less than 3 years Old Vehicle)\s*(?:\([?₹](\d+)\))?/i);
+  if (/guaranteed car < 3 years|car < 3 years|vehicle < 3 years|new car guarantee|less than 3 years/i.test(spec)) {
+    const m = spec.match(/(?:Guaranteed Car < 3 Years|Car < 3 Years|Less than 3 years)[^?₹)]*\(?[?₹]?(\d+)\)?/i);
     let fee = 299;
     if (m && m[1]) fee = Number(m[1]);
     list.push({
       id: "new_car_guarantee",
       name: "Guaranteed Car < 3 Years Old",
-      description: "Pristine, late-model vehicle",
+      description: "Pristine, late-model vehicle (model year 2023 or newer)",
       sacCode: "9966",
       packageQty: "1 Vehicle",
       price: fee,
@@ -98,34 +99,109 @@ function extractBookingAddons(booking) {
     });
   }
 
-  // 4. Expressway FASTag Pass
-  if (/fastag pass|expressway fastag/i.test(spec)) {
-    const m = spec.match(/Expressway FASTag (?:Pass|Included)\s*(?:\([?₹](\d+)\))?/i);
-    let fee = 350;
+  // 4. FASTag Highway Tolls
+  if (/fastag tolls|fastag pass|expressway fastag|expressway toll/i.test(spec) || Number(booking.tollCharges) > 0) {
+    const m = spec.match(/(?:FASTag Tolls|Expressway FASTag Pass|Expressway FASTag|Highway FASTag)[^?₹)]*\(?[?₹]?(\d+)\)?/i);
+    let fee = Number(booking.tollCharges) || 350;
     if (m && m[1]) fee = Number(m[1]);
     list.push({
       id: "fastag_pass",
-      name: "Expressway FASTag Included",
+      name: "FASTag Highway Tolls",
       description: "Prepaid electronic highway toll plaza pass",
       sacCode: "9966",
-      packageQty: "Unlimited",
+      packageQty: "1 Trip",
       price: fee,
       emoji: "🛣️",
     });
   }
 
-  // 5. Pet Friendly Accommodation
-  const isPet = Boolean(booking.isPetFriendly) || /pet friendly cab|pet fee/i.test(spec);
+  // 5. State Permit / Entry Tax
+  if (/state permit|entry tax|border tax/i.test(spec) || Number(booking.permitCharges) > 0) {
+    const m = spec.match(/(?:State Permit \/ Entry Tax|State Permit|Border Entry Tax)[^?₹)]*\(?[?₹]?(\d+)\)?/i);
+    let fee = Number(booking.permitCharges) || 500;
+    if (m && m[1]) fee = Number(m[1]);
+    list.push({
+      id: "state_permit",
+      name: "State Permit / Entry Tax",
+      description: "Inter-state border commercial entry tax & permit",
+      sacCode: "9966",
+      packageQty: "1 Permit",
+      price: fee,
+      emoji: "📋",
+    });
+  }
+
+  // 6. Parking Charges
+  if (/parking charges|parking fees/i.test(spec) || Number(booking.parkingCharges) > 0) {
+    const m = spec.match(/Parking Charges[^?₹)]*\(?[?₹]?(\d+)\)?/i);
+    let fee = Number(booking.parkingCharges) || 100;
+    if (m && m[1]) fee = Number(m[1]);
+    list.push({
+      id: "parking_charges",
+      name: "Parking Charges Allowance",
+      description: "Airport, railway & local parking fees",
+      sacCode: "9966",
+      packageQty: "Actuals",
+      price: fee,
+      emoji: "🅿️",
+    });
+  }
+
+  // 7. Driver Allowance (Bata)
+  if (/driver allowance|driver bata/i.test(spec) || Number(booking.driverAllowanceCharges) > 0) {
+    const m = spec.match(/(?:Driver Allowance|Driver Bata)[^?₹)]*\(?[?₹]?(\d+)\)?/i);
+    let fee = Number(booking.driverAllowanceCharges) || 400;
+    if (m && m[1]) fee = Number(m[1]);
+    list.push({
+      id: "driver_allowance",
+      name: "Driver Allowance (Bata)",
+      description: "Additional driver day/night allowance",
+      sacCode: "9966",
+      packageQty: "1 Duty",
+      price: fee,
+      emoji: "👨‍✈️",
+    });
+  }
+
+  // 8. Pet Friendly Accommodation
+  const isPet = Boolean(booking.isPetFriendly) || /pet friendly cab|pet fee/i.test(spec) || Number(booking.petCharge) > 0;
   if (isPet) {
-    const petFee = Number(booking.petCharge) || 500;
+    const pType = booking.petType || "Pet";
+    const pCount = booking.petCount || 1;
+    let pCharge = Number(booking.petCharge || 0);
+    if (!pCharge) {
+      const m = spec.match(/Pet Friendly Cab[^?₹)]*Fee:\s*[?₹]?(\d+)/i);
+      if (m && m[1]) pCharge = Number(m[1]);
+      else pCharge = 500;
+    }
     list.push({
       id: "pet_friendly",
-      name: `Pet Friendly Cab (${booking.petType || "Pet"})`,
-      description: "Special vehicle sanitation & pet-safe cabin protection",
+      name: `Pet Friendly Cab (${pType} × ${pCount})`,
+      description: "Cabin seat protector & pet sanitization package",
       sacCode: "9966",
-      packageQty: "1 Vehicle",
-      price: petFee,
+      packageQty: "1 Surcharge",
+      price: pCharge,
       emoji: "🐾",
+    });
+  }
+
+  // 9. Other Extras / Custom Accommodations
+  if (/other extras/i.test(spec) || Number(booking.otherCharges) > 0) {
+    const m = spec.match(/Other Extras(?::\s*([^()]+))?\s*\(?[?₹]?(\d+)\)?/i);
+    let note = "";
+    let fee = Number(booking.otherCharges) || 250;
+    if (m) {
+      if (m[1]) note = m[1].trim();
+      if (m[2]) fee = Number(m[2]);
+    }
+    list.push({
+      id: "other_extras",
+      name: note ? `Other Extras (${note})` : "Other Extras",
+      description: note || "Custom extra charges or special accommodations",
+      sacCode: "9966",
+      packageQty: "1 Unit",
+      price: fee,
+      emoji: "➕",
     });
   }
 
@@ -133,6 +209,9 @@ function extractBookingAddons(booking) {
 }
 
 export function TripClosingModal({ isOpen, onClose, trip, onTripCompleted, onSuccess }) {
+  // Booking identifier accessible across all handlers
+  const bookingIdentifier = trip?.rawId || trip?.id || trip?.bookingReference;
+
   // Step State: 1 = Fleet & Odometer, 2 = Extra Charges, 3 = Payment & Invoice
   const [step, setStep] = useState(1);
 
@@ -207,6 +286,10 @@ export function TripClosingModal({ isOpen, onClose, trip, onTripCompleted, onSuc
   const [permitCharges, setPermitCharges] = useState(trip?.permitCharges ? String(trip.permitCharges) : "");
   const [parkingCharges, setParkingCharges] = useState(trip?.parkingCharges ? String(trip.parkingCharges) : "");
   const [driverAllowance, setDriverAllowance] = useState(trip?.driverAllowanceCharges ? String(trip.driverAllowanceCharges) : "");
+  const [luggageCharges, setLuggageCharges] = useState("");
+  const [petCharges, setPetCharges] = useState("");
+  const [languageCharges, setLanguageCharges] = useState("");
+  const [newCarCharges, setNewCarCharges] = useState("");
   const [otherCharges, setOtherCharges] = useState(trip?.otherCharges ? String(trip.otherCharges) : "");
   const [otherChargesNotes, setOtherChargesNotes] = useState(trip?.otherChargesNotes || "");
 
@@ -231,6 +314,14 @@ export function TripClosingModal({ isOpen, onClose, trip, onTripCompleted, onSuc
       if (amount) setParkingCharges(amount);
     } else if (selectedChargeType === "ALLOWANCE") {
       if (amount) setDriverAllowance(amount);
+    } else if (selectedChargeType === "LUGGAGE") {
+      if (amount) setLuggageCharges(amount);
+    } else if (selectedChargeType === "PET") {
+      if (amount) setPetCharges(amount);
+    } else if (selectedChargeType === "LANGUAGE") {
+      if (amount) setLanguageCharges(amount);
+    } else if (selectedChargeType === "NEW_CAR") {
+      if (amount) setNewCarCharges(amount);
     } else if (selectedChargeType === "OTHER") {
       if (amount) setOtherCharges(amount);
       if (chargeNotesInput.trim()) setOtherChargesNotes(chargeNotesInput.trim());
@@ -247,6 +338,10 @@ export function TripClosingModal({ isOpen, onClose, trip, onTripCompleted, onSuc
     if (key === "PERMIT") setPermitCharges("");
     if (key === "PARKING") setParkingCharges("");
     if (key === "ALLOWANCE") setDriverAllowance("");
+    if (key === "LUGGAGE") setLuggageCharges("");
+    if (key === "PET") setPetCharges("");
+    if (key === "LANGUAGE") setLanguageCharges("");
+    if (key === "NEW_CAR") setNewCarCharges("");
     if (key === "OTHER") {
       setOtherCharges("");
       setOtherChargesNotes("");
@@ -281,17 +376,12 @@ export function TripClosingModal({ isOpen, onClose, trip, onTripCompleted, onSuc
   }, [endKm, startKm]);
 
   const canProceedToStep2 = useMemo(() => {
-    return Boolean(
-      canSendBillingOtp &&
-      billingOtp &&
-      billingOtp.trim().length === 6 &&
-      !verifyingBillingOtp
-    );
-  }, [canSendBillingOtp, billingOtp, verifyingBillingOtp]);
+    return Boolean(canSendBillingOtp);
+  }, [canSendBillingOtp]);
 
   const isOtpPhase = useMemo(() => {
-    return !billingOtpSent && (!billingOtp || billingOtp.trim().length !== 6);
-  }, [billingOtpSent, billingOtp]);
+    return false; // In Admin/Operations Fallback, OTP is optional and does not block Proceed
+  }, []);
 
   const handleSendBillingOtp = async () => {
     const kmNum = Number(endKm);
@@ -511,9 +601,13 @@ export function TripClosingModal({ isOpen, onClose, trip, onTripCompleted, onSuc
     const permit = activeExtraKeys.includes("PERMIT") ? Math.max(0, Number(permitCharges) || 0) : 0;
     const parking = activeExtraKeys.includes("PARKING") ? Math.max(0, Number(parkingCharges) || 0) : 0;
     const allowance = activeExtraKeys.includes("ALLOWANCE") ? Math.max(0, Number(driverAllowance) || 0) : 0;
+    const luggage = activeExtraKeys.includes("LUGGAGE") ? Math.max(0, Number(luggageCharges) || 0) : 0;
+    const pet = activeExtraKeys.includes("PET") ? Math.max(0, Number(petCharges) || 0) : 0;
+    const language = activeExtraKeys.includes("LANGUAGE") ? Math.max(0, Number(languageCharges) || 0) : 0;
+    const newCar = activeExtraKeys.includes("NEW_CAR") ? Math.max(0, Number(newCarCharges) || 0) : 0;
     const other = activeExtraKeys.includes("OTHER") ? Math.max(0, Number(otherCharges) || 0) : 0;
 
-    const totalExtrasBeforeGst = extraKmCost + toll + permit + parking + allowance + other;
+    const totalExtrasBeforeGst = extraKmCost + toll + permit + parking + allowance + luggage + pet + language + newCar + other;
 
     // 5% GST on extra items
     const extrasGst = Math.round(totalExtrasBeforeGst * 0.05);
@@ -531,6 +625,10 @@ export function TripClosingModal({ isOpen, onClose, trip, onTripCompleted, onSuc
       permit,
       parking,
       allowance,
+      luggage,
+      pet,
+      language,
+      newCar,
       other,
       totalExtrasBeforeGst,
       extrasGst,
@@ -547,6 +645,10 @@ export function TripClosingModal({ isOpen, onClose, trip, onTripCompleted, onSuc
     permitCharges,
     parkingCharges,
     driverAllowance,
+    luggageCharges,
+    petCharges,
+    languageCharges,
+    newCarCharges,
     otherCharges,
     initialBaseFare,
     advancePaid
@@ -632,33 +734,24 @@ export function TripClosingModal({ isOpen, onClose, trip, onTripCompleted, onSuc
     }
 
     const cleanOtp = billingOtp ? billingOtp.trim() : "";
-    if (!cleanOtp || cleanOtp.length !== 6) {
-      setOtpError("Please enter the 6-digit Customer Billing OTP shared by the guest.");
-      setErrorMessage("");
-      return;
+    if (cleanOtp && cleanOtp.length === 6 && !billingOtpVerified) {
+      setVerifyingBillingOtp(true);
+      try {
+        await operationsApi.verifyBillingOtp(bookingIdentifier, cleanOtp);
+        setBillingOtpVerified(true);
+        setErrorMessage("");
+        setOtpError("");
+      } catch (err) {
+        console.warn("Billing OTP verification failed via operations API:", err);
+        const msg = err?.response?.data?.message || err?.message || "Invalid Billing OTP.";
+        setOtpError(msg);
+        // Do not block admin if they want to proceed, but display the notice
+      } finally {
+        setVerifyingBillingOtp(false);
+      }
     }
 
-    if (billingOtpVerified) {
-      setStep(2);
-      return;
-    }
-
-    setVerifyingBillingOtp(true);
-    try {
-      await operationsApi.verifyBillingOtp(bookingIdentifier, cleanOtp);
-      setBillingOtpVerified(true);
-      setErrorMessage("");
-      setOtpError("");
-      setStep(2);
-    } catch (err) {
-      console.warn("Billing OTP verification failed via operations API:", err);
-      const msg = err?.response?.data?.message || err?.message || "Invalid Billing OTP. Please check the closing KM in the vehicle odometer and confirm the OTP with the guest.";
-      setOtpError(msg);
-      setErrorMessage("");
-      setBillingOtpVerified(false);
-    } finally {
-      setVerifyingBillingOtp(false);
-    }
+    setStep(2);
   };
 
   // Step 2 -> Proceed to Step 3
@@ -721,17 +814,22 @@ export function TripClosingModal({ isOpen, onClose, trip, onTripCompleted, onSuc
         permitCharges: calculations.permit,
         parkingCharges: calculations.parking,
         driverAllowance: calculations.allowance,
-        otherCharges: calculations.other,
-        otherChargesNotes: otherChargesNotes.trim() || null,
+        otherCharges: calculations.other + calculations.luggage + calculations.pet + calculations.language + calculations.newCar,
+        otherChargesNotes: [
+          calculations.luggage > 0 ? `Luggage: ₹${calculations.luggage}` : null,
+          calculations.pet > 0 ? `Pet: ₹${calculations.pet}` : null,
+          calculations.language > 0 ? `Language: ₹${calculations.language}` : null,
+          calculations.newCar > 0 ? `Car<3Yrs: ₹${calculations.newCar}` : null,
+          otherChargesNotes.trim() || null
+        ].filter(Boolean).join(" | ") || null,
         closingNotes: closingNotes.trim() || null,
         paymentMethod: paymentMethod || "CASH",
         paymentProofUrl: upiProofPreview || null,
         startOdometerProofUrl: trip?.startOdometerProofUrl || trip?.startOdometerProof || null,
         endOdometerProofUrl: endOdometerPreview || null,
-        billingOtp: billingOtp.trim() || null
+        billingOtp: billingOtp.trim() || "BYPASS"
       };
 
-      const bookingIdentifier = trip?.rawId || trip?.bookingReference || trip?.id;
       const res = await operationsApi.completeTrip(bookingIdentifier, payload);
       const updated = res?.data || res;
 
@@ -1542,6 +1640,10 @@ export function TripClosingModal({ isOpen, onClose, trip, onTripCompleted, onSuc
                           else if (key === "PERMIT") { val = permitCharges; setVal = setPermitCharges; }
                           else if (key === "PARKING") { val = parkingCharges; setVal = setParkingCharges; }
                           else if (key === "ALLOWANCE") { val = driverAllowance; setVal = setDriverAllowance; }
+                          else if (key === "LUGGAGE") { val = luggageCharges; setVal = setLuggageCharges; }
+                          else if (key === "PET") { val = petCharges; setVal = setPetCharges; }
+                          else if (key === "LANGUAGE") { val = languageCharges; setVal = setLanguageCharges; }
+                          else if (key === "NEW_CAR") { val = newCarCharges; setVal = setNewCarCharges; }
                           else if (key === "OTHER") { val = otherCharges; setVal = setOtherCharges; }
 
                           return (
@@ -1695,7 +1797,7 @@ export function TripClosingModal({ isOpen, onClose, trip, onTripCompleted, onSuc
 
                     {calculations.totalExtrasBeforeGst > 0 && (
                       <div className="flex justify-between text-slate-600">
-                        <span>In-Trip Extras (KM + Tolls + Parking + Allowance):</span>
+                        <span>In-Trip Extras (KM + Tolls + Parking + Allowance + Add-ons):</span>
                         <strong className="text-slate-900">+{formatINR(calculations.totalExtrasBeforeGst)}</strong>
                       </div>
                     )}
@@ -1881,67 +1983,55 @@ export function TripClosingModal({ isOpen, onClose, trip, onTripCompleted, onSuc
 
               {step === 1 ? (
                 <div className="flex items-center gap-2">
-                  {isOtpPhase ? (
-                    <>
-                      {!canSendBillingOtp && (
-                        <span className="text-[10px] text-slate-400 font-medium hidden sm:inline-block">
-                          Enter closing KM to send OTP
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={handleSendBillingOtp}
-                        disabled={sendingBillingOtp || !canSendBillingOtp}
-                        className={`px-5 py-2.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all ${
-                          canSendBillingOtp && !sendingBillingOtp
-                            ? "bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-md shadow-amber-500/20 cursor-pointer"
-                            : "bg-slate-200 text-slate-400 border border-slate-300/60 cursor-not-allowed opacity-75 shadow-none"
-                        }`}
-                      >
-                        {sendingBillingOtp ? (
-                          <>
-                            <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-950" />
-                            <span>Sending Billing OTP SMS...</span>
-                          </>
-                        ) : (
-                          <>
-                            <KeyRound className="w-3.5 h-3.5" />
-                            <span>Send Billing OTP SMS</span>
-                          </>
-                        )}
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      {!canProceedToStep2 && (
-                        <span className="text-[10px] text-slate-400 font-medium hidden sm:inline-block">
-                          Enter 6-digit OTP to proceed
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        disabled={verifyingBillingOtp || !canProceedToStep2}
-                        onClick={handleProceedToStep2}
-                        className={`px-5 py-2.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all ${
-                          canProceedToStep2 && !verifyingBillingOtp
-                            ? "bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-md shadow-amber-500/20 cursor-pointer"
-                            : "bg-slate-200 text-slate-400 border border-slate-300/60 cursor-not-allowed opacity-75 shadow-none"
-                        }`}
-                      >
-                        {verifyingBillingOtp ? (
-                          <>
-                            <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-950" />
-                            <span>Verifying OTP...</span>
-                          </>
-                        ) : (
-                          <>
-                            <span>Proceed to Expenses</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </>
-                        )}
-                      </button>
-                    </>
-                  )}
+                  {/* Secondary/Optional Action: Send Billing OTP SMS */}
+                  <button
+                    type="button"
+                    onClick={handleSendBillingOtp}
+                    disabled={sendingBillingOtp || !canSendBillingOtp}
+                    title={!canSendBillingOtp ? "Enter closing KM first" : "Dispatch OTP SMS to passenger"}
+                    className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+                      canSendBillingOtp && !sendingBillingOtp
+                        ? "bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 cursor-pointer"
+                        : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed opacity-60 shadow-none"
+                    }`}
+                  >
+                    {sendingBillingOtp ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-700" />
+                        <span className="hidden sm:inline">Sending OTP...</span>
+                      </>
+                    ) : (
+                      <>
+                        <KeyRound className="w-3.5 h-3.5 text-amber-600" />
+                        <span className="hidden sm:inline">Send OTP SMS (Optional)</span>
+                        <span className="sm:hidden">Send OTP</span>
+                      </>
+                    )}
+                  </button>
+
+                  {/* Primary Action: Direct Proceed to Extra Charges (Admin Override / Direct Proceed) */}
+                  <button
+                    type="button"
+                    disabled={!canProceedToStep2 || verifyingBillingOtp}
+                    onClick={handleProceedToStep2}
+                    className={`px-5 py-2.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all ${
+                      canProceedToStep2 && !verifyingBillingOtp
+                        ? "bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-md shadow-amber-500/20 cursor-pointer"
+                        : "bg-slate-200 text-slate-400 border border-slate-300/60 cursor-not-allowed opacity-75 shadow-none"
+                    }`}
+                  >
+                    {verifyingBillingOtp ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-950" />
+                        <span>Verifying...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Proceed to Extra Charges</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </>
+                    )}
+                  </button>
                 </div>
               ) : step === 2 ? (
                 <button

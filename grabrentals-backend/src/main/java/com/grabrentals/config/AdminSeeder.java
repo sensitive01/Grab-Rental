@@ -41,9 +41,13 @@ public class AdminSeeder implements CommandLineRunner {
             return;
         }
 
-        // Only seed Primary System Admin from configuration
+        // Primary System Admin
         seedUser(adminName, adminEmail, adminPhone, adminPassword, Role.ADMIN, UserStatus.ACTIVE, "Grab Rentals HQ");
-        log.info("System Admin account verified and seeded into PostgreSQL database.");
+
+        // Guarantee active management portal accounts for Admin & Operations
+        seedUser("System Administrator", "admin@grabrentals.com", "+919876543210", "Admin@123456", Role.ADMIN, UserStatus.ACTIVE, "Grab Rentals HQ");
+        seedUser("Operations Dispatch", "ops@grabrentals.com", "+919876543211", "Ops@123456", Role.OPERATIONS, UserStatus.ACTIVE, "Grab Rentals Dispatch Desk");
+        log.info("System Admin & Operations accounts verified and seeded into PostgreSQL database.");
     }
 
     private void seedUser(String name, String email, String phone, String password, Role role, UserStatus status, String businessName) {

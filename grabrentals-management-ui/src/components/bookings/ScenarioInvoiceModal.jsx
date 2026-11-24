@@ -29,12 +29,13 @@ function extractBookingAddons(booking) {
 
   // 1. Language Chauffeur
   if (/language chauffeur|language/i.test(spec)) {
-    const m = spec.match(/Language Chauffeur\s*\(([^)]+)\)(?:\s*\([?₹](\d+)\))?/i);
+    const m = spec.match(/Language Chauffeur\s*(?:\(([^)]+)\))?\s*(?:\([?₹]?(\d+)\))?/i);
     let lang = "English";
     let fee = 199;
     if (m) {
-      if (m[1]) lang = m[1].trim();
+      if (m[1] && isNaN(Number(m[1]))) lang = m[1].trim();
       if (m[2]) fee = Number(m[2]);
+      else if (m[1] && !isNaN(Number(m[1]))) fee = Number(m[1]);
     }
     list.push({
       id: "language_chauffeur",
@@ -48,13 +49,13 @@ function extractBookingAddons(booking) {
   }
 
   // 2. Luggage / Rooftop Carrier
-  if (/luggage carrier|roof top carrier|carrier added/i.test(spec)) {
-    const m = spec.match(/Luggage Carrier Added\s*\([?₹](\d+)\)/i);
+  if (/luggage\s*\/\s*rooftop carrier|luggage carrier|roof\s*top carrier/i.test(spec)) {
+    const m = spec.match(/(?:Luggage\s*\/\s*Rooftop Carrier|Luggage Carrier Added|Luggage Carrier|Roof\s*top Carrier)[^?₹)]*\(?[?₹]?(\d+)\)?/i);
     let fee = 249;
     if (m && m[1]) fee = Number(m[1]);
     list.push({
       id: "luggage_carrier",
-      name: "Luggage / Roof Top Carrier",
+      name: "Luggage / Rooftop Carrier",
       description: "Secure rooftop luggage rack & weatherproof tarpaulin",
       sacCode: "9966",
       packageQty: "1 Vehicle",
@@ -64,8 +65,8 @@ function extractBookingAddons(booking) {
   }
 
   // 3. Guaranteed Car < 3 Years
-  if (/car < 3 years|vehicle < 3 years|new car guarantee/i.test(spec)) {
-    const m = spec.match(/Car < 3 Years\s*\([?₹](\d+)\)/i);
+  if (/guaranteed car < 3 years|car < 3 years|vehicle < 3 years|new car guarantee|less than 3 years/i.test(spec)) {
+    const m = spec.match(/(?:Guaranteed Car < 3 Years|Car < 3 Years|Less than 3 years)[^?₹)]*\(?[?₹]?(\d+)\)?/i);
     let fee = 299;
     if (m && m[1]) fee = Number(m[1]);
     list.push({
@@ -79,31 +80,84 @@ function extractBookingAddons(booking) {
     });
   }
 
-  // 4. Expressway FASTag Pass
-  if (/fastag pass|expressway fastag/i.test(spec)) {
-    const m = spec.match(/Expressway FASTag Pass\s*\([?₹](\d+)\)/i);
-    let fee = 415;
+  // 4. FASTag Highway Tolls
+  if (/fastag tolls|fastag pass|expressway fastag|expressway toll/i.test(spec) || Number(booking.tollCharges) > 0) {
+    const m = spec.match(/(?:FASTag Tolls|Expressway FASTag Pass|Expressway FASTag|Highway FASTag)[^?₹)]*\(?[?₹]?(\d+)\)?/i);
+    let fee = Number(booking.tollCharges) || 350;
     if (m && m[1]) fee = Number(m[1]);
     list.push({
       id: "fastag_pass",
-      name: "Expressway FASTag Included",
+      name: "FASTag Highway Tolls",
       description: "Prepaid electronic highway toll plaza pass",
       sacCode: "9966",
-      packageQty: "Unlimited",
+      packageQty: "1 Trip",
       price: fee,
       emoji: "🛣️",
     });
   }
 
-  // 5. Pet Friendly Accommodation
-  const isPet = Boolean(booking.isPetFriendly) || /pet friendly cab|pet fee/i.test(spec);
+  // 5. State Permit / Entry Tax
+  if (/state permit|entry tax|border tax/i.test(spec) || Number(booking.permitCharges) > 0) {
+    const m = spec.match(/(?:State Permit \/ Entry Tax|State Permit|Border Entry Tax)[^?₹)]*\(?[?₹]?(\d+)\)?/i);
+    let fee = Number(booking.permitCharges) || 500;
+    if (m && m[1]) fee = Number(m[1]);
+    list.push({
+      id: "state_permit",
+      name: "State Permit / Entry Tax",
+      description: "Inter-state border commercial entry tax & permit",
+      sacCode: "9966",
+      packageQty: "1 Permit",
+      price: fee,
+      emoji: "📋",
+    });
+  }
+
+  // 6. Parking Charges
+  if (/parking charges|parking fees/i.test(spec) || Number(booking.parkingCharges) > 0) {
+    const m = spec.match(/Parking Charges[^?₹)]*\(?[?₹]?(\d+)\)?/i);
+    let fee = Number(booking.parkingCharges) || 100;
+    if (m && m[1]) fee = Number(m[1]);
+    list.push({
+      id: "parking_charges",
+      name: "Parking Charges Allowance",
+      description: "Airport, railway & local parking fees",
+      sacCode: "9966",
+      packageQty: "Actuals",
+      price: fee,
+      emoji: "🅿️",
+    });
+  }
+
+  // 7. Driver Allowance (Bata)
+  if (/driver allowance|driver bata/i.test(spec) || Number(booking.driverAllowanceCharges) > 0) {
+    const m = spec.match(/(?:Driver Allowance|Driver Bata)[^?₹)]*\(?[?₹]?(\d+)\)?/i);
+    let fee = Number(booking.driverAllowanceCharges) || 400;
+    if (m && m[1]) fee = Number(m[1]);
+    list.push({
+      id: "driver_allowance",
+      name: "Driver Allowance (Bata)",
+      description: "Additional driver day/night allowance",
+      sacCode: "9966",
+      packageQty: "1 Duty",
+      price: fee,
+      emoji: "👨‍✈️",
+    });
+  }
+
+  // 8. Pet Friendly Accommodation
+  const isPet = Boolean(booking.isPetFriendly) || /pet friendly cab|pet fee/i.test(spec) || Number(booking.petCharge) > 0;
   if (isPet) {
     const pType = booking.petType || "Pet";
     const pCount = booking.petCount || 1;
-    const pCharge = Number(booking.petCharge || 0);
+    let pCharge = Number(booking.petCharge || 0);
+    if (!pCharge) {
+      const m = spec.match(/Pet Friendly Cab[^?₹)]*Fee:\s*[?₹]?(\d+)/i);
+      if (m && m[1]) pCharge = Number(m[1]);
+      else pCharge = 500;
+    }
     list.push({
       id: "pet_friendly",
-      name: `Pet Friendly Accommodation (${pType} × ${pCount})`,
+      name: `Pet Friendly Cab (${pType} × ${pCount})`,
       description: "Cabin seat protector & pet sanitization package",
       sacCode: "9966",
       packageQty: "1 Surcharge",
@@ -112,7 +166,48 @@ function extractBookingAddons(booking) {
     });
   }
 
+  // 9. Other Extras / Custom Accommodations
+  if (/other extras/i.test(spec) || Number(booking.otherCharges) > 0) {
+    const m = spec.match(/Other Extras(?::\s*([^()]+))?\s*\(?[?₹]?(\d+)\)?/i);
+    let note = "";
+    let fee = Number(booking.otherCharges) || 250;
+    if (m) {
+      if (m[1]) note = m[1].trim();
+      if (m[2]) fee = Number(m[2]);
+    }
+    list.push({
+      id: "other_extras",
+      name: note ? `Other Extras (${note})` : "Other Extras",
+      description: note || "Custom extra charges or special accommodations",
+      sacCode: "9966",
+      packageQty: "1 Unit",
+      price: fee,
+      emoji: "➕",
+    });
+  }
+
   return list;
+}
+
+function getRentalDurationDays(booking) {
+  if (!booking) return 1;
+  if (booking.rentalDays && Number(booking.rentalDays) > 0) {
+    return Number(booking.rentalDays);
+  }
+  const text = `${booking.specialInstructions || ""} ${booking.dropAddress || ""} ${booking.notes || ""}`;
+  const m = text.match(/Rental Days:\s*(\d+)/i) || text.match(/\((\d+)\s*Days?\)/i);
+  if (m && m[1]) {
+    const parsed = Number(m[1]);
+    if (!isNaN(parsed) && parsed > 0) return parsed;
+  }
+  if (booking.returnDateTime && booking.pickupDateTime) {
+    try {
+      const diff = new Date(booking.returnDateTime).getTime() - new Date(booking.pickupDateTime).getTime();
+      const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+      if (days > 0) return days;
+    } catch {}
+  }
+  return 1;
 }
 
 export function ScenarioInvoiceModal({ isOpen, onClose, booking, onToast }) {
@@ -191,13 +286,18 @@ export function ScenarioInvoiceModal({ isOpen, onClose, booking, onToast }) {
   const paidAtDrop = isFinalScenario ? Math.max(0, displayedTotalFare - advancePaid) : 0;
   const balanceDue = isFinalScenario ? 0 : Math.max(0, displayedTotalFare - advancePaid);
 
+  const rentalDurationDays = getRentalDurationDays(booking);
+
   const invoiceRows = [
     {
       id: "base_rental",
       title: `${tripType} Chauffeur Passenger Rental (${pickupCity} ➔ ${dropCity})`,
-      subtitle: activeScenario === 1 ? "Estimated standard itinerary package" : "All-inclusive passenger rental duty",
+      subtitle:
+        activeScenario === 1
+          ? `Estimated standard itinerary package • ${rentalDurationDays} Day${rentalDurationDays > 1 ? "s" : ""}`
+          : `All-inclusive passenger rental duty (${rentalDurationDays} Day${rentalDurationDays > 1 ? "s" : ""})`,
       sac: "9966",
-      qty: "1 Trip",
+      qty: `${rentalDurationDays} Day${rentalDurationDays > 1 ? "s" : ""}`,
       rate: baseFare,
       amount: baseFare,
     },
@@ -584,6 +684,7 @@ export function ScenarioInvoiceModal({ isOpen, onClose, booking, onToast }) {
                   <p><span className="text-slate-400">Booking Ref:</span> <span className="font-mono font-bold text-slate-900">{bRef}</span></p>
                   <p><span className="text-slate-400">Date:</span> {currentDateFormatted}</p>
                   <p><span className="text-slate-400">Trip Type:</span> <span className="font-bold">{tripType}</span></p>
+                  <p><span className="text-slate-400">Rental Duration:</span> <span className="font-bold font-mono text-slate-900">{rentalDurationDays} Day{rentalDurationDays > 1 ? "s" : ""}</span></p>
                 </div>
               </div>
             </div>
