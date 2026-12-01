@@ -187,4 +187,176 @@ class InvoicePdfGeneratorServiceTest {
         assertTrue(pdf.length > 1000);
         assertEquals("%PDF-", new String(pdf, 0, 5));
     }
+
+    @Test
+    @DisplayName("Scenarios 1 & 2 render Savaari-style Travel Itinerary while Scenario 3 remains Official Tax Invoice")
+    void testScenario1And2TravelItineraryLayoutContent() throws Exception {
+        Vehicle assignedVehicle = Vehicle.builder()
+                .model("Toyota Etios")
+                .vehicleNumber("KA01AB1234")
+                .build();
+        Driver assignedDriver = Driver.builder()
+                .name("Ramesh Kumar")
+                .phone("+91 9876543210")
+                .build();
+
+        Booking roundTrip = Booking.builder()
+                .bookingReference("GR-2026-ITIN01")
+                .passengerName("Arun Bharath")
+                .passengerPhone("+91 9345004690")
+                .tripType("ROUND_TRIP")
+                .pickupCity("Bengaluru")
+                .dropCity("Mysuru")
+                .stops("[\"Ramanagara\"]")
+                .pickupAddress("Nagarbhavi 2nd Stage, Bengaluru, Karnataka, India")
+                .pickupPincode("560072")
+                .pickupDateTime(LocalDateTime.of(2026, 12, 1, 7, 0))
+                .returnDateTime(LocalDateTime.of(2026, 12, 3, 21, 0))
+                .vehicleCategory("SEDAN")
+                .extraKmRate(new BigDecimal("12.50"))
+                .totalFare(new BigDecimal("8892.00"))
+                .advancePaid(BigDecimal.ZERO)
+                .dueAmount(new BigDecimal("8892.00"))
+                .specialInstructions("Vehicle: Dzire, Etios or similar | Distance: 600 km | Rate: ₹11.89/km | BaseFare: ₹7134 | DriverAllowance: ₹1086 | Taxes: ₹423 (5% GST) | Rental Days: 3 Days | New Car Guarantee (₹249)")
+                .status(BookingStatus.CONFIRMED)
+                .assignedVehicle(assignedVehicle)
+                .assignedDriver(assignedDriver)
+                .build();
+
+        // Scenario 1 -> Travel Itinerary
+        byte[] s1Pdf = service.generatePdf(roundTrip, 1);
+        assertEquals("%PDF-", new String(s1Pdf, 0, 5));
+        String s1Text;
+        try (com.lowagie.text.pdf.PdfReader reader = new com.lowagie.text.pdf.PdfReader(s1Pdf)) {
+            com.lowagie.text.pdf.parser.PdfTextExtractor extractor = new com.lowagie.text.pdf.parser.PdfTextExtractor(reader);
+            StringBuilder sb = new StringBuilder();
+            for (int p = 1; p <= reader.getNumberOfPages(); p++) {
+                sb.append(extractor.getTextFromPage(p)).append("\n");
+            }
+            s1Text = sb.toString();
+        }
+        assertTrue(s1Text.contains("Travel Itinerary"));
+        assertTrue(s1Text.contains("Booking Details:"));
+        assertTrue(s1Text.contains("GR-2026-ITIN01"));
+        assertTrue(s1Text.contains("560072"));
+        assertTrue(s1Text.contains("3 Dec 2026"));
+        assertTrue(s1Text.contains("Ramanagara"));
+        assertTrue(s1Text.contains("600 km Round Trip"));
+        assertTrue(s1Text.contains("Billing Details:"));
+        assertTrue(s1Text.contains("Rs. 8,892 (Inclusive of taxes)"));
+        assertTrue(s1Text.contains("Special Services"));
+        assertTrue(s1Text.contains("GST (5%)"));
+        assertTrue(s1Text.contains("Important T&C:"));
+        assertTrue(s1Text.contains("grabrentals2016@gmail.com"));
+        assertTrue(s1Text.contains("+91 9071 100 200"));
+
+        // Scenario 2 -> Travel Itinerary with Assigned Vehicle & Chauffeur
+        byte[] s2Pdf = service.generatePdf(roundTrip, 2);
+        String s2Text;
+        try (com.lowagie.text.pdf.PdfReader reader = new com.lowagie.text.pdf.PdfReader(s2Pdf)) {
+            com.lowagie.text.pdf.parser.PdfTextExtractor extractor = new com.lowagie.text.pdf.parser.PdfTextExtractor(reader);
+            s2Text = extractor.getTextFromPage(1);
+        }
+        assertTrue(s2Text.contains("Travel Itinerary"));
+        assertFalse(s2Text.contains("Confirmed Travel Itinerary"));
+        assertTrue(s2Text.contains("KA01AB1234"));
+        assertTrue(s2Text.contains("Ramesh Kumar"));
+
+        // Scenario 3 -> Unified Option 2 Official Tax Invoice
+        roundTrip.setStatus(BookingStatus.COMPLETED);
+        roundTrip.setStartKm(12000.0);
+        roundTrip.setEndKm(12615.0);
+        roundTrip.setActualKm(615.0);
+        roundTrip.setExtraKm(15.0);
+        roundTrip.setExtraKmCharge(new BigDecimal("187.50"));
+        roundTrip.setFinalTotalFare(new BigDecimal("9089.00"));
+        byte[] s3Pdf = service.generatePdf(roundTrip, 3);
+        String s3Text;
+        try (com.lowagie.text.pdf.PdfReader reader = new com.lowagie.text.pdf.PdfReader(s3Pdf)) {
+            com.lowagie.text.pdf.parser.PdfTextExtractor extractor = new com.lowagie.text.pdf.parser.PdfTextExtractor(reader);
+            StringBuilder sb = new StringBuilder();
+            for (int p = 1; p <= reader.getNumberOfPages(); p++) {
+                sb.append(extractor.getTextFromPage(p)).append("\n");
+            }
+            s3Text = sb.toString();
+        }
+        assertTrue(s3Text.contains("OFFICIAL TAX INVOICE (SAC: 9966)"));
+        assertTrue(s3Text.contains("Grab Rentals"));
+        assertFalse(s3Text.contains("Technologies Pvt. Ltd."));
+        assertTrue(s3Text.contains("Invoice No: INV-GR2026ITIN01"));
+        assertTrue(s3Text.contains("Ramanagara"));
+        assertTrue(s3Text.contains("560072"));
+        assertTrue(s3Text.contains("Taxable Value"));
+        assertTrue(s3Text.contains("Total GST (5%)"));
+        assertFalse(s3Text.contains("2.5% CGST"));
+        assertTrue(s3Text.contains("Final Settled Balance: Rs. 0.00"));
+        assertTrue(s3Text.contains("grabrentals2016@gmail.com"));
+
+        // Plain Round Trip (Bangalore -> Chennai -> Bangalore, no intermediate stops)
+        Booking blrCheRoundTrip = Booking.builder()
+                .bookingReference("GR-2026-RTBLR")
+                .passengerName("Arun")
+                .passengerPhone("+91 9345004690")
+                .tripType("ROUND_TRIP")
+                .pickupCity("Bangalore, Karnataka")
+                .dropCity("Chennai, Tamil Nadu")
+                .pickupDateTime(LocalDateTime.of(2026, 12, 5, 6, 0))
+                .returnDateTime(LocalDateTime.of(2026, 12, 7, 22, 0))
+                .vehicleCategory("SEDAN")
+                .totalFare(new BigDecimal("9500.00"))
+                .finalTotalFare(new BigDecimal("9500.00"))
+                .status(BookingStatus.COMPLETED)
+                .build();
+
+        for (int sc = 1; sc <= 3; sc++) {
+            byte[] pdfBytes = service.generatePdf(blrCheRoundTrip, sc);
+            String text;
+            try (com.lowagie.text.pdf.PdfReader reader = new com.lowagie.text.pdf.PdfReader(pdfBytes)) {
+                com.lowagie.text.pdf.parser.PdfTextExtractor extractor = new com.lowagie.text.pdf.parser.PdfTextExtractor(reader);
+                StringBuilder sb = new StringBuilder();
+                for (int p = 1; p <= reader.getNumberOfPages(); p++) {
+                    sb.append(extractor.getTextFromPage(p)).append("\n");
+                }
+                text = sb.toString();
+            }
+            assertTrue(text.contains("Bangalore - Chennai - Bangalore"), "Scenario " + sc + " missing return loop route");
+        }
+
+        // Real-world street address in pickup_city & short pickup_address (GR-2026-MAVQD case)
+        Booking streetRoundTrip = Booking.builder()
+                .bookingReference("GR-2026-MAVQD")
+                .passengerName("Bharath Kumar")
+                .passengerPhone("+91 8884038866")
+                .tripType("ROUND_TRIP")
+                .pickupCity("7,  Alagiri Nagar Main Rd, Thiru Nagar Colony, Chennai, Tamil Nadu")
+                .pickupAddress("Chennai, Tamil Nadu, India")
+                .pickupPincode("600026")
+                .dropCity("Bengaluru, Bangalore, Karnataka")
+                .dropAddress("Bengaluru, Karnataka, India")
+                .pickupDateTime(LocalDateTime.of(2027, 1, 9, 17, 7))
+                .returnDateTime(LocalDateTime.of(2027, 1, 10, 22, 0))
+                .vehicleCategory("SUV")
+                .totalFare(new BigDecimal("9682.00"))
+                .finalTotalFare(new BigDecimal("9682.00"))
+                .status(BookingStatus.CONFIRMED)
+                .build();
+
+        byte[] mavqdPdf = service.generatePdf(streetRoundTrip, 1);
+        String mavqdText;
+        try (com.lowagie.text.pdf.PdfReader reader = new com.lowagie.text.pdf.PdfReader(mavqdPdf)) {
+            com.lowagie.text.pdf.parser.PdfTextExtractor extractor = new com.lowagie.text.pdf.parser.PdfTextExtractor(reader);
+            StringBuilder sb = new StringBuilder();
+            for (int p = 1; p <= reader.getNumberOfPages(); p++) {
+                sb.append(extractor.getTextFromPage(p)).append("\n");
+            }
+            mavqdText = sb.toString();
+        }
+        String mavqdNorm = mavqdText.replaceAll("\\s+", " ");
+        assertTrue(mavqdNorm.contains("7, Alagiri Nagar Main Rd, Thiru Nagar Colony, Chennai, Tamil Nadu (Pin: 600026)"));
+        assertTrue(mavqdNorm.contains("Drop Location:"));
+        assertTrue(mavqdNorm.contains("Bengaluru, Bangalore, Karnataka"));
+        assertTrue(mavqdNorm.contains("Chennai - Bangalore - Chennai"));
+        assertFalse(mavqdNorm.contains("7 - "));
+        assertFalse(mavqdNorm.contains("7 \u2014 "));
+    }
 }

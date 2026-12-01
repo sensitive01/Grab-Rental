@@ -64,6 +64,7 @@ public class BookingResponse {
     private String pickupLandmark;
     private String pickupPincode;
     private String dropAddress;
+    private String dropPincode;
     private LocalDateTime pickupDateTime;
     private LocalDateTime returnDateTime;
     private String vehicleCategory;
@@ -215,6 +216,7 @@ public class BookingResponse {
                 .pickupLandmark(b.getPickupLandmark())
                 .pickupPincode(b.getPickupPincode())
                 .dropAddress(b.getDropAddress())
+                .dropPincode(b.getDropPincode())
                 .pickupDateTime(b.getPickupDateTime())
                 .returnDateTime(b.getReturnDateTime())
                 .vehicleCategory(b.getVehicleCategory())

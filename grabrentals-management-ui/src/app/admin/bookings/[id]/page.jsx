@@ -11,7 +11,7 @@ import { ScenarioInvoiceModal } from "@/components/bookings/ScenarioInvoiceModal
 import { TripClosingModal } from "@/components/bookings/TripClosingModal";
 import { Toast } from "@/components/ui/Toast";
 import { LoadingAnimation } from "@/components/ui/LoadingAnimation";
-import { formatINR, getStatusStyle, printDocumentPdf } from "@/lib/utils";
+import { formatINR, getStatusStyle, printDocumentPdf, SCENARIO_2_ENABLED } from "@/lib/utils";
 import {
   ArrowLeft,
   Printer,
@@ -535,25 +535,27 @@ export default function AdminBookingDetailPage({ params }) {
           >
             Preview Invoices
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            icon={printingDutySlip ? Loader2 : Printer}
-            disabled={printingDutySlip}
-            onClick={async () => {
-              if (printingDutySlip) return;
-              setPrintingDutySlip(true);
-              try {
-                // Strictly prints the official Booking Confirmation & Duty Slip (Scenario 2)
-                await printDocumentPdf(booking?.bookingReference || booking?.id || id, 2);
-              } finally {
-                setPrintingDutySlip(false);
-              }
-            }}
-            className="justify-center"
-          >
-            {printingDutySlip ? "Preparing Duty Slip..." : "Print Duty Slip"}
-          </Button>
+          {SCENARIO_2_ENABLED && (
+            <Button
+              variant="outline"
+              size="sm"
+              icon={printingDutySlip ? Loader2 : Printer}
+              disabled={printingDutySlip}
+              onClick={async () => {
+                if (printingDutySlip) return;
+                setPrintingDutySlip(true);
+                try {
+                  // Strictly prints the official Booking Confirmation & Duty Slip (Scenario 2)
+                  await printDocumentPdf(booking?.bookingReference || booking?.id || id, 2);
+                } finally {
+                  setPrintingDutySlip(false);
+                }
+              }}
+              className="justify-center"
+            >
+              {printingDutySlip ? "Preparing Duty Slip..." : "Print Duty Slip"}
+            </Button>
+          )}
           {/* Print Tax Invoice commented out as requested */}
           {/* {booking?.status === "COMPLETED" && (
             <Button
@@ -592,16 +594,18 @@ export default function AdminBookingDetailPage({ params }) {
             >
               <span className="hidden sm:inline">WhatsApp </span>Estimate (S1)
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              icon={MessageSquare}
-              disabled={sendingWhatsApp}
-              onClick={() => handleSendScenarioInvoice(2)}
-              className="border-purple-200 text-purple-700 hover:bg-purple-50 hover:text-purple-800 font-medium justify-center text-xs"
-            >
-              <span className="hidden sm:inline">WhatsApp </span>Confirmed (S2)
-            </Button>
+            {SCENARIO_2_ENABLED && (
+              <Button
+                variant="outline"
+                size="sm"
+                icon={MessageSquare}
+                disabled={sendingWhatsApp}
+                onClick={() => handleSendScenarioInvoice(2)}
+                className="border-purple-200 text-purple-700 hover:bg-purple-50 hover:text-purple-800 font-medium justify-center text-xs"
+              >
+                <span className="hidden sm:inline">WhatsApp </span>Confirmed (S2)
+              </Button>
+            )}
             {booking.status === "COMPLETED" && (
               <Button
                 variant="outline"
@@ -630,7 +634,13 @@ export default function AdminBookingDetailPage({ params }) {
           </div>
           <div className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
-            {booking.paymentStatus === "FULL_PAID" ? "100% Full Advance Paid" : booking.paymentStatus === "ADVANCE_PAID" ? "Partially Paid" : "Payment Pending"}
+            {booking.paymentStatus === "FULL_PAID" || booking.paymentStatus === "PAID"
+              ? "100% Full Advance Paid"
+              : booking.paymentStatus === "ADVANCE_PAID"
+              ? "Partially Paid"
+              : booking.paymentStatus === "UNDER_REVIEW"
+              ? "Payment Under Review"
+              : "Payment Pending"}
           </div>
         </div>
 
@@ -971,11 +981,18 @@ export default function AdminBookingDetailPage({ params }) {
                       Uploaded ({booking.paymentMethod || "UPI/Online"})
                     </span>
                   ) : (
-                    <span className="text-[10px] font-semibold text-slate-400">
-                      Cash or Settled
+                    <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
+                      {booking.paymentMethod || "Cash / Settled"}
                     </span>
                   )}
                 </div>
+
+                {booking.paymentUtrNumber && (
+                  <div className="text-[11px] font-mono bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 flex items-center justify-between">
+                    <span className="text-slate-500 font-sans font-semibold">UTR / Ref:</span>
+                    <span className="font-bold text-slate-900">{booking.paymentUtrNumber}</span>
+                  </div>
+                )}
 
                 {booking.paymentProofUrl ? (
                   <div 
@@ -1138,6 +1155,11 @@ export default function AdminBookingDetailPage({ params }) {
                 <p className="font-bold text-slate-900 text-xs leading-relaxed">
                   {booking.pickupAddress || booking.pickupLocation || booking.pickupCity}
                 </p>
+                {booking.pickupPincode && (
+                  <div className="text-[11px] font-mono font-semibold text-slate-600">
+                    Pin Code: <span className="text-slate-900 font-bold">{booking.pickupPincode}</span>
+                  </div>
+                )}
                 <div className="pt-2 flex items-center gap-2 text-slate-500 text-[11px]">
                   <Calendar className="w-3.5 h-3.5 text-amber-600" />
                   <span>{pickupDt.date} at {pickupDt.time || "Scheduled"}</span>
@@ -1145,10 +1167,17 @@ export default function AdminBookingDetailPage({ params }) {
               </div>
 
               <div className="p-3.5 rounded-xl border border-slate-100 bg-slate-50/50 space-y-1">
-                <span className="text-[10px] font-bold uppercase text-slate-400 block">Drop Location & Destination</span>
+                <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                  {booking.tripType === "ROUND_TRIP" ? "Destination" : "Drop Location & Destination"}
+                </span>
                 <p className="font-bold text-slate-900 text-xs leading-relaxed">
                   {booking.dropAddress || booking.dropLocation || booking.dropCity}
                 </p>
+                {booking.dropPincode && (
+                  <div className="text-[11px] font-mono font-semibold text-slate-600">
+                    Pin Code: <span className="text-slate-900 font-bold">{booking.dropPincode}</span>
+                  </div>
+                )}
                 {returnDt ? (
                   <div className="pt-2 flex items-center gap-2 text-amber-700 text-[11px] font-semibold">
                     <Calendar className="w-3.5 h-3.5 text-amber-600" />

@@ -5349,7 +5349,7 @@ function VendorOnboardingFlow() {
 
                 <h4 className="font-black text-slate-900 text-sm">8. Independent Contractor Relationship</h4>
                 <p>
-                  Fleet partners and chauffeurs operate as independent transport providers and not as employees or agents of Grab Rentals Technologies Pvt. Ltd.
+                  Fleet partners and chauffeurs operate as independent transport providers and not as employees or agents of Grab Rentals.
                 </p>
 
                 <h4 className="font-black text-slate-900 text-sm">9. Passenger Privacy Protection</h4>

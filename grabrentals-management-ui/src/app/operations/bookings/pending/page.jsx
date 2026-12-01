@@ -167,7 +167,7 @@ export default function PendingAllocationsPage() {
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          {b.paymentStatus === "FULL_PAID"
+                          {b.paymentStatus === "FULL_PAID" || b.paymentStatus === "PAID"
                             ? "Full Paid"
                             : b.paymentStatus === "ADVANCE_PAID"
                             ? "Advance Paid"

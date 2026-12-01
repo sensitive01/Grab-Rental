@@ -25,6 +25,7 @@ import com.grabrentals.user.entity.User;
 import com.grabrentals.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -58,6 +59,9 @@ public class CustomerBookingService {
     private final com.grabrentals.coupon.service.CouponService couponService;
     @org.springframework.context.annotation.Lazy
     private final PasswordEncoder passwordEncoder;
+
+    @Value("${app.invoice.scenario2-enabled:false}")
+    private boolean scenario2Enabled;
 
     private final SecureRandom random = new SecureRandom();
 
@@ -111,6 +115,7 @@ public class CustomerBookingService {
                 .pickupLandmark(request.getPickupLandmark())
                 .pickupPincode(request.getPickupPincode())
                 .dropAddress(request.getDropAddress())
+                .dropPincode(request.getDropPincode())
                 .pickupDateTime(request.getPickupDateTime())
                 .returnDateTime(request.getReturnDateTime())
                 .vehicleCategory(request.getVehicleCategory())
@@ -313,6 +318,7 @@ public class CustomerBookingService {
                 .pickupLandmark(request.getPickupLandmark())
                 .pickupPincode(request.getPickupPincode())
                 .dropAddress(request.getDropAddress())
+                .dropPincode(request.getDropPincode())
                 .pickupDateTime(request.getPickupDateTime())
                 .returnDateTime(request.getReturnDateTime())
                 .vehicleCategory(request.getVehicleCategory())
@@ -364,7 +370,7 @@ public class CustomerBookingService {
         Booking saved = bookingRepository.save(booking);
 
         try {
-            if (saved.getStatus() == BookingStatus.CONFIRMED) {
+            if (saved.getStatus() == BookingStatus.CONFIRMED && scenario2Enabled) {
                 generateAndStoreInvoicePdf(saved, 2);
                 whatsAppNotificationService.sendScenario2ConfirmedVoucher(saved, null);
             } else {
@@ -612,11 +618,13 @@ public class CustomerBookingService {
 
         Booking confirmed = bookingRepository.save(booking);
 
-        try {
-            generateAndStoreInvoicePdf(confirmed, 2);
-            whatsAppNotificationService.sendScenario2ConfirmedVoucher(confirmed, null);
-        } catch (Exception ex) {
-            log.warn("Failed to dispatch WhatsApp Scenario 2 confirmed voucher on vendor acceptance: {}", ex.getMessage());
+        if (scenario2Enabled) {
+            try {
+                generateAndStoreInvoicePdf(confirmed, 2);
+                whatsAppNotificationService.sendScenario2ConfirmedVoucher(confirmed, null);
+            } catch (Exception ex) {
+                log.warn("Failed to dispatch WhatsApp Scenario 2 confirmed voucher on vendor acceptance: {}", ex.getMessage());
+            }
         }
 
         try {
@@ -682,6 +690,16 @@ public class CustomerBookingService {
         }
 
         Booking saved = bookingRepository.save(booking);
+
+        if (scenario2Enabled) {
+            try {
+                generateAndStoreInvoicePdf(saved, 2);
+                whatsAppNotificationService.sendScenario2ConfirmedVoucher(saved, null);
+                log.info("Scenario 2 WhatsApp voucher dispatched for booking {} upon chauffeur appointment by fleet owner", saved.getBookingReference());
+            } catch (Exception ex) {
+                log.warn("Failed to dispatch WhatsApp Scenario 2 voucher on chauffeur assignment: {}", ex.getMessage());
+            }
+        }
 
         try {
             auditLogService.logEvent(CreateAuditLogRequest.builder()
@@ -970,12 +988,14 @@ public class CustomerBookingService {
             booking.setStartOdometerProofUrl(request.getStartOdometerProofUrl());
         }
 
-        // If completed, release vehicle and driver, and mark payment paid
-        if (newStatus == BookingStatus.COMPLETED) {
-            booking.setPaymentStatus("PAID");
-            if (booking.getPaymentVerifiedAt() == null) {
-                booking.setPaymentVerifiedAt(Instant.now());
-                booking.setPaymentVerifiedBy(actor != null ? actor.getName() : "Operations Status Update");
+        // If completed or cancelled, release vehicle and driver to AVAILABLE
+        if (newStatus == BookingStatus.COMPLETED || newStatus == BookingStatus.CANCELLED) {
+            if (newStatus == BookingStatus.COMPLETED) {
+                booking.setPaymentStatus("PAID");
+                if (booking.getPaymentVerifiedAt() == null) {
+                    booking.setPaymentVerifiedAt(Instant.now());
+                    booking.setPaymentVerifiedBy(actor != null ? actor.getName() : "Operations Status Update");
+                }
             }
             if (booking.getAssignedVehicle() != null) {
                 booking.getAssignedVehicle().setStatus(VehicleStatus.AVAILABLE);
@@ -989,7 +1009,7 @@ public class CustomerBookingService {
 
         Booking saved = bookingRepository.save(booking);
 
-        if (newStatus == BookingStatus.CONFIRMED) {
+        if (newStatus == BookingStatus.CONFIRMED && scenario2Enabled) {
             try {
                 generateAndStoreInvoicePdf(saved, 2);
                 whatsAppNotificationService.sendScenario2ConfirmedVoucher(saved, null);
@@ -1635,6 +1655,10 @@ public class CustomerBookingService {
 
     @Transactional
     public String sendScenarioWhatsAppInvoice(String idOrRef, int scenario, String customPhone) {
+        if (scenario == 2 && !scenario2Enabled) {
+            throw new BadRequestException("Scenario 2 (Confirmed Voucher) is temporarily disabled.");
+        }
+
         Booking booking = null;
         try {
             UUID id = UUID.fromString(idOrRef);

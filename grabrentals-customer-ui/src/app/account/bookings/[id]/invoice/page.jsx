@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 import { customerApi } from "@/lib/customerApi";
 
+const SCENARIO_2_ENABLED = process.env.NEXT_PUBLIC_ENABLE_SCENARIO_2 === "true";
+
 function extractBookingAddons(booking) {
   if (!booking) return [];
   if (Array.isArray(booking.addons) && booking.addons.length > 0) {
@@ -152,7 +154,8 @@ export default function BookingInvoicePage({ params }) {
           const initialScenario =
             data.status === "COMPLETED"
               ? 3
-              : data.status === "CONFIRMED" || data.assignedVehicle || data.vehicleNumber
+              : SCENARIO_2_ENABLED &&
+                (data.status === "CONFIRMED" || data.assignedVehicle || data.vehicleNumber)
               ? 2
               : 1;
           setActiveScenario(initialScenario);
@@ -231,18 +234,58 @@ export default function BookingInvoicePage({ params }) {
   const paidAtDrop = isFinalScenario ? Math.max(0, displayedTotalFare - advancePaid) : 0;
   const balanceDue = isFinalScenario ? 0 : Math.max(0, displayedTotalFare - advancePaid);
 
+  const isRoundTripBooking = String(booking?.tripType || "").toUpperCase().includes("ROUND");
+  const cleanRouteCity = (raw) => {
+    if (!raw) return "";
+    const cleaned = String(raw)
+      .replace(/\s*\([^)]*\)/g, "")
+      .replace(/\b\d{6}\b/g, "")
+      .trim();
+    const rawParts = cleaned.includes(",") ? cleaned.split(",") : cleaned.split(/\s*-\s*|\s*\/\s*/);
+    const parts = rawParts.map((p) => p.trim()).filter(Boolean);
+    const stateRegex =
+      /^(?:Tamil\s*Nadu|Karnataka|Kerala|Andhra\s*Pradesh|Telangana|Maharashtra|Gujarat|Rajasthan|Uttar\s*Pradesh|Madhya\s*Pradesh|West\s*Bengal|Bihar|Odisha|Orissa|Punjab|Haryana|Jharkhand|Chhattisgarh|Assam|Uttarakhand|Himachal\s*Pradesh|Tripura|Meghalaya|Manipur|Nagaland|Arunachal\s*Pradesh|Mizoram|Sikkim|Goa|Pondicherry|Puducherry|Jammu\s*(?:and|&)\s*Kashmir|Ladakh|Chandigarh|India|IND)$/i;
+    while (parts.length > 1 && stateRegex.test(parts[parts.length - 1])) {
+      parts.pop();
+    }
+    return parts.length === 0 ? String(raw).trim() : parts[parts.length - 1];
+  };
+  const routeDisplayText = (() => {
+    const originName = cleanRouteCity(booking?.pickupCity) || cleanRouteCity(booking?.pickupAddress) || "Origin";
+    const destName = cleanRouteCity(booking?.dropCity) || cleanRouteCity(booking?.dropAddress) || "Destination";
+    const rawStops = Array.isArray(booking?.stops)
+      ? booking.stops
+      : typeof booking?.stops === "string" && booking.stops.trim()
+      ? (/(?:\||->|—)/.test(booking.stops)
+          ? booking.stops.trim().replace(/^\[|\]$/g, "").split(/\s*(?:\||->|—)\s*/)
+          : booking.stops.trim().replace(/^\[|\]$/g, "").split(/\s*,\s*/))
+          .map((s) => s.replace(/["']/g, "").trim())
+          .filter(Boolean)
+      : [];
+    const chain = [originName];
+    for (const s of rawStops) {
+      const sc = cleanRouteCity(s) || s;
+      if (sc && sc.toLowerCase() !== chain[chain.length - 1].toLowerCase()) chain.push(sc);
+    }
+    if (destName && destName.toLowerCase() !== chain[chain.length - 1].toLowerCase()) chain.push(destName);
+    if (isRoundTripBooking && chain.length >= 2 && chain[chain.length - 1].toLowerCase() !== originName.toLowerCase()) {
+      chain.push(originName);
+    }
+    return isRoundTripBooking || rawStops.length > 0 ? chain.join(" - ") : `${originName} ➔ ${destName}`;
+  })();
+
   const invoiceRows = [
     {
       id: "base_rental",
       title: "Intercity Chauffeur Passenger Car Rental Service",
-      subtitle: `${booking?.pickupCity || "Origin"} to ${booking?.dropCity || "Destination"} Commercial Transport`,
+      subtitle: `${isRoundTripBooking ? routeDisplayText : `${booking?.pickupCity || "Origin"} to ${booking?.dropCity || "Destination"}`} Commercial Transport`,
       sac: "9966",
       qty: "1 Trip",
       rate: baseServiceFare,
       amount: baseServiceFare,
     },
-    ...customerAddons.map((a) => ({
-      id: a.id,
+    ...customerAddons.map((a, addonIdx) => ({
+      id: `addon_${a.id || "item"}_${addonIdx}`,
       title: `${a.emoji || "✨"} ${a.name}`,
       subtitle: a.description,
       sac: a.sacCode || "9966",
@@ -371,16 +414,18 @@ export default function BookingInvoicePage({ params }) {
               >
                 1. Estimate
               </button>
-              <button
-                onClick={() => setActiveScenario(2)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                  scenario === 2
-                    ? "bg-purple-600 text-white"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                2. Confirmed
-              </button>
+              {SCENARIO_2_ENABLED && (
+                <button
+                  onClick={() => setActiveScenario(2)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                    scenario === 2
+                      ? "bg-purple-600 text-white"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  2. Confirmed
+                </button>
+              )}
               <button
                 onClick={() => setActiveScenario(3)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
@@ -439,7 +484,7 @@ export default function BookingInvoicePage({ params }) {
                     : "Official Tax Invoice (SAC: 9966)"}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-2 font-medium">Grab Rentals Technologies Pvt. Ltd.</p>
+              <p className="text-xs text-slate-500 mt-2 font-medium">Grab Rentals</p>
               <p className="text-xs text-slate-500">Bangalore, Karnataka</p>
               <p className="text-xs text-slate-500">GSTIN: <span className="font-mono font-bold text-slate-700">29AABCG7890F1Z2</span></p>
               <p className="text-xs text-slate-500">Email: grabrentals2016@gmail.com • Web: grabrentals.in</p>
@@ -469,7 +514,7 @@ export default function BookingInvoicePage({ params }) {
                 {scenario === 1 ? "Requested Itinerary & Fleet" : "Confirmed Fleet & Chauffeur"}
               </span>
               <h4 className="text-sm font-extrabold text-slate-900">
-                {booking?.pickupCity || "Origin"} ➔ {booking?.dropCity || "Destination"} ({(booking?.tripType || "ONE_WAY").replace(/_/g, " ")})
+                {routeDisplayText} ({(booking?.tripType || "ONE_WAY").replace(/_/g, " ")})
               </h4>
 
               {scenario === 1 ? (
@@ -548,7 +593,7 @@ export default function BookingInvoicePage({ params }) {
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
                 {invoiceRows.map((row, idx) => (
-                  <tr key={row.id || idx} className="align-middle">
+                  <tr key={`${row.id || "row"}-${idx}`} className="align-middle">
                     <td className="py-3.5 px-2 text-center font-mono font-bold text-slate-500 align-middle">{idx + 1}</td>
                     <td className="py-3.5 px-3 align-middle">
                       <p className="font-bold text-slate-900 leading-relaxed">{row.title}</p>

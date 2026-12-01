@@ -41,6 +41,8 @@ public class BookingCreateRequest {
 
     private String dropAddress;
 
+    private String dropPincode;
+
     @NotNull(message = "Pickup date and time is required")
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm[:ss]")
     private LocalDateTime pickupDateTime;

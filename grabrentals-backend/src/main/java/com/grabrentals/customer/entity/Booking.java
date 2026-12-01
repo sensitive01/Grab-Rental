@@ -96,6 +96,9 @@ public class Booking {
     @Column(name = "drop_address", columnDefinition = "TEXT")
     private String dropAddress;
 
+    @Column(name = "drop_pincode", length = 20)
+    private String dropPincode;
+
     @Column(name = "pickup_datetime", nullable = false)
     private LocalDateTime pickupDateTime;
 

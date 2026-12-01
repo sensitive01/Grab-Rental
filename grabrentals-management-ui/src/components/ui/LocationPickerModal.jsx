@@ -101,6 +101,7 @@ export default function LocationPickerModal({
 }) {
   const { t } = useLanguage();
   const toast = useToast();
+  const isRoundTrip = tripType === "round-trip";
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "";
   const hasGoogleMapsKey = Boolean(apiKey && apiKey.trim().length > 5);
 
@@ -181,6 +182,7 @@ export default function LocationPickerModal({
   const [cityLabel, setCityLabel] = useState(resolveInitialActiveAddress);
   const [pickupAddressDetails, setPickupAddressDetails] = useState(null);
   const [dropAddressDetails, setDropAddressDetails] = useState(null);
+  const [stopAddressDetails, setStopAddressDetails] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
@@ -492,6 +494,9 @@ export default function LocationPickerModal({
         if (coords) {
           setStopsCoords((prev) => ({ ...prev, [sIdx]: coords }));
         }
+        if (details) {
+          setStopAddressDetails(details);
+        }
       }
     } else {
       setPickupCityState(label);
@@ -566,6 +571,7 @@ export default function LocationPickerModal({
           state: adminArea || "India",
           pincode: pincode || "",
           fullAddress: fullAddr,
+          formattedAddress: fullAddr,
           lat,
           lng
         };
@@ -606,6 +612,7 @@ export default function LocationPickerModal({
             state: state || "India",
             pincode: pincode || "",
             fullAddress: data.display_name,
+            formattedAddress: data.display_name,
             lat,
             lng
           };
@@ -1068,6 +1075,7 @@ export default function LocationPickerModal({
           state: adminArea || "India",
           pincode: pincode || "",
           fullAddress: fullAddr,
+          formattedAddress: fullAddr,
           lat,
           lng
         };
@@ -1273,12 +1281,12 @@ export default function LocationPickerModal({
                   ? `Choose Stop ${parseInt(currentTarget.replace("stop-", ""), 10) + 1} Location`
                   : allowTargetSwitch
                     ? (currentTarget === "drop"
-                        ? "Choose Drop Location"
+                        ? (isRoundTrip ? "Choose Destination" : "Choose Drop Location")
                         : "Choose Pickup Location"
                       )
                     : (title || (
                         currentTarget === "drop"
-                          ? "Choose Drop Location"
+                          ? (isRoundTrip ? "Choose Destination" : "Choose Drop Location")
                           : "Choose Pickup Location"
                       ))
                 }
@@ -1290,7 +1298,7 @@ export default function LocationPickerModal({
                     : typeof currentTarget === "string" && currentTarget.startsWith("stop-")
                     ? `Stop ${parseInt(currentTarget.replace("stop-", ""), 10) + 1} — Search place, pin on map, or use GPS`
                     : currentTarget === "drop"
-                      ? "Drop Destination — Search place, pin on map, or use GPS"
+                      ? `${isRoundTrip ? "Destination" : "Drop Destination"} — Search place, pin on map, or use GPS`
                       : allowTargetSwitch
                         ? "Pickup Location — Search place, pin on map, or use GPS"
                         : "Search place, pin on map, or use GPS to set your address"
@@ -1419,7 +1427,7 @@ export default function LocationPickerModal({
                   <div className="flex items-center gap-1.5 mb-0.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
                     <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
-                      Choose Drop Location
+                      {isRoundTrip ? "Choose Destination" : "Choose Drop Location"}
                     </span>
                     {currentTarget === "drop" && (
                       <span className="text-[9px] font-black bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded ml-auto hidden sm:inline">
@@ -1543,12 +1551,12 @@ export default function LocationPickerModal({
                 }`} />
                 <span>
                   📍 Click anywhere on map to pin {
-                    !allowTargetSwitch
-                      ? "exact address"
-                      : typeof currentTarget === "string" && currentTarget.startsWith("stop-")
+                    typeof currentTarget === "string" && currentTarget.startsWith("stop-")
                       ? `Stop ${parseInt(currentTarget.replace("stop-", ""), 10) + 1}`
+                      : !allowTargetSwitch
+                      ? "exact address"
                       : currentTarget === "drop"
-                        ? "drop destination"
+                        ? (isRoundTrip ? "destination" : "drop destination")
                         : "pickup location"
                   }
                 </span>
@@ -1677,30 +1685,41 @@ export default function LocationPickerModal({
                 <p className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
                   {selectedAddress || cityLabel || "Select a location on the map"}
                 </p>
-                {pickupAddressDetails && (pickupAddressDetails.area || pickupAddressDetails.city || pickupAddressDetails.pincode) && (
-                  <div className="text-[11px] text-slate-600 mt-1.5 flex flex-wrap gap-x-2.5 gap-y-1">
-                    {pickupAddressDetails.area && (
-                      <span className="bg-white/80 px-2 py-0.5 rounded border border-emerald-200">
-                        Area: <strong className="text-slate-800">{pickupAddressDetails.area}</strong>
-                      </span>
-                    )}
-                    {pickupAddressDetails.city && (
-                      <span className="bg-white/80 px-2 py-0.5 rounded border border-emerald-200">
-                        City: <strong className="text-slate-800">{pickupAddressDetails.city}</strong>
-                      </span>
-                    )}
-                    {pickupAddressDetails.state && pickupAddressDetails.state !== "India" && (
-                      <span className="bg-white/80 px-2 py-0.5 rounded border border-emerald-200">
-                        State: <strong className="text-slate-800">{pickupAddressDetails.state}</strong>
-                      </span>
-                    )}
-                    {pickupAddressDetails.pincode && (
-                      <span className="bg-white/80 px-2 py-0.5 rounded border border-emerald-200">
-                        PIN: <strong className="text-slate-800 font-mono">{pickupAddressDetails.pincode}</strong>
-                      </span>
-                    )}
-                  </div>
-                )}
+                {(() => {
+                  const activeDetails =
+                    typeof currentTarget === "string" && currentTarget.startsWith("stop-")
+                      ? stopAddressDetails
+                      : currentTarget === "drop"
+                      ? dropAddressDetails
+                      : pickupAddressDetails;
+                  if (!activeDetails || (!activeDetails.area && !activeDetails.city && !activeDetails.pincode)) {
+                    return null;
+                  }
+                  return (
+                    <div className="text-[11px] text-slate-600 mt-1.5 flex flex-wrap gap-x-2.5 gap-y-1">
+                      {activeDetails.area && (
+                        <span className="bg-white/80 px-2 py-0.5 rounded border border-emerald-200">
+                          Area: <strong className="text-slate-800">{activeDetails.area}</strong>
+                        </span>
+                      )}
+                      {activeDetails.city && (
+                        <span className="bg-white/80 px-2 py-0.5 rounded border border-emerald-200">
+                          City: <strong className="text-slate-800">{activeDetails.city}</strong>
+                        </span>
+                      )}
+                      {activeDetails.state && activeDetails.state !== "India" && (
+                        <span className="bg-white/80 px-2 py-0.5 rounded border border-emerald-200">
+                          State: <strong className="text-slate-800">{activeDetails.state}</strong>
+                        </span>
+                      )}
+                      {activeDetails.pincode && (
+                        <span className="bg-white/80 px-2 py-0.5 rounded border border-emerald-200">
+                          PIN: <strong className="text-slate-800 font-mono">{activeDetails.pincode}</strong>
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             )}
 

@@ -315,53 +315,68 @@ function haversineDistanceKm(lat1, lon1, lat2, lon2) {
 }
 
 /**
- * Calculate driving road distance between two cities (in km)
+ * Calculate driving road distance between two cities or GPS coordinates (in km)
  */
-export function getSegmentDistance(fromCity, toCity) {
+export function getSegmentDistance(fromCity, toCity, explicitCoords1 = null, explicitCoords2 = null) {
   if (!fromCity || !toCity) return 0;
-  const c1 = fromCity.toLowerCase().split(",")[0].replace(/\(.*?\)/g, "").trim();
-  const c2 = toCity.toLowerCase().split(",")[0].replace(/\(.*?\)/g, "").trim();
 
-  if (c1 === c2) return 25; // Local city trip
-
-  // Calculate dynamically from GPS coordinates with road curvature factor
-  const coords1 = findCityCoordinates(fromCity);
-  const coords2 = findCityCoordinates(toCity);
+  // Prefer exact GPS coordinates (e.g. from Google Places or Map Picker) when available
+  const coords1 = (explicitCoords1?.lat != null && explicitCoords1?.lng != null)
+    ? explicitCoords1
+    : findCityCoordinates(fromCity);
+  const coords2 = (explicitCoords2?.lat != null && explicitCoords2?.lng != null)
+    ? explicitCoords2
+    : findCityCoordinates(toCity);
 
   if (coords1 && coords2) {
     const directKm = haversineDistanceKm(coords1.lat, coords1.lng, coords2.lat, coords2.lng);
+    if (directKm <= 0.1) return 0;
     // Indian highway road winding factor is typically 1.28x - 1.30x of air distance
     const roadKm = Math.round(directKm * 1.297);
     return Math.max(roadKm, 25);
   }
 
+  const c1 = fromCity.toLowerCase().split(",")[0].replace(/\(.*?\)/g, "").trim();
+  const c2 = toCity.toLowerCase().split(",")[0].replace(/\(.*?\)/g, "").trim();
+  if (c1 === c2) return 25; // Local city trip
+
   return 0;
 }
 
 /**
- * Automatic Route Distance Detection (including stops & round trip)
+ * Automatic Route Distance Detection (including stops, coordinates & round trip)
  */
-export function detectRouteDistance(from, to, stops = [], tripType = "one-way") {
+export function detectRouteDistance(from, to, stops = [], tripType = "one-way", options = {}) {
   if (!from || !to) {
     return { distanceKm: 0, durationHours: 0, isDetected: false };
   }
 
   const isRound = (tripType || "").toLowerCase().includes("round");
   const points = [from];
+  const coordsList = [options?.originCoords || null];
+
   if (stops) {
     const list = Array.isArray(stops) ? stops : (typeof stops === "string" ? stops.split("|") : []);
-    list.forEach((s) => {
-      if (s && s.trim()) points.push(s.trim());
+    list.forEach((s, idx) => {
+      if (s && s.trim()) {
+        points.push(s.trim());
+        const sc = Array.isArray(options?.stopsCoords) ? options.stopsCoords[idx] : options?.stopsCoords?.[idx];
+        coordsList.push(sc || null);
+      }
     });
   }
+
   points.push(to);
+  coordsList.push(options?.destinationCoords || null);
+
   if (isRound) {
     points.push(from);
+    coordsList.push(options?.originCoords || null);
   }
 
   let totalKm = 0;
   for (let i = 0; i < points.length - 1; i++) {
-    totalKm += getSegmentDistance(points[i], points[i + 1]);
+    totalKm += getSegmentDistance(points[i], points[i + 1], coordsList[i], coordsList[i + 1]);
   }
 
   const oneWayKm = isRound ? Math.round(totalKm / 2) : totalKm;
@@ -371,7 +386,7 @@ export function detectRouteDistance(from, to, stops = [], tripType = "one-way") 
     distanceKm: totalKm,
     oneWayKm,
     durationHours: hours,
-    isDetected: true
+    isDetected: totalKm > 0
   };
 }
 
@@ -493,7 +508,7 @@ export async function fetchGoogleRouteDistance(from, to, stops = [], tripType = 
   }
 
   // Graceful fallback to offline Haversine calculation
-  const fallback = detectRouteDistance(cleanFrom, cleanTo, cleanStops, tripType);
+  const fallback = detectRouteDistance(cleanFrom, cleanTo, cleanStops, tripType, options);
   if (fallback && fallback.isDetected) {
     const km = fallback.distanceKm || 0;
     fallback.tollPrice = km > 20 ? Math.round(km * 1.35) : 0;

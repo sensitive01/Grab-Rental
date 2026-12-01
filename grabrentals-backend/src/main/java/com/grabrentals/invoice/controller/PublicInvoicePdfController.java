@@ -7,6 +7,7 @@ import com.grabrentals.customer.repository.BookingRepository;
 import com.grabrentals.invoice.service.InvoicePdfGeneratorService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +24,9 @@ public class PublicInvoicePdfController {
     private final BookingRepository bookingRepository;
     private final InvoicePdfGeneratorService pdfGeneratorService;
 
+    @Value("${app.invoice.scenario2-enabled:false}")
+    private boolean scenario2Enabled;
+
     @GetMapping(value = {"/{idOrRef}/document.pdf", "/{idOrRef}/invoice.pdf"}, produces = MediaType.APPLICATION_PDF_VALUE)
     public ResponseEntity<byte[]> getDocumentPdf(
             @PathVariable String idOrRef,
@@ -34,14 +38,17 @@ public class PublicInvoicePdfController {
         if (booking.getStatus() == BookingStatus.COMPLETED) {
             maxAllowed = 3;
         } else {
-            // Scenario 1 (Estimate) and Scenario 2 (Confirmation & Duty Slip) are always available.
+            // Scenario 1 (Estimate) and Scenario 2 (Confirmation & Duty Slip) when enabled.
             // Scenario 3 (Final Tax Invoice with closing telemetry) requires trip completion.
-            maxAllowed = 2;
+            maxAllowed = scenario2Enabled ? 2 : 1;
         }
 
         int resolvedScenario;
         if (scenario != null && scenario >= 1 && scenario <= 3) {
             resolvedScenario = Math.min(scenario, maxAllowed);
+            if (!scenario2Enabled && resolvedScenario == 2) {
+                resolvedScenario = 1;
+            }
         } else {
             resolvedScenario = maxAllowed;
         }
@@ -50,8 +57,7 @@ public class PublicInvoicePdfController {
 
         String bRef = booking.getBookingReference() != null ? booking.getBookingReference() : "booking";
         String typeLabel = switch (resolvedScenario) {
-            case 1 -> "Estimate";
-            case 2 -> "Voucher";
+            case 1, 2 -> "Travel_Itinerary";
             case 3 -> "Invoice";
             default -> "Document";
         };

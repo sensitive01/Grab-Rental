@@ -4,7 +4,7 @@ import { useState, useEffect, use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { operationsApi } from "@/lib/operationsApi";
-import { formatINR, getStatusStyle, printDocumentPdf } from "@/lib/utils";
+import { formatINR, getStatusStyle, printDocumentPdf, SCENARIO_2_ENABLED } from "@/lib/utils";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, Badge, NumberPlate } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -207,25 +207,27 @@ export default function BookingDetailPage({ params }) {
           >
             Preview Invoices
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            icon={printingDutySlip ? Loader2 : Printer}
-            disabled={printingDutySlip}
-            onClick={async () => {
-              if (printingDutySlip) return;
-              setPrintingDutySlip(true);
-              try {
-                // Strictly prints the official Booking Confirmation & Duty Slip (Scenario 2)
-                await printDocumentPdf(booking?.bookingReference || booking?.id || id, 2);
-              } finally {
-                setPrintingDutySlip(false);
-              }
-            }}
-            className="justify-center"
-          >
-            {printingDutySlip ? "Preparing Duty Slip..." : "Print Duty Slip"}
-          </Button>
+          {SCENARIO_2_ENABLED && (
+            <Button
+              variant="outline"
+              size="sm"
+              icon={printingDutySlip ? Loader2 : Printer}
+              disabled={printingDutySlip}
+              onClick={async () => {
+                if (printingDutySlip) return;
+                setPrintingDutySlip(true);
+                try {
+                  // Strictly prints the official Booking Confirmation & Duty Slip (Scenario 2)
+                  await printDocumentPdf(booking?.bookingReference || booking?.id || id, 2);
+                } finally {
+                  setPrintingDutySlip(false);
+                }
+              }}
+              className="justify-center"
+            >
+              {printingDutySlip ? "Preparing Duty Slip..." : "Print Duty Slip"}
+            </Button>
+          )}
           {/* Print Tax Invoice commented out as requested */}
           {/* {booking?.status === "COMPLETED" && (
             <Button
@@ -264,16 +266,18 @@ export default function BookingDetailPage({ params }) {
             >
               <span className="hidden sm:inline">WhatsApp </span>Estimate (S1)
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              icon={MessageSquare}
-              disabled={sendingWhatsApp}
-              onClick={() => handleSendScenarioInvoice(2)}
-              className="border-purple-200 text-purple-700 hover:bg-purple-50 hover:text-purple-800 font-medium justify-center text-xs"
-            >
-              <span className="hidden sm:inline">WhatsApp </span>Confirmed (S2)
-            </Button>
+            {SCENARIO_2_ENABLED && (
+              <Button
+                variant="outline"
+                size="sm"
+                icon={MessageSquare}
+                disabled={sendingWhatsApp}
+                onClick={() => handleSendScenarioInvoice(2)}
+                className="border-purple-200 text-purple-700 hover:bg-purple-50 hover:text-purple-800 font-medium justify-center text-xs"
+              >
+                <span className="hidden sm:inline">WhatsApp </span>Confirmed (S2)
+              </Button>
+            )}
             {booking.status === "COMPLETED" && (
               <Button
                 variant="outline"

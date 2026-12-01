@@ -38,6 +38,12 @@ export default function LocationAutocompleteInput({
       .catch(() => setGoogleMapsReady(false));
   }, []);
 
+  // Sync internal input value with incoming prop value (e.g., from Map Picker modal)
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setInputValue(value || "");
+  }, [value]);
+
   // Offline / Static suggestions
   const staticSuggestions = useMemo(() => {
     return searchCities(inputValue);

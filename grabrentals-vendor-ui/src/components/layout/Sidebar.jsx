@@ -29,7 +29,7 @@ import { useLanguage } from "@/context/LanguageContext";
 export default function Sidebar({ isOpen, onClose }) {
   const pathname = usePathname();
   const { t } = useLanguage();
-  const [currentUser, setCurrentUser] = useState(null);
+  const [currentUser, setCurrentUser] = useState(() => (typeof window !== "undefined" ? getCurrentUser() : null));
   const [requestsCount, setRequestsCount] = useState(0);
   const [expiringDocsCount, setExpiringDocsCount] = useState(0);
   const [activeTripsCount, setActiveTripsCount] = useState(0);
@@ -39,7 +39,6 @@ export default function Sidebar({ isOpen, onClose }) {
     if (!token) return;
 
     const user = getCurrentUser();
-    if (user) setCurrentUser(user);
     if (user?.role === "DRIVER") return;
 
     async function loadCounts() {
@@ -123,7 +122,8 @@ export default function Sidebar({ isOpen, onClose }) {
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-slate-950 text-slate-300 border-r border-slate-800 flex flex-col transition-transform duration-200 ease-in-out lg:translate-x-0 no-scrollbar ${
+        translate="no"
+        className={`notranslate fixed top-0 bottom-0 left-0 z-50 w-72 bg-slate-950 text-slate-300 border-r border-slate-800 flex flex-col transition-transform duration-200 ease-in-out lg:translate-x-0 no-scrollbar ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -197,7 +197,7 @@ export default function Sidebar({ isOpen, onClose }) {
             >
               <div className="flex items-center gap-2.5">
                 <Car className="w-4 h-4 text-amber-400 shrink-0" />
-                <span className="whitespace-nowrap">{t("fleet_vehicles")}</span>
+                <span className="whitespace-nowrap notranslate" translate="no">{t("fleet_vehicles")}</span>
               </div>
               <ChevronDown
                 className={`w-3.5 h-3.5 text-slate-400 transition-transform ${
@@ -211,35 +211,38 @@ export default function Sidebar({ isOpen, onClose }) {
                 <Link
                   href="/vendor/vehicles"
                   onClick={() => onClose && onClose()}
-                  className={`block py-1.5 px-2 rounded-lg transition-colors ${
+                  className={`block py-1.5 px-2 rounded-lg transition-colors notranslate ${
                     pathname === "/vendor/vehicles"
                       ? "text-amber-400 font-bold bg-amber-400/10"
                       : "text-slate-400 hover:text-white"
                   }`}
+                  translate="no"
                 >
-                  All Vehicles
+                  {t("all_vehicles")}
                 </Link>
                 <Link
                   href="/vendor/vehicles/add"
                   onClick={() => onClose && onClose()}
-                  className={`block py-1.5 px-2 rounded-lg transition-colors ${
+                  className={`block py-1.5 px-2 rounded-lg transition-colors notranslate ${
                     pathname === "/vendor/vehicles/add"
                       ? "text-amber-400 font-bold bg-amber-400/10"
                       : "text-slate-400 hover:text-white"
                   }`}
+                  translate="no"
                 >
-                  + Add New Vehicle
+                  {t("add_vehicle")}
                 </Link>
                 <Link
                   href="/vendor/vehicles/availability"
                   onClick={() => onClose && onClose()}
-                  className={`block py-1.5 px-2 rounded-lg transition-colors ${
+                  className={`block py-1.5 px-2 rounded-lg transition-colors notranslate ${
                     pathname === "/vendor/vehicles/availability"
                       ? "text-amber-400 font-bold bg-amber-400/10"
                       : "text-slate-400 hover:text-white"
                   }`}
+                  translate="no"
                 >
-                  Availability Calendar
+                  {t("availability_calendar")}
                 </Link>
               </div>
             )}
@@ -258,7 +261,7 @@ export default function Sidebar({ isOpen, onClose }) {
             >
               <div className="flex items-center gap-2.5">
                 <Users className="w-4 h-4 text-amber-400 shrink-0" />
-                <span className="whitespace-nowrap">{t("chauffeur_roster")}</span>
+                <span className="whitespace-nowrap notranslate" translate="no">{t("chauffeur_roster")}</span>
               </div>
               <ChevronDown
                 className={`w-3.5 h-3.5 text-slate-400 transition-transform ${
@@ -272,31 +275,33 @@ export default function Sidebar({ isOpen, onClose }) {
                 <Link
                   href="/vendor/drivers"
                   onClick={() => onClose && onClose()}
-                  className={`block py-1.5 px-2 rounded-lg transition-colors ${
+                  className={`block py-1.5 px-2 rounded-lg transition-colors notranslate ${
                     pathname === "/vendor/drivers"
                       ? "text-amber-400 font-bold bg-amber-400/10"
                       : "text-slate-400 hover:text-white"
                   }`}
+                  translate="no"
                 >
-                  All Drivers
+                  {t("all_drivers")}
                 </Link>
                 <Link
                   href="/vendor/drivers/add"
                   onClick={() => onClose && onClose()}
-                  className={`block py-1.5 px-2 rounded-lg transition-colors ${
+                  className={`block py-1.5 px-2 rounded-lg transition-colors notranslate ${
                     pathname === "/vendor/drivers/add"
                       ? "text-amber-400 font-bold bg-amber-400/10"
                       : "text-slate-400 hover:text-white"
                   }`}
+                  translate="no"
                 >
-                  + Add Drivers
+                  {t("add_driver")}
                 </Link>
               </div>
             )}
           </div>
 
           {/* Section: Bookings & Operations */}
-          <div className="pt-4 pb-1.5 px-3.5 text-xs font-black uppercase tracking-wider text-slate-500">
+          <div className="pt-4 pb-1.5 px-3.5 text-xs font-black uppercase tracking-wider text-slate-500 notranslate" translate="no">
             {t("bookings_dispatch")}
           </div>
 
@@ -313,7 +318,7 @@ export default function Sidebar({ isOpen, onClose }) {
             >
               <div className="flex items-center gap-2.5">
                 <CalendarCheck className="w-4 h-4 text-amber-400 shrink-0" />
-                <span className="whitespace-nowrap">{t("assigned_bookings")}</span>
+                <span className="whitespace-nowrap notranslate" translate="no">{t("assigned_bookings")}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 {requestsCount > 0 && (
@@ -334,24 +339,26 @@ export default function Sidebar({ isOpen, onClose }) {
                 <Link
                   href="/vendor/bookings"
                   onClick={() => onClose && onClose()}
-                  className={`block py-1.5 px-2 rounded-lg transition-colors ${
+                  className={`block py-1.5 px-2 rounded-lg transition-colors notranslate ${
                     pathname === "/vendor/bookings"
                       ? "text-amber-400 font-bold bg-amber-400/10"
                       : "text-slate-400 hover:text-white"
                   }`}
+                  translate="no"
                 >
-                  All Bookings
+                  {t("all_bookings")}
                 </Link>
                 <Link
                   href="/vendor/bookings/requests"
                   onClick={() => onClose && onClose()}
-                  className={`flex items-center justify-between py-1.5 px-2 rounded-lg transition-colors ${
+                  className={`flex items-center justify-between py-1.5 px-2 rounded-lg transition-colors notranslate ${
                     pathname === "/vendor/bookings/requests"
                       ? "text-amber-400 font-bold bg-amber-400/10"
                       : "text-slate-400 hover:text-white"
                   }`}
+                  translate="no"
                 >
-                  <span>New Requests</span>
+                  <span>{t("new_requests")}</span>
                   {requestsCount > 0 && (
                     <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-black text-[9px]">
                       {requestsCount} New
@@ -361,24 +368,26 @@ export default function Sidebar({ isOpen, onClose }) {
                 <Link
                   href="/vendor/bookings/assigned"
                   onClick={() => onClose && onClose()}
-                  className={`block py-1.5 px-2 rounded-lg transition-colors ${
+                  className={`block py-1.5 px-2 rounded-lg transition-colors notranslate ${
                     pathname === "/vendor/bookings/assigned"
                       ? "text-amber-400 font-bold bg-amber-400/10"
                       : "text-slate-400 hover:text-white"
                   }`}
+                  translate="no"
                 >
-                  Assigned Trips
+                  {t("assigned_trips")}
                 </Link>
                 <Link
                   href="/vendor/bookings/cancelled"
                   onClick={() => onClose && onClose()}
-                  className={`block py-1.5 px-2 rounded-lg transition-colors ${
+                  className={`block py-1.5 px-2 rounded-lg transition-colors notranslate ${
                     pathname === "/vendor/bookings/cancelled"
                       ? "text-amber-400 font-bold bg-amber-400/10"
                       : "text-slate-400 hover:text-white"
                   }`}
+                  translate="no"
                 >
-                  Cancelled
+                  {t("cancelled_trips")}
                 </Link>
               </div>
             )}
@@ -397,7 +406,7 @@ export default function Sidebar({ isOpen, onClose }) {
             >
               <div className="flex items-center gap-2.5">
                 <Navigation className="w-4 h-4 text-amber-400 shrink-0" />
-                <span className="whitespace-nowrap">{t("active_trips")}</span>
+                <span className="whitespace-nowrap notranslate" translate="no">{t("active_trips")}</span>
               </div>
               <ChevronDown
                 className={`w-3.5 h-3.5 text-slate-400 transition-transform ${
@@ -411,24 +420,26 @@ export default function Sidebar({ isOpen, onClose }) {
                 <Link
                   href="/vendor/trips"
                   onClick={() => onClose && onClose()}
-                  className={`block py-1.5 px-2 rounded-lg transition-colors ${
+                  className={`block py-1.5 px-2 rounded-lg transition-colors notranslate ${
                     pathname === "/vendor/trips"
                       ? "text-amber-400 font-bold bg-amber-400/10"
                       : "text-slate-400 hover:text-white"
                   }`}
+                  translate="no"
                 >
-                  Trips &amp; Billing Hub
+                  {t("trips_hub")}
                 </Link>
                 <Link
                   href="/vendor/trips/active"
                   onClick={() => onClose && onClose()}
-                  className={`flex items-center justify-between py-1.5 px-2 rounded-lg transition-colors ${
+                  className={`flex items-center justify-between py-1.5 px-2 rounded-lg transition-colors notranslate ${
                     pathname === "/vendor/trips/active"
                       ? "text-amber-400 font-bold bg-amber-400/10"
                       : "text-slate-400 hover:text-white"
                   }`}
+                  translate="no"
                 >
-                  <span>Active Live Trips</span>
+                  <span>{t("active_live_trips")}</span>
                   {activeTripsCount > 0 && (
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                   )}
@@ -436,13 +447,14 @@ export default function Sidebar({ isOpen, onClose }) {
                 <Link
                   href="/vendor/trips/completed"
                   onClick={() => onClose && onClose()}
-                  className={`block py-1.5 px-2 rounded-lg transition-colors ${
+                  className={`block py-1.5 px-2 rounded-lg transition-colors notranslate ${
                     pathname === "/vendor/trips/completed"
                       ? "text-amber-400 font-bold bg-amber-400/10"
                       : "text-slate-400 hover:text-white"
                   }`}
+                  translate="no"
                 >
-                  Completed Trips
+                  {t("completed_trips")}
                 </Link>
               </div>
             )}

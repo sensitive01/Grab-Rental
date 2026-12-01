@@ -16,7 +16,7 @@ import {
   parsePackageKm,
   formatPackageLabel,
 } from "@/lib/packageUtils";
-import { detectRouteDistance } from "@/lib/cities";
+import { detectRouteDistance, fetchGoogleRouteDistance } from "@/lib/cities";
 import {
   Car,
   User,
@@ -241,6 +241,15 @@ function cleanCityName(fullString) {
   return parts[0] || fullString;
 }
 
+function extractPincodeFromDetails(details) {
+  if (details?.pincode && /^\d{6}$/.test(String(details.pincode).trim())) {
+    return String(details.pincode).trim();
+  }
+  const addr = details?.formattedAddress || details?.fullAddress || "";
+  const match = addr.match(/\b[1-9][0-9]{5}\b/);
+  return match ? match[0] : "";
+}
+
 export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast, isPage = false }) {
   const [submitting, setSubmitting] = useState(false);
 
@@ -255,6 +264,8 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
   const [airportTripType, setAirportTripType] = useState("drop"); // "drop" = Drop to Airport, "pickup" = Pickup from Airport
   const [selectedAirport, setSelectedAirport] = useState(AIRPORT_LIST[0].name);
   const [airportCoords, setAirportCoords] = useState({ lat: 13.1986, lng: 77.7066 });
+  const isAirportDrop = tripType === "AIRPORT" && airportTripType === "drop";
+  const isAirportPickup = tripType === "AIRPORT" && airportTripType === "pickup";
 
   // Local Hourly Package State (Customer Portal Parity)
   const [selectedPackage, setSelectedPackage] = useState("8hr-80km");
@@ -268,7 +279,9 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
   const [mapTarget, setMapTarget] = useState("pickup"); // "pickup" | "drop" | "airport" | "stop-<id>"
 
   const [pickupAddress, setPickupAddress] = useState("");
+  const [pickupPincode, setPickupPincode] = useState("");
   const [dropAddress, setDropAddress] = useState("");
+  const [dropPincode, setDropPincode] = useState("");
 
   // Route & Live Pricing state
   const [backendDistanceKm, setBackendDistanceKm] = useState(null);
@@ -322,7 +335,7 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
   const [addonPetCount, setAddonPetCount] = useState(1);
 
   // Financials
-  const [paymentStatus, setPaymentStatus] = useState("ADVANCE_PAID");
+  const [paymentStatus, setPaymentStatus] = useState("FULL_PAID");
   const [paymentMethod, setPaymentMethod] = useState("UPI");
   const [paymentUtrNumber, setPaymentUtrNumber] = useState("");
   const [specialNotes, setSpecialNotes] = useState("");
@@ -352,7 +365,10 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
   // Multi-stop management handlers
   const handleAddStop = () => {
     if (stopList.length >= 5) {
-      onToast?.({ type: "warning", message: "Maximum 5 intermediate stops allowed." });
+      onToast?.({
+        type: "warning",
+        message: "Maximum 5 intermediate stops allowed.",
+      });
       return;
     }
     setStopList((prev) => [
@@ -395,7 +411,12 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
       if (!cityPoint || !selectedAirport) {
         return { distanceKm: 0, durationHours: 0, isDetected: false };
       }
-      const est = detectRouteDistance(cityPoint, selectedAirport, [], "one-way");
+      const originC = airportTripType === "drop" ? pickupCoords : airportCoords;
+      const destC = airportTripType === "drop" ? airportCoords : dropCoords;
+      const est = detectRouteDistance(cityPoint, selectedAirport, [], "one-way", {
+        originCoords: originC,
+        destinationCoords: destC,
+      });
       const km = est?.distanceKm && est.distanceKm > 15 ? est.distanceKm : 38;
       const hours = est?.durationHours || Math.round((km / 45) * 10) / 10;
       return { distanceKm: km, durationHours: hours, isDetected: true };
@@ -403,15 +424,92 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
 
     // Outstation (ONE_WAY / ROUND_TRIP)
     const cleanStops = stopList.map((s) => s.city.trim()).filter(Boolean);
+    const stopsCoords = stopList.filter((s) => s.city.trim()).map((s) => s.coords || null);
     if (!pickupCity.trim()) return { distanceKm: 0, durationHours: 0, isDetected: false };
     const destination = dropCity.trim();
     if (!destination) return { distanceKm: 0, durationHours: 0, isDetected: false };
     const isRound = tripType === "ROUND_TRIP";
-    return detectRouteDistance(pickupCity.trim(), destination, cleanStops, isRound ? "round-trip" : "one-way");
-  }, [tripType, selectedPackage, airportTripType, pickupCity, dropCity, selectedAirport, stopList]);
+    return detectRouteDistance(pickupCity.trim(), destination, cleanStops, isRound ? "round-trip" : "one-way", {
+      originCoords: pickupCoords,
+      destinationCoords: dropCoords,
+      stopsCoords,
+    });
+  }, [tripType, selectedPackage, airportTripType, pickupCity, dropCity, selectedAirport, stopList, pickupCoords, dropCoords, airportCoords]);
 
-  const effectiveDistanceKm = backendDistanceKm || localRoute.distanceKm || 0;
-  const effectiveDurationHours = localRoute.durationHours || 0;
+  const [googleRoute, setGoogleRoute] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadGoogleRoute() {
+      if (tripType === "LOCAL") {
+        setGoogleRoute(null);
+        return;
+      }
+
+      let fromAddr = pickupCity.trim();
+      let toAddr = dropCity.trim();
+      let originC = pickupCoords;
+      let destC = dropCoords;
+      let cleanStops = [];
+      let stopsC = [];
+
+      if (tripType === "AIRPORT") {
+        if (!selectedAirport) {
+          setGoogleRoute(null);
+          return;
+        }
+        if (airportTripType === "drop") {
+          toAddr = selectedAirport;
+          destC = airportCoords;
+        } else {
+          fromAddr = selectedAirport;
+          originC = airportCoords;
+        }
+      } else {
+        cleanStops = stopList.map((s) => s.city.trim()).filter(Boolean);
+        stopsC = stopList.filter((s) => s.city.trim()).map((s) => s.coords || null);
+      }
+
+      if (!fromAddr || !toAddr) {
+        setGoogleRoute(null);
+        return;
+      }
+
+      try {
+        const res = await fetchGoogleRouteDistance(
+          fromAddr,
+          toAddr,
+          cleanStops,
+          tripType === "ROUND_TRIP" ? "round-trip" : "one-way",
+          { originCoords: originC, destinationCoords: destC, stopsCoords: stopsC }
+        );
+        if (!cancelled) {
+          if (res?.isDetected && res.distanceKm > 0) {
+            setGoogleRoute(res);
+          } else {
+            setGoogleRoute(null);
+          }
+        }
+      } catch (err) {
+        console.warn("Google route fetch error:", err);
+        if (!cancelled) setGoogleRoute(null);
+      }
+    }
+
+    loadGoogleRoute();
+    return () => {
+      cancelled = true;
+    };
+  }, [tripType, airportTripType, pickupCity, dropCity, selectedAirport, stopList, pickupCoords, dropCoords, airportCoords]);
+
+  const effectiveDistanceKm =
+    tripType === "LOCAL"
+      ? (localRoute.distanceKm || 0)
+      : (googleRoute?.distanceKm || localRoute.distanceKm || (backendDistanceKm > 1 ? backendDistanceKm : 0));
+  const effectiveDurationHours =
+    tripType === "LOCAL"
+      ? (localRoute.durationHours || 0)
+      : (googleRoute?.durationHours || localRoute.durationHours || (effectiveDistanceKm > 0 ? Math.round((effectiveDistanceKm / 55) * 10) / 10 : 0));
 
   const availableFleetModels = useMemo(() => {
     if (liveVehicles.length > 0) {
@@ -547,11 +645,10 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
         if (modelId === "urbania") baseCatTariff = Math.round(baseCatTariff * 1.05);
 
         const pkgKm = parsePackageKm(selectedPackage);
-        if (kmNum > pkgKm) {
-          const extraKm = kmNum - pkgKm;
-          return Math.round(baseCatTariff + extraKm * rateNum);
-        }
-        return baseCatTariff;
+        const rawLocalFare = kmNum > pkgKm
+          ? baseCatTariff + (kmNum - pkgKm) * rateNum
+          : baseCatTariff;
+        return Math.round(rawLocalFare * 1.05); // including 5% GST
       }
 
       if (tripType === "AIRPORT") {
@@ -559,10 +656,10 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
         let modelBase = base;
         if (modelId === "innova_hycross") modelBase = Math.round(base * 1.08);
         if (modelId === "urbania") modelBase = Math.round(base * 1.05);
-        if (kmNum > 40) {
-          return Math.round(modelBase + (kmNum - 40) * rateNum);
-        }
-        return modelBase;
+        const rawAirportFare = kmNum > 40
+          ? modelBase + (kmNum - 40) * rateNum
+          : modelBase;
+        return Math.round(rawAirportFare * 1.05); // including 5% GST
       }
 
       // Outstation (ONE_WAY / ROUND_TRIP): KM * Rate/KM
@@ -666,8 +763,28 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
 
   const localPkgBase = localBaseFareOnly + localExtraCharge;
 
-  const preGstBase = tripType === "LOCAL" ? localPkgBase : (kmNum > 0 ? kmRunningSubtotal : 0);
-  const gstAmount = tripType === "AIRPORT" ? 0 : Math.max(0, autoBaseFare - preGstBase);
+  const airportBaseFareOnly = useMemo(() => {
+    if (tripType !== "AIRPORT") return 0;
+    const base = AIRPORT_BASE_TARIFFS[vehicleCategory] || 1449;
+    let modelBase = base;
+    if (selectedModelId === "innova_hycross") modelBase = Math.round(base * 1.08);
+    if (selectedModelId === "urbania") modelBase = Math.round(base * 1.05);
+    return modelBase;
+  }, [tripType, vehicleCategory, selectedModelId]);
+
+  const airportExtraKm = Math.max(0, kmNum - 40);
+  const airportExtraCharge = Math.round(airportExtraKm * rateNum);
+  const airportPreGstBase = airportBaseFareOnly + airportExtraCharge;
+
+  const preGstBase =
+    tripType === "LOCAL"
+      ? localPkgBase
+      : tripType === "AIRPORT"
+      ? airportPreGstBase
+      : kmNum > 0
+      ? kmRunningSubtotal
+      : 0;
+  const gstAmount = Math.max(0, autoBaseFare - preGstBase);
 
   // Async fetch of backend quotes from /api/vehicles/search
   useEffect(() => {
@@ -708,6 +825,8 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
           return;
         }
 
+        const resolvedRequestKm = googleRoute?.distanceKm || localRoute?.distanceKm || undefined;
+
         const res = await operationsApi.searchAvailableVehicles({
           from: fromParam,
           fromCity: fromCityClean,
@@ -716,7 +835,7 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
           stops: cleanStops.join(" | "),
           tripType: tripType,
           serviceType: serviceTypeParam,
-          distanceKm: localRoute?.distanceKm || undefined,
+          distanceKm: resolvedRequestKm,
         });
 
         if (!isCancelled) {
@@ -749,8 +868,10 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
               }
             });
             setLiveBackendQuotes(quotes);
-            if (res.data.distanceKm) {
+            if (res.data.distanceKm && res.data.distanceKm > 1) {
               setBackendDistanceKm(res.data.distanceKm);
+            } else {
+              setBackendDistanceKm(null);
             }
           } else {
             setLiveVehicles([]);
@@ -772,7 +893,7 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
     return () => {
       isCancelled = true;
     };
-  }, [pickupCity, dropCity, stopList, tripType, airportTripType, selectedAirport, selectedPackage, localRoute.distanceKm]);
+  }, [pickupCity, dropCity, stopList, tripType, airportTripType, selectedAirport, selectedPackage, localRoute.distanceKm, googleRoute?.distanceKm]);
 
   // Fetch available vehicles & drivers when Direct Allocation is selected
   useEffect(() => {
@@ -814,15 +935,24 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
       onToast?.({ type: "error", message: "Pickup Date & Time is required." });
       return;
     }
-    if (tripType !== "AIRPORT" || airportTripType === "drop") {
+    if (!isAirportPickup) {
       if (!pickupCity.trim()) {
         onToast?.({ type: "error", message: "Pickup Location / City is required." });
         return;
       }
-    }
-    if (!pickupAddress.trim()) {
-      onToast?.({ type: "error", message: "Detailed Pickup Address is required." });
-      return;
+      if (!pickupAddress.trim()) {
+        onToast?.({ type: "error", message: "Detailed Pickup Address is required." });
+        return;
+      }
+    } else {
+      if (!dropCity.trim()) {
+        onToast?.({ type: "error", message: "Drop Destination / City is required." });
+        return;
+      }
+      if (!dropAddress.trim()) {
+        onToast?.({ type: "error", message: "Detailed Destination Address is required." });
+        return;
+      }
     }
     if (fareNum <= 0) {
       onToast?.({ type: "error", message: "Total Fare must be greater than zero." });
@@ -849,6 +979,9 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
       } else {
         instructionParts.push(`Distance: ${tariffKm} km | Rate: ₹${tariffRatePerKm}/km`);
       }
+      if (!isManualFareOverride && gstAmount > 0) {
+        instructionParts.push(`BaseFare: ₹${preGstBase} | Taxes: ₹${gstAmount} (5% GST)`);
+      }
       if (specialNotes.trim()) instructionParts.push(specialNotes.trim());
 
       const petAddon = activeAddons.find((a) => a.id === "PET");
@@ -867,6 +1000,7 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
 
       // Determine pickup and drop city based on trip type
       let resolvedPickupCity = pickupCity.trim();
+      let resolvedPickupAddress = pickupAddress.trim();
       let resolvedDropCity = dropCity.trim() || pickupCity.trim();
       let resolvedDropAddress = dropAddress.trim();
 
@@ -874,12 +1008,13 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
         resolvedDropCity = pickupCity.trim();
         resolvedDropAddress = dropAddress.trim() || `${pickupCity.trim()} City Center - Local Usage (${formatPackageLabel(selectedPackage)}, ${tariffDays} Day${tariffDays > 1 ? "s" : ""})`;
       } else if (tripType === "AIRPORT") {
-        if (airportTripType === "drop") {
+        if (isAirportDrop) {
           resolvedPickupCity = pickupCity.trim();
           resolvedDropCity = selectedAirport;
-          resolvedDropAddress = dropAddress.trim() || `${selectedAirport} Departure Terminal`;
+          resolvedDropAddress = `${selectedAirport} (Departures Terminal)`;
         } else {
           resolvedPickupCity = selectedAirport;
+          resolvedPickupAddress = `${selectedAirport} (Arrivals Terminal)`;
           resolvedDropCity = dropCity.trim() || pickupCity.trim();
           resolvedDropAddress = dropAddress.trim() || `${resolvedDropCity} Destination`;
         }
@@ -909,8 +1044,10 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
         pickupCity: resolvedPickupCity,
         dropCity: resolvedDropCity,
         stops: stopsSerialized,
-        pickupAddress: pickupAddress.trim(),
+        pickupAddress: resolvedPickupAddress,
+        pickupPincode: isAirportPickup ? null : (pickupPincode.trim() || null),
         dropAddress: resolvedDropAddress,
+        dropPincode: isAirportPickup ? (dropPincode.trim() || null) : null,
         pickupDateTime: sanitizeIsoDateTime(pickupDateTime),
         returnDateTime: tripType === "ROUND_TRIP" && returnDate ? sanitizeIsoDateTime(returnDate) : null,
         vehicleCategory,
@@ -1170,13 +1307,15 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
                     </div>
                     <LocationAutocompleteInput
                       value={pickupCity}
-                      onChange={(val, details) => {
+                      onChange={(val, coords, details) => {
                         setPickupCity(val);
-                        if (details?.formattedAddress && !pickupAddress) {
+                        if (details?.formattedAddress) {
                           setPickupAddress(details.formattedAddress);
                         }
-                        if (details?.lat && details?.lng) {
-                          setPickupCoords({ lat: details.lat, lng: details.lng });
+                        const pin = extractPincodeFromDetails(details);
+                        if (pin) setPickupPincode(pin);
+                        if (coords?.lat && coords?.lng) {
+                          setPickupCoords({ lat: coords.lat, lng: coords.lng });
                         }
                       }}
                       placeholder="e.g. Bangalore, Karnataka"
@@ -1233,13 +1372,15 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
                         </div>
                         <LocationAutocompleteInput
                           value={pickupCity}
-                          onChange={(val, details) => {
+                          onChange={(val, coords, details) => {
                             setPickupCity(val);
-                            if (details?.formattedAddress && !pickupAddress) {
+                            if (details?.formattedAddress) {
                               setPickupAddress(details.formattedAddress);
                             }
-                            if (details?.lat && details?.lng) {
-                              setPickupCoords({ lat: details.lat, lng: details.lng });
+                            const pin = extractPincodeFromDetails(details);
+                            if (pin) setPickupPincode(pin);
+                            if (coords?.lat && coords?.lng) {
+                              setPickupCoords({ lat: coords.lat, lng: coords.lng });
                             }
                           }}
                           placeholder="e.g. Indiranagar, Bangalore"
@@ -1327,13 +1468,15 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
                         </div>
                         <LocationAutocompleteInput
                           value={dropCity}
-                          onChange={(val, details) => {
+                          onChange={(val, coords, details) => {
                             setDropCity(val);
-                            if (details?.formattedAddress && !dropAddress) {
+                            if (details?.formattedAddress) {
                               setDropAddress(details.formattedAddress);
                             }
-                            if (details?.lat && details?.lng) {
-                              setDropCoords({ lat: details.lat, lng: details.lng });
+                            const pin = extractPincodeFromDetails(details);
+                            if (pin) setDropPincode(pin);
+                            if (coords?.lat && coords?.lng) {
+                              setDropCoords({ lat: coords.lat, lng: coords.lng });
                             }
                           }}
                           placeholder="e.g. Koramangala, Bangalore"
@@ -1372,13 +1515,15 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
                     </div>
                     <LocationAutocompleteInput
                       value={pickupCity}
-                      onChange={(val, details) => {
+                      onChange={(val, coords, details) => {
                         setPickupCity(val);
-                        if (details?.formattedAddress && !pickupAddress) {
+                        if (details?.formattedAddress) {
                           setPickupAddress(details.formattedAddress);
                         }
-                        if (details?.lat && details?.lng) {
-                          setPickupCoords({ lat: details.lat, lng: details.lng });
+                        const pin = extractPincodeFromDetails(details);
+                        if (pin) setPickupPincode(pin);
+                        if (coords?.lat && coords?.lng) {
+                          setPickupCoords({ lat: coords.lat, lng: coords.lng });
                         }
                       }}
                       placeholder="e.g. Chennai, Tamil Nadu"
@@ -1391,11 +1536,11 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
                     />
                   </div>
 
-                  {/* Column 3: Drop Destination */}
+                  {/* Column 3: Drop Destination / Destination (Round Trip) */}
                   <div className="min-w-0">
                     <div className="h-5 flex items-center justify-between mb-1.5">
                       <label className="text-xs font-bold text-slate-700">
-                        Drop Destination <span className="text-rose-500">*</span>
+                        {tripType === "ROUND_TRIP" ? "Destination" : "Drop Destination"} <span className="text-rose-500">*</span>
                       </label>
                       <button
                         type="button"
@@ -1410,16 +1555,16 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
                     </div>
                     <LocationAutocompleteInput
                       value={dropCity}
-                      onChange={(val, details) => {
+                      onChange={(val, coords, details) => {
                         setDropCity(val);
-                        if (details?.formattedAddress && !dropAddress) {
+                        if (details?.formattedAddress) {
                           setDropAddress(details.formattedAddress);
                         }
-                        if (details?.lat && details?.lng) {
-                          setDropCoords({ lat: details.lat, lng: details.lng });
+                        if (coords?.lat && coords?.lng) {
+                          setDropCoords({ lat: coords.lat, lng: coords.lng });
                         }
                       }}
-                      placeholder="e.g. Bengaluru, Karnataka"
+                      placeholder={tripType === "ROUND_TRIP" ? "e.g. Mysore, Karnataka" : "e.g. Bengaluru, Karnataka"}
                       iconColor="text-rose-500"
                       onOpenMap={() => {
                         setMapTarget("drop");
@@ -1474,15 +1619,27 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
                           <div className="flex-1 min-w-0">
                             <LocationAutocompleteInput
                               value={stop.city}
-                              onChange={(val, details) => handleUpdateStop(stop.id, val, details)}
+                              onChange={(val, coords) => handleUpdateStop(stop.id, val, coords)}
                               placeholder="e.g. Vellore, Tamil Nadu"
                               iconColor="text-amber-500"
                               onOpenMap={() => {
-                                setMapTarget(`stop-${stop.id}`);
+                                setMapTarget(`stop-${idx}`);
                                 setIsMapModalOpen(true);
                               }}
                             />
                           </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMapTarget(`stop-${idx}`);
+                              setIsMapModalOpen(true);
+                            }}
+                            className="h-[44px] px-2.5 sm:px-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-xl transition-colors cursor-pointer shrink-0"
+                            title="Choose location on map"
+                          >
+                            <Map className="w-3.5 h-3.5 text-amber-600" />
+                            <span className="hidden sm:inline">Choose on Map</span>
+                          </button>
                           <button
                             type="button"
                             onClick={() => handleRemoveStop(stop.id)}
@@ -1563,39 +1720,87 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
               )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Detailed Pickup Address <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={pickupAddress}
-                  onChange={(e) => setPickupAddress(e.target.value)}
-                  placeholder={tripType === "AIRPORT" && airportTripType === "pickup" ? "Terminal number, flight number, or arrival gate" : "Door No, Street, Landmark, Pincode"}
-                  className="w-full h-[44px] text-xs px-3 py-2 border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
-                />
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              {!isAirportPickup && (
+                <>
+                  <div className={isAirportDrop ? "sm:col-span-9" : "sm:col-span-5"}>
+                    <label className="text-xs font-bold text-slate-700 block mb-1">
+                      Detailed Pickup Address <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={pickupAddress}
+                      onChange={(e) => setPickupAddress(e.target.value)}
+                      placeholder="Door No, Street, Landmark"
+                      className="w-full h-[44px] text-xs px-3 py-2 border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    />
+                  </div>
 
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Detailed Destination Address {tripType === "LOCAL" && <span className="text-slate-400 font-normal">(Optional)</span>}
-                </label>
-                <input
-                  type="text"
-                  value={dropAddress}
-                  onChange={(e) => setDropAddress(e.target.value)}
-                  placeholder={
-                    tripType === "LOCAL"
-                      ? "Local Usage within City (or specific drop landmark)"
-                      : tripType === "AIRPORT" && airportTripType === "drop"
-                      ? "Terminal number, airline name, or departure gate"
-                      : "Drop landmark, hotel, or office address"
-                  }
-                  className="w-full h-[44px] text-xs px-3 py-2 border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
-                />
-              </div>
+                  <div className={isAirportDrop ? "sm:col-span-3" : "sm:col-span-2"}>
+                    <label className="text-xs font-bold text-slate-700 block mb-1">
+                      Pickup Pin Code {isAirportDrop && <span className="text-rose-500">*</span>}
+                    </label>
+                    <input
+                      type="text"
+                      required={isAirportDrop}
+                      inputMode="numeric"
+                      maxLength={6}
+                      pattern={isAirportDrop ? "[0-9]{6}" : undefined}
+                      title={isAirportDrop ? "Enter 6-digit pickup location pin code" : undefined}
+                      value={pickupPincode}
+                      onChange={(e) => setPickupPincode(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))}
+                      placeholder="e.g. 560001"
+                      className="w-full h-[44px] text-xs font-mono font-bold px-3 py-2 border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    />
+                  </div>
+                </>
+              )}
+
+              {!isAirportDrop && (
+                <div className={isAirportPickup ? "sm:col-span-9" : "sm:col-span-5"}>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    Detailed Destination Address{" "}
+                    {isAirportPickup ? (
+                      <span className="text-rose-500">*</span>
+                    ) : (tripType === "LOCAL" || tripType === "ROUND_TRIP") ? (
+                      <span className="text-slate-400 font-normal">(Optional)</span>
+                    ) : null}
+                  </label>
+                  <input
+                    type="text"
+                    required={isAirportPickup}
+                    value={dropAddress}
+                    onChange={(e) => setDropAddress(e.target.value)}
+                    placeholder={
+                      tripType === "LOCAL"
+                        ? "Local Usage within City (or specific drop landmark)"
+                        : "Drop landmark, hotel, or office address"
+                    }
+                    className="w-full h-[44px] text-xs px-3 py-2 border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  />
+                </div>
+              )}
+
+              {isAirportPickup && (
+                <div className="sm:col-span-3">
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    Drop Pin Code <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    inputMode="numeric"
+                    maxLength={6}
+                    pattern="[0-9]{6}"
+                    title="Enter 6-digit drop location pin code"
+                    value={dropPincode}
+                    onChange={(e) => setDropPincode(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))}
+                    placeholder="e.g. 560001"
+                    className="w-full h-[44px] text-xs font-mono font-bold px-3 py-2 border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  />
+                </div>
+              )}
             </div>
           </div>
 
@@ -1982,7 +2187,11 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
                     placeholder="e.g. 80"
                   />
                   <span className="text-[10px] text-slate-400 mt-0.5 block">
-                    {tripType === "LOCAL" ? `Package included: ${parsePackageKm(selectedPackage)} KM` : "Total billable KM"}
+                    {tripType === "LOCAL"
+                      ? `Package included: ${parsePackageKm(selectedPackage)} KM`
+                      : tripType === "AIRPORT"
+                      ? "Package included: 40 KM"
+                      : "Total billable KM"}
                   </span>
                 </div>
 
@@ -2005,7 +2214,7 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
                     placeholder="e.g. 14.5"
                   />
                   <span className="text-[10px] text-slate-400 mt-0.5 block">
-                    {tripType === "LOCAL" ? "Extra KM running rate" : "Vehicle running rate"}
+                    {tripType === "LOCAL" || tripType === "AIRPORT" ? "Extra KM running rate" : "Vehicle running rate"}
                   </span>
                 </div>
               </div>
@@ -2021,6 +2230,16 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
                     ) : (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-amber-50/80 border border-amber-200/80 font-bold text-amber-900">
                         [ ({selectedPackage} Base = ₹{localPkgBase.toLocaleString("en-IN")}) ]
+                      </span>
+                    )
+                  ) : tripType === "AIRPORT" ? (
+                    airportExtraKm > 0 ? (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-amber-50/80 border border-amber-200/80 font-bold text-amber-900">
+                        [ (Airport 40 KM: ₹{airportBaseFareOnly.toLocaleString("en-IN")}) + ({airportExtraKm} extra KM × ₹{tariffRatePerKm}/km = ₹{airportExtraCharge.toLocaleString("en-IN")}) = ₹{airportPreGstBase.toLocaleString("en-IN")} ]
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-amber-50/80 border border-amber-200/80 font-bold text-amber-900">
+                        [ (Airport 40 KM Base = ₹{airportPreGstBase.toLocaleString("en-IN")}) ]
                       </span>
                     )
                   ) : (
@@ -2078,8 +2297,17 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
                   min="0"
                   value={currentAdvancePaidStr}
                   onChange={(e) => {
-                    setManualAdvancePaid(e.target.value);
+                    const val = e.target.value;
+                    setManualAdvancePaid(val);
                     setIsManualAdvanceOverride(true);
+                    const advVal = Math.max(0, Number(val) || 0);
+                    if (advVal <= 0) {
+                      setPaymentStatus("PENDING");
+                    } else if (fareNum > 0 && advVal >= fareNum) {
+                      setPaymentStatus("FULL_PAID");
+                    } else {
+                      setPaymentStatus("ADVANCE_PAID");
+                    }
                   }}
                   className="w-full h-[44px] text-sm font-mono font-bold text-emerald-700 px-3 py-2 border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                 />
@@ -2098,11 +2326,26 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
                 <label className="text-xs font-bold text-slate-700 block mb-1">Payment Status</label>
                 <select
                   value={paymentStatus}
-                  onChange={(e) => setPaymentStatus(e.target.value)}
+                  onChange={(e) => {
+                    const nextStatus = e.target.value;
+                    setPaymentStatus(nextStatus);
+                    if (nextStatus === "PENDING") {
+                      setManualAdvancePaid("0");
+                      setIsManualAdvanceOverride(true);
+                    } else if (nextStatus === "FULL_PAID") {
+                      setManualAdvancePaid(String(fareNum));
+                      setIsManualAdvanceOverride(false);
+                    } else if (nextStatus === "ADVANCE_PAID") {
+                      if (advanceNum <= 0 || advanceNum >= fareNum) {
+                        setManualAdvancePaid(String(Math.round(fareNum * 0.2)));
+                        setIsManualAdvanceOverride(true);
+                      }
+                    }
+                  }}
                   className="w-full h-[44px] text-xs px-3 py-2 border border-slate-200 rounded-xl bg-white font-medium focus:outline-none focus:ring-2 focus:ring-amber-500"
                 >
+                  <option value="FULL_PAID">FULL_PAID (Fully Prepaid)</option>
                   <option value="ADVANCE_PAID">ADVANCE_PAID (Advance Received)</option>
-                  <option value="PAID">PAID (Fully Prepaid)</option>
                   <option value="PENDING">PENDING (Cash on Drop)</option>
                   <option value="UNDER_REVIEW">UNDER_REVIEW (UPI Proof Uploaded)</option>
                 </select>
@@ -2220,40 +2463,78 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
           airportValue={selectedAirport}
           tripType={tripType === "ROUND_TRIP" ? "round-trip" : "one-way"}
           stops={stopList.map((s) => s.city)}
+          allowTargetSwitch={!String(mapTarget || "").startsWith("stop-")}
+          allowStops={!String(mapTarget || "").startsWith("stop-")}
+          maxStops={5}
           initialPickupCoords={pickupCoords}
           initialDropCoords={dropCoords}
           initialAirportCoords={airportCoords}
+          initialStopsCoords={stopList.map((s) => s.coords)}
           onSelect={(selectedLocation, coords, target, allValues, details) => {
             if (target === "pickup") {
               setPickupCity(selectedLocation);
-              if (details?.formattedAddress && !pickupAddress) {
-                setPickupAddress(details.formattedAddress);
+              const resolvedPickupAddr = details?.formattedAddress || details?.fullAddress || allValues?.pickupDetails?.formattedAddress || allValues?.pickupDetails?.fullAddress;
+              if (resolvedPickupAddr) {
+                setPickupAddress(resolvedPickupAddr);
               }
+              const pin = extractPincodeFromDetails(details || allValues?.pickupDetails);
+              if (pin) setPickupPincode(pin);
               if (coords) setPickupCoords(coords);
             } else if (target === "drop") {
               setDropCity(selectedLocation);
-              if (details?.formattedAddress && !dropAddress) {
-                setDropAddress(details.formattedAddress);
+              const resolvedDropAddr = details?.formattedAddress || details?.fullAddress || allValues?.dropDetails?.formattedAddress || allValues?.dropDetails?.fullAddress;
+              if (resolvedDropAddr) {
+                setDropAddress(resolvedDropAddr);
               }
+              const dropPin = extractPincodeFromDetails(details || allValues?.dropDetails);
+              if (dropPin) setDropPincode(dropPin);
               if (coords) setDropCoords(coords);
             } else if (target === "airport") {
               setSelectedAirport(selectedLocation);
               if (coords) setAirportCoords(coords);
             } else if (target && target.startsWith("stop-")) {
-              const stopId = target.replace("stop-", "");
-              handleUpdateStop(stopId, selectedLocation, details);
+              const rawKey = target.replace("stop-", "");
+              const stopIdx = parseInt(rawKey, 10);
+              setStopList((prev) =>
+                prev.map((s, i) => {
+                  if (i === stopIdx || s.id === rawKey) {
+                    return {
+                      ...s,
+                      city: selectedLocation || s.city,
+                      coords: coords?.lat && coords?.lng ? coords : s.coords,
+                    };
+                  }
+                  return s;
+                })
+              );
             }
 
-            if (allValues) {
+            if (allValues && !String(target || "").startsWith("stop-")) {
               if (allValues.pickup && target !== "pickup") setPickupCity(allValues.pickup);
+              const allPickupAddr = allValues.pickupDetails?.formattedAddress || allValues.pickupDetails?.fullAddress;
+              if (allPickupAddr && target !== "pickup" && !pickupAddress) {
+                setPickupAddress(allPickupAddr);
+              }
+              if (allValues.pickupDetails) {
+                const pin = extractPincodeFromDetails(allValues.pickupDetails);
+                if (pin) setPickupPincode(pin);
+              }
               if (allValues.drop && target !== "drop") setDropCity(allValues.drop);
+              const allDropAddr = allValues.dropDetails?.formattedAddress || allValues.dropDetails?.fullAddress;
+              if (allDropAddr && target !== "drop" && !dropAddress) {
+                setDropAddress(allDropAddr);
+              }
+              if (allValues.dropDetails) {
+                const dropPin = extractPincodeFromDetails(allValues.dropDetails);
+                if (dropPin) setDropPincode(dropPin);
+              }
               if (allValues.airport && target !== "airport") setSelectedAirport(allValues.airport);
-              if (Array.isArray(allValues.stops) && allValues.stops.length > 0) {
-                setStopList(
+              if (Array.isArray(allValues.stops)) {
+                setStopList((prev) =>
                   allValues.stops.map((cityName, i) => ({
-                    id: stopList[i]?.id || Math.random().toString(36).substring(2, 9),
+                    id: prev[i]?.id || Math.random().toString(36).substring(2, 9),
                     city: cityName,
-                    coords: allValues.stopsCoords?.[i] || null,
+                    coords: allValues.stopsCoords?.[i] || prev[i]?.coords || null,
                   }))
                 );
               }
@@ -2263,16 +2544,22 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
           }}
           onSelectPickup={(val, coords, details) => {
             setPickupCity(val);
-            if (details?.formattedAddress && !pickupAddress) {
-              setPickupAddress(details.formattedAddress);
+            const resolvedAddr = details?.formattedAddress || details?.fullAddress;
+            if (resolvedAddr) {
+              setPickupAddress(resolvedAddr);
             }
+            const pin = extractPincodeFromDetails(details);
+            if (pin) setPickupPincode(pin);
             if (coords) setPickupCoords(coords);
           }}
           onSelectDrop={(val, coords, details) => {
             setDropCity(val);
-            if (details?.formattedAddress && !dropAddress) {
-              setDropAddress(details.formattedAddress);
+            const resolvedAddr = details?.formattedAddress || details?.fullAddress;
+            if (resolvedAddr) {
+              setDropAddress(resolvedAddr);
             }
+            const dropPin = extractPincodeFromDetails(details);
+            if (dropPin) setDropPincode(dropPin);
             if (coords) setDropCoords(coords);
           }}
           onSelectAirport={(val, coords) => {

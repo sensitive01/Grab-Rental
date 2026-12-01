@@ -100,11 +100,14 @@ export function getStatusStyle(status) {
   }
 }
 
-export async function printDocumentPdf(bookingIdOrRef, scenario = 2) {
+export const SCENARIO_2_ENABLED = process.env.NEXT_PUBLIC_ENABLE_SCENARIO_2 === "true";
+
+export async function printDocumentPdf(bookingIdOrRef, scenario = SCENARIO_2_ENABLED ? 2 : 1) {
   if (typeof window === "undefined" || !bookingIdOrRef) return;
 
+  const resolvedScenario = !SCENARIO_2_ENABLED && scenario === 2 ? 1 : scenario;
   const base = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
-  const scenarioParam = scenario ? `?scenario=${scenario}` : "";
+  const scenarioParam = resolvedScenario ? `?scenario=${resolvedScenario}` : "";
   const pdfUrl = `${base}/api/public/bookings/${bookingIdOrRef}/document.pdf${scenarioParam}`;
 
   try {

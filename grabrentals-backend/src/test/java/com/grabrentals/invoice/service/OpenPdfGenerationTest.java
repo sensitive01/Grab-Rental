@@ -51,7 +51,7 @@ public class OpenPdfGenerationTest {
         brandPara.add(new Chunk("GRAB", brandFont));
         brandPara.add(new Chunk("RENTALS", brandAccentFont));
         leftCell.addElement(brandPara);
-        leftCell.addElement(new Paragraph("Grab Rentals Technologies Pvt. Ltd.", subTitleFont));
+        leftCell.addElement(new Paragraph("Grab Rentals", subTitleFont));
         leftCell.addElement(new Paragraph("GSTIN: 29AABCG7890F1Z2 • Place of Supply: Karnataka (29)", subTitleFont));
         leftCell.addElement(new Paragraph("Helpline: +91 9071 100 200 • grabrentals2016@gmail.com", subTitleFont));
         headerTable.addCell(leftCell);

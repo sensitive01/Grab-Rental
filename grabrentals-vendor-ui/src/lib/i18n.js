@@ -37,6 +37,20 @@ export const translations = {
     finance_compliance: "Finance & Compliance",
     account_security: "Account & Security",
 
+    // Submenus
+    all_vehicles: "All Vehicles",
+    add_vehicle: "+ Add New Vehicle",
+    availability_calendar: "Availability Calendar",
+    all_drivers: "All Drivers",
+    add_driver: "+ Add Drivers",
+    all_bookings: "All Bookings",
+    new_requests: "New Requests",
+    assigned_trips: "Assigned Trips",
+    cancelled_trips: "Cancelled",
+    trips_hub: "Trips & Billing Hub",
+    active_live_trips: "Active Live Trips",
+    completed_trips: "Completed Trips",
+
     // Statuses & Actions
     pending_approval: "Pending Approval",
     approved: "Approved",
@@ -100,10 +114,10 @@ export const translations = {
     dashboard: "முகப்பு பலகை",
     booking_requests: "முன்பதிவு கோரிக்கைகள்",
     assigned_bookings: "முன்பதிவுகள்",
-    active_trips: "பயணங்கள்",
+    active_trips: "பயணங்கள் கண்காணிப்பு",
     fleet_vehicles: "வாகனங்கள்",
     chauffeur_roster: "ஓட்டுநர்கள்",
-    settlements: "வருமானம்",
+    settlements: "வருமானம் & பகிர்வு",
     payouts_invoices: "பணம் வழங்கல் & ரசீதுகள்",
     compliance_docs: "ஆவணங்கள்",
     profile_settings: "அமைப்புகள்",
@@ -113,6 +127,20 @@ export const translations = {
     bookings_dispatch: "முன்பதிவு & அனுப்புதல்",
     finance_compliance: "நிதி & இணக்கம்",
     account_security: "கணக்கு & பாதுகாப்பு",
+
+    // Submenus
+    all_vehicles: "அனைத்து வாகனங்கள்",
+    add_vehicle: "+ புதிய வாகனம்",
+    availability_calendar: "இருப்பு நாள்காட்டி",
+    all_drivers: "அனைத்து ஓட்டுநர்கள்",
+    add_driver: "+ புதிய ஓட்டுநர்",
+    all_bookings: "அனைத்து முன்பதிவுகள்",
+    new_requests: "புதிய கோரிக்கைகள்",
+    assigned_trips: "ஒதுக்கப்பட்ட பயணங்கள்",
+    cancelled_trips: "ரத்து செய்யப்பட்டவை",
+    trips_hub: "பயணங்கள் & பில்லிங் மையம்",
+    active_live_trips: "நேரடி பயணங்கள்",
+    completed_trips: "நிறைவுற்ற பயணங்கள்",
 
     // Statuses & Actions
     pending_approval: "ஒப்புதலுக்கு காத்திருக்கிறது",
@@ -177,7 +205,7 @@ export const translations = {
     dashboard: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
     booking_requests: "ಬುಕಿಂಗ್ ವಿನಂತಿಗಳು",
     assigned_bookings: "ಬುಕಿಂಗ್‌ಗಳು",
-    active_trips: "ಪ್ರವಾಸಗಳು",
+    active_trips: "ಟ್ರಿಪ್ ಟ್ರ್ಯಾಕಿಂಗ್",
     fleet_vehicles: "ವಾಹನಗಳು",
     chauffeur_roster: "ಚಾಲಕರು",
     settlements: "ಗಳಿಕೆಗಳು",
@@ -190,6 +218,20 @@ export const translations = {
     bookings_dispatch: "ಬುಕಿಂಗ್ ಮತ್ತು ರವಾನೆ",
     finance_compliance: "ಹಣಕಾಸು & ಅನುಸರಣೆ",
     account_security: "ಖಾತೆ & ಭದ್ರತೆ",
+
+    // Submenus
+    all_vehicles: "ಎಲ್ಲಾ ವಾಹನಗಳು",
+    add_vehicle: "+ ಹೊಸ ವಾಹನ ಸೇರಿಸಿ",
+    availability_calendar: "ಲಭ್ಯತೆ ಕ್ಯಾಲೆಂಡರ್",
+    all_drivers: "ಎಲ್ಲಾ ಚಾಲಕರು",
+    add_driver: "+ ಚಾಲಕರನ್ನು ಸೇರಿಸಿ",
+    all_bookings: "ಎಲ್ಲಾ ಬುಕಿಂಗ್‌ಗಳು",
+    new_requests: "ಹೊಸ ವಿನಂತಿಗಳು",
+    assigned_trips: "ನಿಯೋಜಿತ ಟ್ರಿಪ್‌ಗಳು",
+    cancelled_trips: "ರದ್ದುಗೊಂಡವು",
+    trips_hub: "ಟ್ರಿಪ್ಸ್ & ಬಿಲ್ಲಿಂಗ್ ಹಬ್",
+    active_live_trips: "ಲೈವ್ ಟ್ರಿಪ್‌ಗಳು",
+    completed_trips: "ಪೂರ್ಣಗೊಂಡ ಟ್ರಿಪ್‌ಗಳು",
 
     // Statuses & Actions
     pending_approval: "ಅನುಮೋದನೆ ಬಾಕಿಯಿದೆ",
@@ -254,7 +296,7 @@ export const translations = {
     dashboard: "డాష్‌బోర్డ్",
     booking_requests: "బుకింగ్ అభ్యర్థనలు",
     assigned_bookings: "బుకింగ్‌లు",
-    active_trips: "ట్రిప్పులు",
+    active_trips: "ట్రిప్స్ ట్రాకింగ్",
     fleet_vehicles: "వాహనాలు",
     chauffeur_roster: "డ్రైవర్లు",
     settlements: "ఆదాయం",
@@ -267,6 +309,20 @@ export const translations = {
     bookings_dispatch: "బుకింగ్స్ & డిస్పాచ్",
     finance_compliance: "ఫైనాన్స్ & సమ్మతి",
     account_security: "ఖాతా & భద్రత",
+
+    // Submenus
+    all_vehicles: "అన్ని వాహనాలు",
+    add_vehicle: "+ కొత్త వాహనం",
+    availability_calendar: "లభ్యత క్యాలెండర్",
+    all_drivers: "అందరు డ్రైవర్లు",
+    add_driver: "+ డ్రైవర్లను జోడించండి",
+    all_bookings: "అన్ని బుకింగ్‌లు",
+    new_requests: "కొత్త అభ్యర్థనలు",
+    assigned_trips: "కేటాయించిన ట్రిప్పులు",
+    cancelled_trips: "రద్దు చేయబడినవి",
+    trips_hub: "ట్రిప్స్ & బిల్లింగ్ హబ్",
+    active_live_trips: "లైవ్ ట్రిప్పులు",
+    completed_trips: "పూర్తయిన ట్రిప్పులు",
 
     // Statuses & Actions
     pending_approval: "ఆమోదం పెండింగ్‌లో ఉంది",
@@ -331,7 +387,7 @@ export const translations = {
     dashboard: "डैशबोर्ड",
     booking_requests: "बुकिंग अनुरोध",
     assigned_bookings: "बुकिंग्स",
-    active_trips: "ट्रिप्स",
+    active_trips: "ट्रिप्स ट्रैकिंग",
     fleet_vehicles: "वाहन",
     chauffeur_roster: "ड्राइवर्स",
     settlements: "कमाई",
@@ -344,6 +400,20 @@ export const translations = {
     bookings_dispatch: "बुकिंग और प्रेषण",
     finance_compliance: "वित्त और अनुपालन",
     account_security: "खाता और सुरक्षा",
+
+    // Submenus
+    all_vehicles: "सभी वाहन",
+    add_vehicle: "+ नया वाहन जोड़ें",
+    availability_calendar: "उपलब्धता कैलेंडर",
+    all_drivers: "सभी चालक",
+    add_driver: "+ चालक जोड़ें",
+    all_bookings: "सभी बुकिंग",
+    new_requests: "नए अनुरोध",
+    assigned_trips: "सौंपी गई यात्राएं",
+    cancelled_trips: "रद्द की गई",
+    trips_hub: "यात्रा एवं बिलिंग हब",
+    active_live_trips: "लाइव यात्राएं",
+    completed_trips: "पूर्ण यात्राएं",
 
     // Statuses & Actions
     pending_approval: "स्वीकृति लंबित",
@@ -408,7 +478,7 @@ export const translations = {
     dashboard: "ഡാഷ്‌ബോർഡ്",
     booking_requests: "ബുക്കിംഗ് അഭ്യർത്ഥനകൾ",
     assigned_bookings: "ബുക്കിംഗുകൾ",
-    active_trips: "യാത്രകൾ",
+    active_trips: "യാത്രകൾ ട്രാക്കിംഗ്",
     fleet_vehicles: "വാഹനങ്ങൾ",
     chauffeur_roster: "ഡ്രൈവർമാർ",
     settlements: "വരുമാനം",
@@ -421,6 +491,20 @@ export const translations = {
     bookings_dispatch: "ബുക്കിംഗും അയക്കലും",
     finance_compliance: "ധനകാര്യവും അനുസരണവും",
     account_security: "അക്കൗണ്ടും സുരക്ഷയും",
+
+    // Submenus
+    all_vehicles: "എല്ലാ വാഹനങ്ങളും",
+    add_vehicle: "+ പുതിയ വാഹനം",
+    availability_calendar: "ലഭ്യത കലണ്ടർ",
+    all_drivers: "എല്ലാ ഡ്രൈവർമാരും",
+    add_driver: "+ ഡ്രൈവർമാരെ ചേർക്കുക",
+    all_bookings: "എല്ലാ ബുക്കിംഗുകളും",
+    new_requests: "പുതിയ അഭ്യർത്ഥനകൾ",
+    assigned_trips: "ഏൽപ്പിച്ച യാത്രകൾ",
+    cancelled_trips: "റദ്ദാക്കിയവ",
+    trips_hub: "യാത്രകളും ബില്ലിംഗും",
+    active_live_trips: "തത്സമയ യാത്രകൾ",
+    completed_trips: "പൂർത്തിയായ യാത്രകൾ",
 
     // Statuses & Actions
     pending_approval: "അംഗീകാരത്തിനായി കാത്തിരിക്കുന്നു",

@@ -43,6 +43,9 @@ public class WhatsAppNotificationService {
     @Value("${app.document-base-url:https://api.grabrentals.in}")
     private String documentBaseUrl;
 
+    @Value("${app.invoice.scenario2-enabled:false}")
+    private boolean scenario2Enabled;
+
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
 
@@ -180,9 +183,12 @@ public class WhatsAppNotificationService {
         }
 
         String customerName = resolveCustomerName(booking);
-        String pickup = (booking.getPickupCity() != null && !booking.getPickupCity().isBlank()) ? booking.getPickupCity() : "Pickup";
-        String drop = (booking.getDropCity() != null && !booking.getDropCity().isBlank()) ? booking.getDropCity() : "Drop";
-        String route = pickup.equalsIgnoreCase(drop) ? (pickup + " (Local Rental)") : (pickup + " to " + drop);
+        String pickup = extractShortCity(booking.getPickupCity(), booking.getPickupAddress(), "Pickup");
+        String drop = extractShortCity(booking.getDropCity(), booking.getDropAddress(), "Drop");
+        boolean isRoundTrip = booking.getTripType() != null && booking.getTripType().toUpperCase().contains("ROUND");
+        String route = pickup.equalsIgnoreCase(drop)
+                ? (pickup + " (Local Rental)")
+                : (isRoundTrip ? (pickup + " - " + drop + " - " + pickup) : (pickup + " to " + drop));
 
         BigDecimal finalTotal = booking.getFinalTotalFare() != null ? booking.getFinalTotalFare() : (booking.getTotalFare() != null ? booking.getTotalFare() : BigDecimal.ZERO);
         String amountStr = String.valueOf(finalTotal.setScale(0, RoundingMode.HALF_UP).intValue());
@@ -226,12 +232,8 @@ public class WhatsAppNotificationService {
         String bookingRef = (booking.getBookingReference() != null && !booking.getBookingReference().isBlank())
                 ? booking.getBookingReference()
                 : "GRB1000";
-        String pickup = (booking.getPickupCity() != null && !booking.getPickupCity().isBlank())
-                ? booking.getPickupCity()
-                : (booking.getPickupAddress() != null && !booking.getPickupAddress().isBlank() ? booking.getPickupAddress() : "Pickup Location");
-        String drop = (booking.getDropCity() != null && !booking.getDropCity().isBlank())
-                ? booking.getDropCity()
-                : (booking.getDropAddress() != null && !booking.getDropAddress().isBlank() ? booking.getDropAddress() : (pickup + " (Local Rental)"));
+        String pickup = extractShortCity(booking.getPickupCity(), booking.getPickupAddress(), "Pickup Location");
+        String drop = extractShortCity(booking.getDropCity(), booking.getDropAddress(), pickup + " (Local Rental)");
 
         String docUrl = resolveDocumentUrl(booking, 1, bookingConfirmationPdfUrl);
 
@@ -245,7 +247,7 @@ public class WhatsAppNotificationService {
         return dispatchTemplate(
                 "booking_details",
                 docUrl,
-                "GrabRentals_Booking_Estimate.pdf",
+                "GrabRentals_Travel_Itinerary.pdf",
                 bodyParams,
                 recipient,
                 booking.getBookingReference(),
@@ -262,6 +264,11 @@ public class WhatsAppNotificationService {
      */
     public CompletableFuture<Boolean> sendScenario2ConfirmedVoucher(Booking booking, String recipientPhone) {
         if (booking == null) return CompletableFuture.completedFuture(false);
+        if (!scenario2Enabled) {
+            log.info("⚠️ Scenario 2 WhatsApp voucher disabled for booking {} (app.invoice.scenario2-enabled=false)",
+                    booking.getBookingReference());
+            return CompletableFuture.completedFuture(false);
+        }
 
         String recipient = resolveRecipientPhone(booking, recipientPhone);
         if (recipient.isBlank()) {
@@ -274,12 +281,8 @@ public class WhatsAppNotificationService {
         String bookingRef = (booking.getBookingReference() != null && !booking.getBookingReference().isBlank())
                 ? booking.getBookingReference()
                 : "GRB1000";
-        String pickup = (booking.getPickupCity() != null && !booking.getPickupCity().isBlank())
-                ? booking.getPickupCity()
-                : (booking.getPickupAddress() != null && !booking.getPickupAddress().isBlank() ? booking.getPickupAddress() : "Pickup Location");
-        String drop = (booking.getDropCity() != null && !booking.getDropCity().isBlank())
-                ? booking.getDropCity()
-                : (booking.getDropAddress() != null && !booking.getDropAddress().isBlank() ? booking.getDropAddress() : (pickup + " (Local Rental)"));
+        String pickup = extractShortCity(booking.getPickupCity(), booking.getPickupAddress(), "Pickup Location");
+        String drop = extractShortCity(booking.getDropCity(), booking.getDropAddress(), pickup + " (Local Rental)");
 
         String docUrl = resolveDocumentUrl(booking, 2, bookingConfirmationPdfUrl);
 
@@ -293,7 +296,7 @@ public class WhatsAppNotificationService {
         return dispatchTemplate(
                 "booking_details",
                 docUrl,
-                "GrabRentals_Confirmed_Voucher.pdf",
+                "GrabRentals_Travel_Itinerary.pdf",
                 bodyParams,
                 recipient,
                 booking.getBookingReference(),
@@ -411,5 +414,28 @@ public class WhatsAppNotificationService {
                     stageLabel, templateName, bookingRef, e.getMessage(), e);
             return CompletableFuture.completedFuture(false);
         }
+    }
+
+    private String extractShortCity(String cityField, String addressField, String fallback) {
+        String raw = (cityField != null && !cityField.isBlank()) ? cityField
+                : (addressField != null && !addressField.isBlank() ? addressField : "");
+        if (raw.isBlank()) return fallback;
+        String cleaned = raw.replaceAll("\\s*\\([^)]*\\)", "")
+                .replaceAll("\\b\\d{6}\\b", "")
+                .trim();
+        String[] rawParts = cleaned.contains(",") ? cleaned.split(",") : cleaned.split("\\s*-\\s*|\\s*/\\s*");
+        java.util.List<String> parts = new java.util.ArrayList<>();
+        for (String p : rawParts) {
+            String t = p.trim();
+            if (!t.isEmpty()) parts.add(t);
+        }
+        String statesRegex = "^(?i)(?:Tamil\\s*Nadu|Karnataka|Kerala|Andhra\\s*Pradesh|Telangana|Maharashtra|Gujarat|Rajasthan|"
+                + "Uttar\\s*Pradesh|Madhya\\s*Pradesh|West\\s*Bengal|Bihar|Odisha|Orissa|Punjab|Haryana|Jharkhand|"
+                + "Chhattisgarh|Assam|Uttarakhand|Himachal\\s*Pradesh|Tripura|Meghalaya|Manipur|Nagaland|"
+                + "Arunachal\\s*Pradesh|Mizoram|Sikkim|Goa|Pondicherry|Puducherry|Jammu\\s*(?:and|&)\\s*Kashmir|Ladakh|Chandigarh|India|IND)$";
+        while (parts.size() > 1 && parts.get(parts.size() - 1).matches(statesRegex)) {
+            parts.remove(parts.size() - 1);
+        }
+        return parts.isEmpty() ? fallback : parts.get(parts.size() - 1);
     }
 }
