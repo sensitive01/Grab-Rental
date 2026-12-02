@@ -1199,10 +1199,10 @@ export const adminApi = {
       const params = { scenario };
       if (customPhone) params.customPhone = customPhone;
       const res = await axiosClient.post(`/api/operations/bookings/${bookingIdOrRef}/send-scenario-invoice`, null, { params });
-      return createApiResponse(res.data?.data || `Scenario ${scenario} invoice dispatched successfully via WhatsApp`);
+      return createApiResponse(res.data?.data || "Invoice dispatched successfully via WhatsApp");
     } catch (err) {
       console.error(`sendScenarioInvoice (scenario ${scenario}) error:`, err);
-      return createApiError(err?.response?.data?.message || err?.message || `Failed to dispatch Scenario ${scenario} invoice`);
+      return createApiError(err?.response?.data?.message || err?.message || "Failed to dispatch WhatsApp invoice");
     }
   },
 

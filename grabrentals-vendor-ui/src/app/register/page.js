@@ -53,7 +53,7 @@ import {
 } from "@/lib/auth";
 import { vendorApi } from "@/lib/vendorApi";
 import { uploadSignedToCloudinary } from "@/lib/cloudinary";
-import { cn } from "@/lib/utils";
+import { cn, formatVehicleNumberInput, isValidVehicleNumber } from "@/lib/utils";
 import InteractiveMapPicker from "@/components/ui/InteractiveMapPicker";
 import MultipleVehiclePhotoUploader from "@/components/ui/MultipleVehiclePhotoUploader";
 import CitySelectorModal from "@/components/ui/CitySelectorModal";
@@ -742,8 +742,15 @@ function VendorOnboardingFlow() {
       return;
     }
 
-    if (!vehicleNumber.trim()) {
+    const cleanPlate = formatVehicleNumberInput(vehicleNumber);
+    if (!cleanPlate) {
       setError("Please enter the vehicle registration plate number.");
+      return;
+    }
+    if (!isValidVehicleNumber(cleanPlate)) {
+      const msg = "Invalid vehicle number format. Enter Indian plate e.g. MH02AB1234 (max 10 characters).";
+      setPlateCheckWarning(msg);
+      setError(msg);
       return;
     }
 
@@ -770,7 +777,6 @@ function VendorOnboardingFlow() {
     setLoading(true);
     try {
       const user = getCurrentUser();
-      const cleanPlate = vehicleNumber.trim().toUpperCase();
 
       // Platform-wide cross-vendor uniqueness verification
       try {
@@ -914,12 +920,16 @@ function VendorOnboardingFlow() {
   };
 
   const verifyPlateLive = async (plate) => {
-    const clean = (plate || "").trim().toUpperCase();
-    if (!clean || clean.length < 3) {
+    const clean = formatVehicleNumberInput(plate);
+    if (!clean) {
       setPlateCheckWarning("");
       return;
     }
-    const compact = clean.replace(/[\s-]+/g, "");
+    if (!isValidVehicleNumber(clean)) {
+      setPlateCheckWarning("Invalid format. Use Indian plate like MH02AB1234 (max 10 chars).");
+      return;
+    }
+    const compact = clean;
     const localDup = vehiclesList.some(
       (v) => (v.vehicleNumber || "").replace(/[\s-]+/g, "").toUpperCase() === compact
     );
@@ -1020,9 +1030,15 @@ function VendorOnboardingFlow() {
 
   const handleAddVehicleToList = async (e) => {
     e?.preventDefault();
-    const cleanPlate = vehicleNumber.trim().toUpperCase();
+    const cleanPlate = formatVehicleNumberInput(vehicleNumber);
     if (!cleanPlate) {
       setError("Please enter vehicle plate number.");
+      return;
+    }
+    if (!isValidVehicleNumber(cleanPlate)) {
+      const msg = "Invalid vehicle number format. Enter Indian plate e.g. MH02AB1234 (max 10 characters).";
+      setPlateCheckWarning(msg);
+      setError(msg);
       return;
     }
 
@@ -3212,15 +3228,19 @@ function VendorOnboardingFlow() {
                     </label>
                     <input
                       type="text"
+                      maxLength={10}
+                      autoCapitalize="characters"
+                      autoCorrect="off"
+                      spellCheck={false}
                       value={vehicleNumber}
                       onChange={(e) => {
-                        setVehicleNumber(e.target.value.toUpperCase());
+                        setVehicleNumber(formatVehicleNumberInput(e.target.value));
                         if (plateCheckWarning) setPlateCheckWarning("");
                       }}
                       onBlur={(e) => verifyPlateLive(e.target.value)}
-                      placeholder="MH 02 AB 1234"
+                      placeholder="MH02AB1234"
                       className={cn(
-                        "w-full px-3.5 py-2 rounded-xl border text-xs font-mono font-bold bg-white focus:ring-2 focus:outline-none transition-all",
+                        "w-full px-3.5 py-2 rounded-xl border text-xs font-mono font-bold bg-white uppercase focus:ring-2 focus:outline-none transition-all",
                         plateCheckWarning
                           ? "border-rose-400 focus:ring-rose-400 bg-rose-50/30"
                           : "border-slate-200 focus:ring-amber-500"
@@ -4106,15 +4126,19 @@ function VendorOnboardingFlow() {
                       </label>
                       <input
                         type="text"
+                        maxLength={10}
+                        autoCapitalize="characters"
+                        autoCorrect="off"
+                        spellCheck={false}
                         value={vehicleNumber}
                         onChange={(e) => {
-                          setVehicleNumber(e.target.value.toUpperCase());
+                          setVehicleNumber(formatVehicleNumberInput(e.target.value));
                           if (plateCheckWarning) setPlateCheckWarning("");
                         }}
                         onBlur={(e) => verifyPlateLive(e.target.value)}
-                        placeholder="MH 02 CD 1234"
+                        placeholder="MH02CD1234"
                         className={cn(
-                          "w-full px-3 py-1.5 rounded-xl border text-xs font-mono font-bold bg-white focus:ring-2 focus:outline-none transition-all",
+                          "w-full px-3 py-1.5 rounded-xl border text-xs font-mono font-bold bg-white uppercase focus:ring-2 focus:outline-none transition-all",
                           plateCheckWarning
                             ? "border-rose-400 focus:ring-rose-400 bg-rose-50/30"
                             : "border-slate-200 focus:ring-amber-500"

@@ -46,14 +46,30 @@ public class WhatsAppNotificationService {
     @Value("${app.invoice.scenario2-enabled:false}")
     private boolean scenario2Enabled;
 
+    @Value("${app.invoice.send-final-to-driver:true}")
+    private boolean sendFinalToDriver = true;
+
     private final ObjectMapper objectMapper;
-    private final HttpClient httpClient;
+    private volatile HttpClient httpClient;
 
     public WhatsAppNotificationService(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper != null ? objectMapper : new ObjectMapper();
-        this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(15))
-                .build();
+    }
+
+    private HttpClient getHttpClient() {
+        HttpClient client = this.httpClient;
+        if (client == null) {
+            synchronized (this) {
+                client = this.httpClient;
+                if (client == null) {
+                    client = HttpClient.newBuilder()
+                            .connectTimeout(Duration.ofSeconds(15))
+                            .build();
+                    this.httpClient = client;
+                }
+            }
+        }
+        return client;
     }
 
     /**
@@ -97,6 +113,40 @@ public class WhatsAppNotificationService {
             }
         }
         return "Valued Customer";
+    }
+
+    public String resolveDriverPhone(Booking booking) {
+        if (booking == null) return "";
+        if (booking.getAssignedDriver() != null) {
+            String phone = booking.getAssignedDriver().getPhone();
+            if (phone != null && !phone.isBlank()) {
+                return formatRecipientPhone(phone);
+            }
+            if (booking.getAssignedDriver().getUser() != null) {
+                String userPhone = booking.getAssignedDriver().getUser().getPhone();
+                if (userPhone != null && !userPhone.isBlank()) {
+                    return formatRecipientPhone(userPhone);
+                }
+            }
+        }
+        if (booking.getManualDriverPhone() != null && !booking.getManualDriverPhone().isBlank()) {
+            return formatRecipientPhone(booking.getManualDriverPhone());
+        }
+        return "";
+    }
+
+    public String resolveDriverName(Booking booking) {
+        if (booking != null) {
+            if (booking.getAssignedDriver() != null
+                    && booking.getAssignedDriver().getName() != null
+                    && !booking.getAssignedDriver().getName().isBlank()) {
+                return booking.getAssignedDriver().getName().trim();
+            }
+            if (booking.getManualDriverName() != null && !booking.getManualDriverName().isBlank()) {
+                return booking.getManualDriverName().trim();
+            }
+        }
+        return "Driver";
     }
 
     public String resolveDocumentUrl(Booking booking, int scenario, String fallback) {
@@ -168,7 +218,7 @@ public class WhatsAppNotificationService {
      * STAGE 2 BILL: Dispatched when trip finishes and is closed by chauffeur/vendor.
      * Meta Template: "invoice"
      * Header Document: GrabRentals_Invoice.pdf
-     * Param 1: Passenger Name (e.g., "Ramesh Kumar")
+     * Param 1: Recipient Name (e.g., "Ramesh Kumar")
      * Param 2: Route (e.g., "Mysore to Bangalore")
      * Param 3: Total Final Amount (e.g., "4500")
      */
@@ -182,7 +232,55 @@ public class WhatsAppNotificationService {
             return CompletableFuture.completedFuture(false);
         }
 
-        String customerName = resolveCustomerName(booking);
+        return sendFinalInvoiceToRecipient(
+                booking,
+                recipient,
+                resolveCustomerName(booking),
+                "STAGE 2: FINAL TAX INVOICE"
+        );
+    }
+
+    /**
+     * Sends the customer Final Tax Invoice PDF ("GrabRentals_Invoice.pdf") using the
+     * exact same Meta "invoice" template to the assigned driver if a distinct driver phone exists.
+     */
+    public CompletableFuture<Boolean> sendDriverFinalInvoice(Booking booking) {
+        return sendDriverFinalInvoice(booking, null);
+    }
+
+    public CompletableFuture<Boolean> sendDriverFinalInvoice(Booking booking, String customerOverridePhone) {
+        if (booking == null || !sendFinalToDriver) {
+            return CompletableFuture.completedFuture(false);
+        }
+
+        String driverRecipient = resolveDriverPhone(booking);
+        if (driverRecipient.isBlank()) {
+            log.info("ℹ️ Skipping driver final invoice WhatsApp for booking {}: no driver phone on booking",
+                    booking.getBookingReference());
+            return CompletableFuture.completedFuture(false);
+        }
+
+        String customerRecipient = resolveRecipientPhone(booking, customerOverridePhone);
+        if (driverRecipient.equals(customerRecipient)) {
+            log.info("ℹ️ Skipping duplicate driver final invoice WhatsApp for booking {}: driver phone matches customer {}",
+                    booking.getBookingReference(), driverRecipient);
+            return CompletableFuture.completedFuture(false);
+        }
+
+        return sendFinalInvoiceToRecipient(
+                booking,
+                driverRecipient,
+                resolveDriverName(booking),
+                "STAGE 2 (DRIVER): FINAL TAX INVOICE"
+        );
+    }
+
+    private CompletableFuture<Boolean> sendFinalInvoiceToRecipient(
+            Booking booking,
+            String recipient,
+            String recipientName,
+            String stageLabel
+    ) {
         String pickup = extractShortCity(booking.getPickupCity(), booking.getPickupAddress(), "Pickup");
         String drop = extractShortCity(booking.getDropCity(), booking.getDropAddress(), "Drop");
         boolean isRoundTrip = booking.getTripType() != null && booking.getTripType().toUpperCase().contains("ROUND");
@@ -190,13 +288,15 @@ public class WhatsAppNotificationService {
                 ? (pickup + " (Local Rental)")
                 : (isRoundTrip ? (pickup + " - " + drop + " - " + pickup) : (pickup + " to " + drop));
 
-        BigDecimal finalTotal = booking.getFinalTotalFare() != null ? booking.getFinalTotalFare() : (booking.getTotalFare() != null ? booking.getTotalFare() : BigDecimal.ZERO);
+        BigDecimal finalTotal = booking.getFinalTotalFare() != null
+                ? booking.getFinalTotalFare()
+                : (booking.getTotalFare() != null ? booking.getTotalFare() : BigDecimal.ZERO);
         String amountStr = String.valueOf(finalTotal.setScale(0, RoundingMode.HALF_UP).intValue());
 
         String docUrl = resolveDocumentUrl(booking, 3, defaultInvoicePdfUrl);
 
         List<Map<String, Object>> bodyParams = List.of(
-                Map.of("type", "text", "text", customerName),
+                Map.of("type", "text", "text", recipientName),
                 Map.of("type", "text", "text", route),
                 Map.of("type", "text", "text", amountStr)
         );
@@ -208,7 +308,7 @@ public class WhatsAppNotificationService {
                 bodyParams,
                 recipient,
                 booking.getBookingReference(),
-                "STAGE 2: FINAL TAX INVOICE"
+                stageLabel
         );
     }
 
@@ -392,7 +492,7 @@ public class WhatsAppNotificationService {
             log.info("🚀 [WHATSAPP DISPATCH: {}] Dispatched template '{}' ({}) for booking {} to {}",
                     stageLabel, templateName, documentFilename, bookingRef, recipient);
 
-            return httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString())
+            return getHttpClient().sendAsync(request, HttpResponse.BodyHandlers.ofString())
                     .thenApply(res -> {
                         if (res.statusCode() >= 200 && res.statusCode() < 300) {
                             log.info("✅ [WHATSAPP SUCCESS: {}] Template '{}' for booking {} successfully sent to {} (Status: {}, Body: {})",

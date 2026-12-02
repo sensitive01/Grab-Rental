@@ -281,6 +281,7 @@ class InvoicePdfGeneratorServiceTest {
             s3Text = sb.toString();
         }
         assertTrue(s3Text.contains("OFFICIAL TAX INVOICE (SAC: 9966)"));
+        assertFalse(s3Text.contains("SAC Code"));
         assertTrue(s3Text.contains("Grab Rentals"));
         assertFalse(s3Text.contains("Technologies Pvt. Ltd."));
         assertTrue(s3Text.contains("Invoice No: INV-GR2026ITIN01"));

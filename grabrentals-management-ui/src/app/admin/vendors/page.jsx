@@ -56,7 +56,7 @@ import {
   Loader2,
 } from "lucide-react";
 import CitySelectorModal from "@/components/ui/CitySelectorModal";
-import { cn } from "@/lib/utils";
+import { cn, formatVehicleNumberInput, isValidVehicleNumber } from "@/lib/utils";
 
 function SortableHeader({ columnKey, label, currentSort, onSort, align = "left", className = "" }) {
   const isActive = currentSort.key === columnKey;
@@ -348,6 +348,11 @@ function AdminVendorsContent() {
 
     if (newVendor.ownsBusiness && !newVendor.businessName.trim()) {
       setAddModalError("Legal Business / Company Name is required for registered businesses");
+      return;
+    }
+
+    if (newVendor.fleetModel === 1 && newVendor.vehicleNumber?.trim() && !isValidVehicleNumber(newVendor.vehicleNumber)) {
+      setAddModalError("Invalid Vehicle Registration Number. Use Indian plate format like TN01AB1234 (maximum 10 characters).");
       return;
     }
 
@@ -1961,10 +1966,14 @@ function AdminVendorsContent() {
                           </label>
                           <input
                             type="text"
+                            maxLength={10}
+                            autoCapitalize="characters"
+                            autoCorrect="off"
+                            spellCheck={false}
                             value={newVendor.vehicleNumber}
-                            onChange={(e) => setNewVendor({ ...newVendor, vehicleNumber: e.target.value.toUpperCase() })}
-                            placeholder="e.g. TN-01-AB-1234"
-                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono font-bold bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                            onChange={(e) => setNewVendor({ ...newVendor, vehicleNumber: formatVehicleNumberInput(e.target.value) })}
+                            placeholder="e.g. TN01AB1234"
+                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono font-bold uppercase bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none"
                             required
                           />
                         </div>

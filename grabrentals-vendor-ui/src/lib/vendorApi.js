@@ -211,6 +211,7 @@ export function normalizeBooking(b) {
       if (digits.length >= 4) return digits.slice(-4);
       return "7429";
     })(),
+    devBillingOtp: b.devBillingOtp ? String(b.devBillingOtp).trim() : null,
     specialInstructions: b.specialInstructions,
     vendorDeclineReason: b.vendorDeclineReason,
     startKm: b.startKm != null ? Number(b.startKm) : (cachedStartData?.startKm ? Number(cachedStartData.startKm) : null),

@@ -264,7 +264,7 @@ export default function BookingDetailPage({ params }) {
               onClick={() => handleSendScenarioInvoice(1)}
               className="border-blue-200 text-blue-700 hover:bg-blue-50 hover:text-blue-800 font-medium justify-center text-xs"
             >
-              <span className="hidden sm:inline">WhatsApp </span>Estimate (S1)
+              <span className="hidden sm:inline">WhatsApp </span>Estimate
             </Button>
             {SCENARIO_2_ENABLED && (
               <Button
@@ -275,7 +275,7 @@ export default function BookingDetailPage({ params }) {
                 onClick={() => handleSendScenarioInvoice(2)}
                 className="border-purple-200 text-purple-700 hover:bg-purple-50 hover:text-purple-800 font-medium justify-center text-xs"
               >
-                <span className="hidden sm:inline">WhatsApp </span>Confirmed (S2)
+                <span className="hidden sm:inline">WhatsApp </span>Confirmed
               </Button>
             )}
             {booking.status === "COMPLETED" && (
@@ -287,7 +287,7 @@ export default function BookingDetailPage({ params }) {
                 onClick={() => handleSendScenarioInvoice(3)}
                 className="col-span-2 sm:col-span-1 border-emerald-200 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800 font-bold justify-center text-xs"
               >
-                <span className="hidden sm:inline">WhatsApp </span>Tax Invoice (S3)
+                <span className="hidden sm:inline">WhatsApp </span>Tax Invoice
               </Button>
             )}
           </div>

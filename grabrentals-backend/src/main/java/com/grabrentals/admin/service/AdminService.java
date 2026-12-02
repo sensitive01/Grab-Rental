@@ -443,8 +443,8 @@ public class AdminService {
         vendorProfileRepository.save(vendorProfile);
 
         if (request.getVehicleNumber() != null && !request.getVehicleNumber().isBlank()) {
-            String vNum = request.getVehicleNumber().trim().toUpperCase();
-            if (!vehicleRepository.existsByVehicleNumberIgnoreCase(vNum)) {
+            String vNum = com.grabrentals.vendor.util.VehicleNumberValidator.normalizeAndValidate(request.getVehicleNumber());
+            if (!vehicleRepository.existsByNormalizedVehicleNumber(vNum)) {
                 com.grabrentals.vendor.entity.Vehicle vehicle = com.grabrentals.vendor.entity.Vehicle.builder()
                         .user(saved)
                         .vehicleNumber(vNum)

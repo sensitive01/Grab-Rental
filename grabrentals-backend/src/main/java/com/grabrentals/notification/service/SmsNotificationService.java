@@ -55,12 +55,25 @@ public class SmsNotificationService {
     @Value("${app.sms.campaign-confirmation:}")
     private String campaignConfirmation;
 
-    private final HttpClient httpClient;
+    private volatile HttpClient httpClient;
 
     public SmsNotificationService() {
-        this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(10))
-                .build();
+    }
+
+    private HttpClient getHttpClient() {
+        HttpClient client = this.httpClient;
+        if (client == null) {
+            synchronized (this) {
+                client = this.httpClient;
+                if (client == null) {
+                    client = HttpClient.newBuilder()
+                            .connectTimeout(Duration.ofSeconds(10))
+                            .build();
+                    this.httpClient = client;
+                }
+            }
+        }
+        return client;
     }
 
     /**
@@ -205,7 +218,7 @@ public class SmsNotificationService {
 
             log.info("[SMS] Submitting {} for booking '{}' to {} via template '{}'", context, ref, recipient, templateId);
 
-            return httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString())
+            return getHttpClient().sendAsync(request, HttpResponse.BodyHandlers.ofString())
                     .thenApply(res -> {
                         if (res.statusCode() >= 200 && res.statusCode() < 300) {
                             log.info("✅ [SMS] {} successfully submitted for booking '{}' to {} (Status: {}, Body: {})",

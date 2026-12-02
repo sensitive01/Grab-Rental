@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Plane, Search, Check, X, ChevronDown, Sparkles, Loader2 } from "lucide-react";
+import { Plane, Search, Check, X, ChevronDown, Loader2 } from "lucide-react";
 import { AIRPORT_LIST } from "@/components/home/BookingWidget";
 import { loadGoogleMaps } from "@/lib/googleMaps";
 
@@ -268,11 +268,6 @@ export default function AirportSearchDropdown({
                   </div>
 
                   <div className="shrink-0 flex items-center gap-1.5">
-                    {["BLR", "MAA", "CJB", "COK", "HYD", "BOM", "DEL"].includes(airport.id) && (
-                      <span className="hidden sm:inline-flex items-center gap-0.5 text-[9px] font-bold text-amber-700 bg-amber-100/70 px-1.5 py-0.5 rounded">
-                        <Sparkles className="w-2.5 h-2.5" /> Popular
-                      </span>
-                    )}
                     {isSelected && <Check className="w-4 h-4 text-emerald-600" />}
                   </div>
                 </button>
@@ -283,7 +278,7 @@ export default function AirportSearchDropdown({
             {googleResults.length > 0 && (
               <>
                 <div className="px-3 py-1.5 bg-slate-50/80 border-t border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
-                  <span>Google Places / Terminals</span>
+                  <span>Airports &amp; Terminals</span>
                   {isSearchingGoogle && <Loader2 className="w-3 h-3 animate-spin text-amber-600" />}
                 </div>
                 {googleResults.map((item) => (
@@ -300,9 +295,6 @@ export default function AirportSearchDropdown({
                         <p className="text-[11px] text-slate-500 truncate">{item.description}</p>
                       )}
                     </div>
-                    <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded shrink-0">
-                      Google
-                    </span>
                   </button>
                 ))}
               </>
@@ -317,7 +309,7 @@ export default function AirportSearchDropdown({
               >
                 <Plane className="w-4 h-4 text-amber-600 shrink-0" />
                 <div className="text-xs font-semibold truncate">
-                  Use custom location: <strong className="text-amber-950">&ldquo;{searchQuery.trim()}&rdquo;</strong>
+                  Select location: <strong className="text-amber-950">&ldquo;{searchQuery.trim()}&rdquo;</strong>
                 </div>
               </button>
             )}

@@ -12,6 +12,7 @@ import com.grabrentals.vendor.entity.VehicleStatus;
 import com.grabrentals.vendor.repository.DriverRepository;
 import com.grabrentals.vendor.repository.VendorProfileRepository;
 import com.grabrentals.vendor.repository.VehicleRepository;
+import com.grabrentals.vendor.util.VehicleNumberValidator;
 import com.grabrentals.user.entity.User;
 import com.grabrentals.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -42,12 +43,8 @@ public class VendorVehicleService {
         User user = userRepository.findById(vendorUserId)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + vendorUserId));
 
-        String rawPlate = request.getVehicleNumber() != null ? request.getVehicleNumber().trim() : "";
-        if (rawPlate.isBlank()) {
-            throw new IllegalArgumentException("Vehicle plate number is required");
-        }
-        String normalizedPlate = rawPlate.replaceAll("\\s+", " ").toUpperCase();
-        String compactPlate = rawPlate.replaceAll("[\\s-]+", "").toUpperCase();
+        String compactPlate = VehicleNumberValidator.normalizeAndValidate(request.getVehicleNumber());
+        String normalizedPlate = compactPlate;
 
         Optional<Vehicle> existingOpt = vehicleRepository.findByNormalizedVehicleNumber(compactPlate);
         if (existingOpt.isPresent()) {
@@ -171,12 +168,8 @@ public class VendorVehicleService {
         Vehicle vehicle = vehicleRepository.findByIdAndUserId(vehicleId, vendorUserId)
                 .orElseThrow(() -> new IllegalArgumentException("Vehicle not found or you do not have permission to edit it"));
 
-        String rawPlate = request.getVehicleNumber() != null ? request.getVehicleNumber().trim() : "";
-        if (rawPlate.isBlank()) {
-            throw new IllegalArgumentException("Vehicle plate number is required");
-        }
-        String normalizedPlate = rawPlate.replaceAll("\\s+", " ").toUpperCase();
-        String compactPlate = rawPlate.replaceAll("[\\s-]+", "").toUpperCase();
+        String compactPlate = VehicleNumberValidator.normalizeAndValidate(request.getVehicleNumber());
+        String normalizedPlate = compactPlate;
 
         Optional<Vehicle> duplicateOpt = vehicleRepository.findByNormalizedVehicleNumber(compactPlate);
         if (duplicateOpt.isPresent() && !duplicateOpt.get().getId().equals(vehicleId)) {

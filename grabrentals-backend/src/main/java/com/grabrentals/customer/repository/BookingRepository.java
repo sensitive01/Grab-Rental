@@ -2,6 +2,7 @@ package com.grabrentals.customer.repository;
 
 import com.grabrentals.customer.entity.Booking;
 import com.grabrentals.customer.entity.BookingStatus;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -16,6 +17,10 @@ import java.util.UUID;
 public interface BookingRepository extends JpaRepository<Booking, UUID> {
 
     Optional<Booking> findByBookingReference(String bookingReference);
+
+    @EntityGraph(attributePaths = {"customer", "vendor", "assignedVehicle", "assignedDriver"})
+    @Query("SELECT b FROM Booking b WHERE b.id = :id")
+    Optional<Booking> findByIdWithDetails(@Param("id") UUID id);
 
     List<Booking> findByCustomerIdOrderByCreatedAtDesc(UUID customerId);
 

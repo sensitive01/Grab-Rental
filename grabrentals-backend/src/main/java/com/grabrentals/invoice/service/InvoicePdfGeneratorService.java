@@ -288,11 +288,11 @@ public class InvoicePdfGeneratorService {
             int rentalDays = resolveRentalDays(booking);
             String rentalDurationDisplay = rentalDays + " Day" + (rentalDays > 1 ? "s" : "");
 
-            PdfPTable itemsTable = new PdfPTable(5);
+            PdfPTable itemsTable = new PdfPTable(4);
             itemsTable.setWidthPercentage(100);
-            itemsTable.setWidths(new float[]{8, 50, 14, 14, 14});
+            itemsTable.setWidths(new float[]{8, 58, 18, 16});
 
-            String[] tableHeaders = {"S.No", "Service Description", "SAC Code", "Package / Qty", "Amount (INR)"};
+            String[] tableHeaders = {"S.No", "Service Description", "Package / Qty", "Amount (INR)"};
             for (int i = 0; i < tableHeaders.length; i++) {
                 PdfPCell hCell = new PdfPCell(new Phrase(tableHeaders[i], tableHeadFont));
                 hCell.setBackgroundColor(sectionSlate);
@@ -308,49 +308,48 @@ public class InvoicePdfGeneratorService {
             int sNo = 1;
             addTableRow(itemsTable, String.valueOf(sNo++),
                     "Chauffeur Passenger Rental (" + buildRouteChainText(booking) + ")",
-                    "9966", rentalDurationDisplay, formatRs(baseRentalFare),
-                    normalFont, normalFont, metaFont, normalFont, normalBoldFont, borderColor);
+                    rentalDurationDisplay, formatRs(baseRentalFare),
+                    normalFont, normalFont, normalFont, normalBoldFont, borderColor);
 
             for (BookingAddonItem a : addons) {
                 addTableRow(itemsTable, String.valueOf(sNo++),
                         a.getName() + (a.getDescription() != null && !a.getDescription().isBlank() ? (" - " + a.getDescription()) : ""),
-                        a.getSacCode() != null ? a.getSacCode() : "9966",
                         a.getPackageQty() != null ? a.getPackageQty() : "1 Unit",
                         formatRs(a.getPrice() != null ? a.getPrice() : BigDecimal.ZERO),
-                        normalFont, normalFont, metaFont, normalFont, normalBoldFont, borderColor);
+                        normalFont, normalFont, normalFont, normalBoldFont, borderColor);
             }
 
             if (extraKmCharge.compareTo(BigDecimal.ZERO) > 0) {
                 addTableRow(itemsTable, String.valueOf(sNo++),
                         "Extra Distance Traveled Beyond Package (" + (booking.getExtraKm() != null ? booking.getExtraKm() : 0) + " KM)",
-                        "9966", (booking.getExtraKm() != null ? booking.getExtraKm() : 0) + " KM", formatRs(extraKmCharge),
-                        normalFont, normalFont, metaFont, normalFont, normalBoldFont, borderColor);
+                        (booking.getExtraKm() != null ? booking.getExtraKm() : 0) + " KM", formatRs(extraKmCharge),
+                        normalFont, normalFont, normalFont, normalBoldFont, borderColor);
             }
             if (tolls.compareTo(BigDecimal.ZERO) > 0) {
-                addTableRow(itemsTable, String.valueOf(sNo++), "Highway Express Tolls & FASTag Receipts", "9966", "Actuals", formatRs(tolls),
-                        normalFont, normalFont, metaFont, normalFont, normalBoldFont, borderColor);
+                addTableRow(itemsTable, String.valueOf(sNo++), "Highway Express Tolls & FASTag Receipts", "Actuals", formatRs(tolls),
+                        normalFont, normalFont, normalFont, normalBoldFont, borderColor);
             }
             if (permits.compareTo(BigDecimal.ZERO) > 0) {
-                addTableRow(itemsTable, String.valueOf(sNo++), "State Border Permit & Entry Taxes", "9966", "Actuals", formatRs(permits),
-                        normalFont, normalFont, metaFont, normalFont, normalBoldFont, borderColor);
+                addTableRow(itemsTable, String.valueOf(sNo++), "State Border Permit & Entry Taxes", "Actuals", formatRs(permits),
+                        normalFont, normalFont, normalFont, normalBoldFont, borderColor);
             }
             if (parking.compareTo(BigDecimal.ZERO) > 0) {
-                addTableRow(itemsTable, String.valueOf(sNo++), "Airport & Station Parking Charges", "9966", "Actuals", formatRs(parking),
-                        normalFont, normalFont, metaFont, normalFont, normalBoldFont, borderColor);
+                addTableRow(itemsTable, String.valueOf(sNo++), "Airport & Station Parking Charges", "Actuals", formatRs(parking),
+                        normalFont, normalFont, normalFont, normalBoldFont, borderColor);
             }
             if (allowance.compareTo(BigDecimal.ZERO) > 0) {
-                addTableRow(itemsTable, String.valueOf(sNo++), "Chauffeur Night / Extra Duty Allowance", "9966", "Actuals", formatRs(allowance),
-                        normalFont, normalFont, metaFont, normalFont, normalBoldFont, borderColor);
+                addTableRow(itemsTable, String.valueOf(sNo++), "Chauffeur Night / Extra Duty Allowance", "Actuals", formatRs(allowance),
+                        normalFont, normalFont, normalFont, normalBoldFont, borderColor);
             }
             if (other.compareTo(BigDecimal.ZERO) > 0) {
                 addTableRow(itemsTable, String.valueOf(sNo++),
                         "Other Verified Expenses" + (booking.getOtherChargesNotes() != null ? " (" + booking.getOtherChargesNotes() + ")" : ""),
-                        "9966", "Actuals", formatRs(other),
-                        normalFont, normalFont, metaFont, normalFont, normalBoldFont, borderColor);
+                        "Actuals", formatRs(other),
+                        normalFont, normalFont, normalFont, normalBoldFont, borderColor);
             }
             if (extrasGst.compareTo(BigDecimal.ZERO) > 0) {
-                addTableRow(itemsTable, String.valueOf(sNo++), "Applicable GST on Additional Trip Extras (5%)", "9966", "5%", formatRs(extrasGst),
-                        normalFont, normalFont, metaFont, normalFont, normalBoldFont, borderColor);
+                addTableRow(itemsTable, String.valueOf(sNo++), "Applicable GST on Additional Trip Extras (5%)", "5%", formatRs(extrasGst),
+                        normalFont, normalFont, normalFont, normalBoldFont, borderColor);
             }
 
             // Taxable Subtotal + Included GST + Gross Total Rows
@@ -436,8 +435,8 @@ public class InvoicePdfGeneratorService {
         table.addCell(cell);
     }
 
-    private void addTableRow(PdfPTable table, String sNo, String desc, String sac, String qty, String amount,
-                             Font sNoFont, Font descFont, Font sacFont, Font qtyFont, Font amountFont, Color borderColor) {
+    private void addTableRow(PdfPTable table, String sNo, String desc, String qty, String amount,
+                             Font sNoFont, Font descFont, Font qtyFont, Font amountFont, Color borderColor) {
         PdfPCell c0 = new PdfPCell(new Phrase(sNo, sNoFont));
         c0.setHorizontalAlignment(Element.ALIGN_CENTER);
         c0.setVerticalAlignment(Element.ALIGN_MIDDLE);
@@ -456,7 +455,7 @@ public class InvoicePdfGeneratorService {
         c1.setBorderColor(borderColor);
         table.addCell(c1);
 
-        PdfPCell c2 = new PdfPCell(new Phrase(sac, sacFont));
+        PdfPCell c2 = new PdfPCell(new Phrase(qty, qtyFont));
         c2.setHorizontalAlignment(Element.ALIGN_CENTER);
         c2.setVerticalAlignment(Element.ALIGN_MIDDLE);
         c2.setUseAscender(true);
@@ -465,7 +464,7 @@ public class InvoicePdfGeneratorService {
         c2.setBorderColor(borderColor);
         table.addCell(c2);
 
-        PdfPCell c3 = new PdfPCell(new Phrase(qty, qtyFont));
+        PdfPCell c3 = new PdfPCell(new Phrase(amount, amountFont));
         c3.setHorizontalAlignment(Element.ALIGN_CENTER);
         c3.setVerticalAlignment(Element.ALIGN_MIDDLE);
         c3.setUseAscender(true);
@@ -473,15 +472,6 @@ public class InvoicePdfGeneratorService {
         c3.setPadding(6);
         c3.setBorderColor(borderColor);
         table.addCell(c3);
-
-        PdfPCell c4 = new PdfPCell(new Phrase(amount, amountFont));
-        c4.setHorizontalAlignment(Element.ALIGN_CENTER);
-        c4.setVerticalAlignment(Element.ALIGN_MIDDLE);
-        c4.setUseAscender(true);
-        c4.setUseDescender(true);
-        c4.setPadding(6);
-        c4.setBorderColor(borderColor);
-        table.addCell(c4);
     }
 
     private byte[] generateTravelItineraryPdf(Booking booking, int scenario) {
@@ -876,7 +866,7 @@ public class InvoicePdfGeneratorService {
 
     private void addSummaryTableRow(PdfPTable table, String label, String value, Font labelFont, Font valueFont, Color bg, Color borderColor) {
         PdfPCell labelCell = new PdfPCell(new Phrase(label, labelFont));
-        labelCell.setColspan(4);
+        labelCell.setColspan(3);
         labelCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
         labelCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
         labelCell.setUseAscender(true);

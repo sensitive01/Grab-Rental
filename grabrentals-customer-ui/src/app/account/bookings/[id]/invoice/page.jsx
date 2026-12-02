@@ -412,7 +412,7 @@ export default function BookingInvoicePage({ params }) {
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                1. Estimate
+                Estimate
               </button>
               {SCENARIO_2_ENABLED && (
                 <button
@@ -423,7 +423,7 @@ export default function BookingInvoicePage({ params }) {
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
-                  2. Confirmed
+                  Confirmed
                 </button>
               )}
               <button
@@ -434,7 +434,7 @@ export default function BookingInvoicePage({ params }) {
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                3. Tax Invoice
+                Tax Invoice
               </button>
             </div>
 
@@ -585,7 +585,6 @@ export default function BookingInvoicePage({ params }) {
                 <tr className="border-b-2 border-slate-200 text-[11px] font-black text-slate-700 uppercase tracking-wider">
                   <th className="py-3 px-2 text-center w-12">S.No</th>
                   <th className="py-3 px-3">Service Description</th>
-                  <th className="py-3 px-3 text-center">SAC Code</th>
                   <th className="py-3 px-3 text-center">Package / Qty</th>
                   <th className="py-3 px-3 text-center">Rate</th>
                   <th className="py-3 px-3 text-center">Amount (INR)</th>
@@ -599,7 +598,6 @@ export default function BookingInvoicePage({ params }) {
                       <p className="font-bold text-slate-900 leading-relaxed">{row.title}</p>
                       <span className="text-[11px] text-slate-400 leading-normal">{row.subtitle}</span>
                     </td>
-                    <td className="py-3.5 px-3 text-center font-mono text-slate-500 align-middle">{row.sac}</td>
                     <td className="py-3.5 px-3 text-center align-middle">{row.qty}</td>
                     <td className="py-3.5 px-3 text-center font-mono align-middle">₹{row.rate.toLocaleString("en-IN")}.00</td>
                     <td className="py-3.5 px-3 text-center font-mono font-bold text-slate-900 align-middle">₹{row.amount.toLocaleString("en-IN")}.00</td>
@@ -607,7 +605,7 @@ export default function BookingInvoicePage({ params }) {
                 ))}
                 {/* Dedicated Row Total */}
                 <tr className="border-t-2 border-slate-300 bg-slate-50/70 font-bold text-slate-900 align-middle">
-                  <td colSpan={5} className="py-3 px-4 text-right font-black uppercase text-xs tracking-wider text-slate-700 align-middle">
+                  <td colSpan={4} className="py-3 px-4 text-right font-black uppercase text-xs tracking-wider text-slate-700 align-middle">
                     Total
                   </td>
                   <td className="py-3 px-3 text-center font-mono font-black text-sm text-slate-900 align-middle">

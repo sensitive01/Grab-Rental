@@ -32,7 +32,7 @@ export function Toast({ type = "info", message, onClose, duration = 4000 }) {
   return (
     <div
       className={cn(
-        "fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-xl border shadow-lg backdrop-blur-xs max-w-md animate-in slide-in-from-bottom-3 duration-200",
+        "fixed bottom-6 right-6 z-[60] flex items-center gap-3 px-4 py-3 rounded-xl border shadow-lg backdrop-blur-xs max-w-md animate-in slide-in-from-bottom-3 duration-200",
         borders[type] || borders.info
       )}
     >

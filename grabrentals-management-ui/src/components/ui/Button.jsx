@@ -61,11 +61,11 @@ export const Button = forwardRef(function Button(
     >
       {isButtonLoading && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
       {!isButtonLoading && Icon && iconPosition === "left" && (
-        <Icon className="w-4 h-4 shrink-0" />
+        <Icon className={cn("w-4 h-4 shrink-0", Icon === Loader2 && "animate-spin")} />
       )}
       {children}
       {!isButtonLoading && Icon && iconPosition === "right" && (
-        <Icon className="w-4 h-4 shrink-0" />
+        <Icon className={cn("w-4 h-4 shrink-0", Icon === Loader2 && "animate-spin")} />
       )}
     </button>
   );

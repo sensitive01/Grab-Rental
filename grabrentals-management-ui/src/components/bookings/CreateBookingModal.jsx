@@ -252,6 +252,7 @@ function extractPincodeFromDetails(details) {
 
 export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast, isPage = false }) {
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
 
   // Form State
   const [tripType, setTripType] = useState("ONE_WAY");
@@ -921,46 +922,53 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+    setSubmitError(null);
+
+    const failValidation = (message, type = "error") => {
+      setSubmitError(message);
+      onToast?.({ type, message });
+    };
 
     if (!passengerName.trim()) {
-      onToast?.({ type: "error", message: "Passenger Name is required." });
+      failValidation("Passenger Name is required.");
       return;
     }
     const cleanDigits = passengerPhone.replace(/[^0-9]/g, "");
     if (!passengerPhone.trim() || cleanDigits.length < 10) {
-      onToast?.({ type: "error", message: "Please enter a valid 10-digit Passenger Phone Number." });
+      failValidation("Please enter a valid 10-digit Passenger Phone Number.");
       return;
     }
     if (!pickupDateTime || !pickupDateTime.trim()) {
-      onToast?.({ type: "error", message: "Pickup Date & Time is required." });
+      failValidation("Pickup Date & Time is required.");
       return;
     }
     if (!isAirportPickup) {
       if (!pickupCity.trim()) {
-        onToast?.({ type: "error", message: "Pickup Location / City is required." });
+        failValidation("Pickup Location / City is required.");
         return;
       }
       if (!pickupAddress.trim()) {
-        onToast?.({ type: "error", message: "Detailed Pickup Address is required." });
+        failValidation("Detailed Pickup Address is required.");
         return;
       }
     } else {
       if (!dropCity.trim()) {
-        onToast?.({ type: "error", message: "Drop Destination / City is required." });
+        failValidation("Drop Destination / City is required.");
         return;
       }
       if (!dropAddress.trim()) {
-        onToast?.({ type: "error", message: "Detailed Destination Address is required." });
+        failValidation("Detailed Destination Address is required.");
         return;
       }
     }
     if (fareNum <= 0) {
-      onToast?.({ type: "error", message: "Total Fare must be greater than zero." });
+      failValidation("Total Fare must be greater than zero.");
       return;
     }
 
     if (dispatchMode === "DIRECT" && !selectedVehicleId) {
-      onToast?.({ type: "warning", message: "Please select an assigned vehicle for Direct Allocation." });
+      failValidation("Please select an assigned vehicle for Direct Allocation.", "warning");
       return;
     }
 
@@ -1086,15 +1094,19 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
           message: `Booking #${ref} created successfully! Payment page available at /pay/${ref}`,
         });
         onSuccess?.(res.data);
-        onClose();
+        if (!isPage) {
+          onClose?.();
+        }
       } else {
         throw new Error(res?.message || "Failed to create booking.");
       }
     } catch (err) {
       console.error("Create booking error:", err);
+      const errMsg = err?.response?.data?.message || err?.message || "Failed to create manual booking.";
+      setSubmitError(errMsg);
       onToast?.({
         type: "error",
-        message: err?.response?.data?.message || err?.message || "Failed to create manual booking.",
+        message: errMsg,
       });
     } finally {
       setSubmitting(false);
@@ -2390,6 +2402,14 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
             </div>
           </div>
 
+          {/* Inline Submit Error Banner */}
+          {submitError && (
+            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+              <AlertCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+              <span className="flex-1 font-medium">{submitError}</span>
+            </div>
+          )}
+
           {/* Modal Footer Controls */}
           <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="text-xs text-slate-500">
@@ -2412,7 +2432,8 @@ export function CreateBookingModal({ isOpen = true, onClose, onSuccess, onToast,
                 type="submit"
                 variant="amber"
                 size="sm"
-                icon={submitting ? Loader2 : Send}
+                icon={Send}
+                isLoading={submitting}
                 disabled={submitting}
                 className="w-full sm:w-auto justify-center"
               >

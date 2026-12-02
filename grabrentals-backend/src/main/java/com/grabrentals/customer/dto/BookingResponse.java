@@ -98,6 +98,7 @@ public class BookingResponse {
     private String vendorDeclineReason;
     private String rideOtp;
     private String billingOtp;
+    private String devBillingOtp;
 
     private Instant createdAt;
     private Instant updatedAt;
@@ -518,6 +519,7 @@ public class BookingResponse {
         resp.setTotalFare(b.getFinalTotalFare() != null ? b.getFinalTotalFare() : (b.getTotalFare() != null ? b.getTotalFare() : payout));
         resp.setVendorPayout(payout);
         resp.setDueAmount(b.getDueAmount() != null ? b.getDueAmount() : payout);
+        resp.setBillingOtp(null);
         return resp;
     }
 }

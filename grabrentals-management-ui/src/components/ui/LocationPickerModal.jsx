@@ -1454,8 +1454,8 @@ export default function LocationPickerModal({
                 onChange={(e) => handleSearch(e.target.value)}
                 placeholder={
                   currentTarget === "airport"
-                    ? "Search airport name, terminal, or city with Google..."
-                    : (hasGoogleMapsKey && !googleMapsError ? "Search landmark, street, city or airport with Google..." : "Search landmark, station or city...")
+                    ? "Search airport name, terminal, or city..."
+                    : "Search landmark, street, city or airport..."
                 }
                 className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition-all shadow-xs"
               />
@@ -1480,11 +1480,6 @@ export default function LocationPickerModal({
                           <p className="text-[11px] text-slate-500 truncate">{item.description}</p>
                         )}
                       </div>
-                      {item.isGoogleNew && (
-                        <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded shrink-0">
-                          Google
-                        </span>
-                      )}
                     </button>
                   ))}
                 </div>

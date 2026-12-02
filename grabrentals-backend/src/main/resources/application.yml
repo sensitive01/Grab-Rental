@@ -65,6 +65,7 @@ app:
     default-invoice-pdf-url: ${WHATSAPP_DEFAULT_INVOICE_PDF_URL:https://whatsappdata.s3.ap-south-1.amazonaws.com/userMedia/95c67d929b9fee3507244cbb024c0e73/invoice.pdf}
   invoice:
     scenario2-enabled: ${INVOICE_SCENARIO2_ENABLED:false}
+    send-final-to-driver: ${INVOICE_SEND_FINAL_TO_DRIVER:true}
   sms:
     enabled: ${SMS_ENABLED:false}
     api-url: ${SMS_API_URL:}

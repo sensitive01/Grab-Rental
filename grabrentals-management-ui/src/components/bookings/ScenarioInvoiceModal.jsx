@@ -672,18 +672,22 @@ export function ScenarioInvoiceModal({ isOpen, onClose, booking, onToast }) {
       if (res?.error) {
         onToast?.({
           type: "error",
-          message: res.error.message || `Failed to dispatch Scenario ${scenarioNum} invoice.`,
+          message: res.error.message || "Failed to dispatch WhatsApp document.",
         });
       } else {
         const label =
           scenarioNum === 1
-            ? "Scenario 1 (Booking Estimate)"
+            ? "Booking Estimate"
             : scenarioNum === 2
-            ? "Scenario 2 (Confirmed)"
-            : "Scenario 3 (Final Tax Invoice)";
+            ? "Booking Confirmation"
+            : "Final Tax Invoice";
+        const confirmationMessage =
+          typeof res?.data === "string" && res.data.trim()
+            ? res.data.trim()
+            : `${label} dispatched to ${customerPhone} via WhatsApp!`;
         onToast?.({
           type: "success",
-          message: `${label} dispatched to ${customerPhone} via WhatsApp!`,
+          message: confirmationMessage,
         });
       }
     } catch (err) {
@@ -756,7 +760,7 @@ export function ScenarioInvoiceModal({ isOpen, onClose, booking, onToast }) {
               </div>
               <div className="min-w-0">
                 <h3 className="font-bold text-slate-900 text-sm sm:text-base truncate">
-                  Multi-Scenario Invoice Center
+                  Invoice &amp; Itinerary Center
                 </h3>
                 <p className="text-[11px] sm:text-xs text-slate-500 truncate">
                   Booking: <span className="font-mono font-bold text-slate-700">{bRef}</span> • {customerName}
@@ -818,11 +822,11 @@ export function ScenarioInvoiceModal({ isOpen, onClose, booking, onToast }) {
               }`}
             >
               <div className="flex items-center gap-2 text-left">
-                <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-[10px] font-black">
-                  1
+                <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                  <FileText className="w-3 h-3" />
                 </span>
                 <div>
-                  <p className="font-bold">Scenario 1: Estimate Bill</p>
+                  <p className="font-bold">Booking Estimate</p>
                   <p className="text-[10px] text-slate-400 font-normal">When Booking Created</p>
                 </div>
               </div>
@@ -831,7 +835,7 @@ export function ScenarioInvoiceModal({ isOpen, onClose, booking, onToast }) {
               </span>
             </button>
 
-            {/* Scenario 2: Unlocked upon fleet allocation / confirmation */}
+            {/* Booking Confirmation: Unlocked upon fleet allocation / confirmation */}
             {isScenario2Unlocked && (
               <button
                 onClick={() => setSelectedScenario(2)}
@@ -842,11 +846,11 @@ export function ScenarioInvoiceModal({ isOpen, onClose, booking, onToast }) {
                 }`}
               >
                 <div className="flex items-center gap-2 text-left">
-                  <span className="w-5 h-5 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-[10px] font-black">
-                    2
+                  <span className="w-5 h-5 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-3 h-3" />
                   </span>
                   <div>
-                    <p className="font-bold">Scenario 2: Confirmed</p>
+                    <p className="font-bold">Booking Confirmation</p>
                     <p className="text-[10px] text-slate-400 font-normal">When Confirmed (No OTP)</p>
                   </div>
                 </div>
@@ -856,7 +860,7 @@ export function ScenarioInvoiceModal({ isOpen, onClose, booking, onToast }) {
               </button>
             )}
 
-            {/* Scenario 3: Unlocked upon trip completion */}
+            {/* Tax Invoice: Unlocked upon trip completion */}
             {isScenario3Unlocked && (
               <button
                 onClick={() => setSelectedScenario(3)}
@@ -867,11 +871,11 @@ export function ScenarioInvoiceModal({ isOpen, onClose, booking, onToast }) {
                 }`}
               >
                 <div className="flex items-center gap-2 text-left">
-                  <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-black">
-                    3
+                  <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-3 h-3" />
                   </span>
                   <div>
-                    <p className="font-bold">Scenario 3: Tax Invoice</p>
+                    <p className="font-bold">Tax Invoice</p>
                     <p className="text-[10px] text-slate-400 font-normal">When Trip Completed</p>
                   </div>
                 </div>
@@ -885,14 +889,14 @@ export function ScenarioInvoiceModal({ isOpen, onClose, booking, onToast }) {
           {SCENARIO_2_ENABLED && !isScenario2Unlocked && (
             <div className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] text-slate-500 font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
-              <span>Scenario 2 (Confirmation Voucher) will unlock upon fleet allocation</span>
+              <span>Confirmation Voucher will unlock upon fleet allocation</span>
             </div>
           )}
 
           {(isScenario2Unlocked || !SCENARIO_2_ENABLED) && !isScenario3Unlocked && (
             <div className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] text-slate-500 font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
-              <span>Scenario 3 (Tax Invoice) will unlock upon trip completion</span>
+              <span>Tax Invoice will unlock upon trip completion</span>
             </div>
           )}
         </div>
@@ -1242,7 +1246,6 @@ export function ScenarioInvoiceModal({ isOpen, onClose, booking, onToast }) {
                       <tr className="bg-[#F1F5F9] border-b border-slate-200 text-[11px] font-black text-[#0F172A] uppercase tracking-wider">
                         <th className="py-2.5 px-2 text-center w-12">S.No</th>
                         <th className="py-2.5 px-3">Service Description</th>
-                        <th className="py-2.5 px-3 text-center">SAC Code</th>
                         <th className="py-2.5 px-3 text-center">Package / Qty</th>
                         <th className="py-2.5 px-3 text-center">Amount (INR)</th>
                       </tr>
@@ -1255,7 +1258,6 @@ export function ScenarioInvoiceModal({ isOpen, onClose, booking, onToast }) {
                             <p className="font-bold text-slate-900 leading-relaxed">{row.title}</p>
                             <span className="text-[11px] text-slate-400 leading-normal">{row.subtitle}</span>
                           </td>
-                          <td className="py-2.5 px-3 text-center font-mono text-slate-500 align-middle">{row.sac}</td>
                           <td className="py-2.5 px-3 text-center align-middle">{row.qty}</td>
                           <td className="py-2.5 px-3 text-center font-mono font-bold text-slate-900 align-middle">
                             ₹{row.amount.toLocaleString("en-IN")}.00
@@ -1268,7 +1270,7 @@ export function ScenarioInvoiceModal({ isOpen, onClose, booking, onToast }) {
                         return (
                           <>
                             <tr className="bg-white border-t border-slate-200 text-slate-600">
-                              <td colSpan={4} className="py-2 px-4 text-right text-[11px] font-semibold">
+                              <td colSpan={3} className="py-2 px-4 text-right text-[11px] font-semibold">
                                 Taxable Value (Excl. 5% GST)
                               </td>
                               <td className="py-2 px-3 text-center font-mono font-semibold text-slate-800">
@@ -1276,7 +1278,7 @@ export function ScenarioInvoiceModal({ isOpen, onClose, booking, onToast }) {
                               </td>
                             </tr>
                             <tr className="bg-white text-slate-600">
-                              <td colSpan={4} className="py-2 px-4 text-right text-[11px] font-semibold">
+                              <td colSpan={3} className="py-2 px-4 text-right text-[11px] font-semibold">
                                 Total GST (5%)
                               </td>
                               <td className="py-2 px-3 text-center font-mono font-semibold text-slate-800">
@@ -1287,7 +1289,7 @@ export function ScenarioInvoiceModal({ isOpen, onClose, booking, onToast }) {
                         );
                       })()}
                       <tr className="border-t-2 border-slate-300 bg-[#F1F5F9] font-bold text-[#0F172A] align-middle">
-                        <td colSpan={4} className="py-2.5 px-4 text-right font-black uppercase text-xs tracking-wider align-middle">
+                        <td colSpan={3} className="py-2.5 px-4 text-right font-black uppercase text-xs tracking-wider align-middle">
                           Gross Invoice Total (Inclusive of Taxes)
                         </td>
                         <td className="py-2.5 px-3 text-center font-mono font-black text-sm text-[#0F172A] align-middle">
@@ -1374,7 +1376,15 @@ export function ScenarioInvoiceModal({ isOpen, onClose, booking, onToast }) {
         {/* Footer Actions */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-6 py-4 border-t border-slate-200 bg-slate-50 print:hidden">
           <div className="text-xs text-slate-500 text-center sm:text-left">
-            Dispatching <span className="font-bold text-slate-700">Scenario {activeScenario}</span> to customer WhatsApp:{" "}
+            Dispatching{" "}
+            <span className="font-bold text-slate-700">
+              {activeScenario === 1
+                ? "Booking Estimate"
+                : activeScenario === 2
+                ? "Booking Confirmation"
+                : "Final Tax Invoice"}
+            </span>{" "}
+            to customer WhatsApp:{" "}
             <span className="font-mono font-bold text-slate-900">{customerPhone}</span>
           </div>
 
@@ -1392,7 +1402,11 @@ export function ScenarioInvoiceModal({ isOpen, onClose, booking, onToast }) {
               <span>
                 {sendingScenario
                   ? "Dispatching..."
-                  : `Send Scenario ${activeScenario} via WhatsApp`}
+                  : activeScenario === 1
+                  ? "Send Estimate via WhatsApp"
+                  : activeScenario === 2
+                  ? "Send Confirmation via WhatsApp"
+                  : "Send Tax Invoice via WhatsApp"}
               </span>
             </button>
           </div>

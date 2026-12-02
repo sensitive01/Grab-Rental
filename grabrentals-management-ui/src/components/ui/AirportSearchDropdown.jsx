@@ -25,7 +25,7 @@ export const AIRPORT_LIST = [
 export default function AirportSearchDropdown({
   value = "",
   onChange,
-  placeholder = "Select or search airport hub...",
+  placeholder = "Select or search airport...",
   iconColor = "text-sky-600",
   className = "",
   hasError = false,
@@ -258,9 +258,6 @@ export default function AirportSearchDropdown({
                     <p className="text-[10px] text-slate-500 truncate">{item.description}</p>
                   )}
                 </div>
-                <span className="text-[9px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-1 py-0.5 rounded shrink-0">
-                  Google
-                </span>
               </button>
             ))}
 

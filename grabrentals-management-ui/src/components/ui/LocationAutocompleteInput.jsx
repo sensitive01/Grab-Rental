@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
-import { MapPin, Check, Plus, X, Sparkles, Loader2 } from "lucide-react";
+import { MapPin, Check, Plus, X, Loader2 } from "lucide-react";
 import { searchCities, saveCustomCity, formatCityLabel } from "@/lib/cities";
 import { loadGoogleMaps } from "@/lib/googleMaps";
 
@@ -342,7 +342,7 @@ export default function LocationAutocompleteInput({
           {/* Header Title */}
           <div className="px-3.5 py-2 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-500 uppercase tracking-wider">
             <span className="flex items-center gap-1.5">
-              <span>{googleResults.length > 0 ? "Google Places & Landmarks" : inputValue ? "Matching Locations" : "Popular Outstation Hubs"}</span>
+              <span>{googleResults.length > 0 ? "Places & Landmarks" : inputValue ? "Matching Locations" : "Popular Cities"}</span>
               {isSearchingGoogle && <Loader2 className="w-3 h-3 animate-spin text-amber-600" />}
             </span>
             <button
@@ -378,9 +378,6 @@ export default function LocationAutocompleteInput({
                       <p className="text-xs text-slate-500 truncate">{item.description}</p>
                     )}
                   </div>
-                  <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded shrink-0">
-                    Google
-                  </span>
                 </button>
               );
             })}
@@ -388,7 +385,7 @@ export default function LocationAutocompleteInput({
             {/* Section Divider if both Google and Static are present */}
             {googleResults.length > 0 && staticSuggestions.length > 0 && (
               <div className="px-3.5 py-1.5 bg-slate-50/60 border-t border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                City Centers & Hubs
+                Popular Cities
               </div>
             )}
 
@@ -426,16 +423,6 @@ export default function LocationAutocompleteInput({
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
-                    {city.popular && (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-700 bg-amber-100/70 px-1.5 py-0.5 rounded">
-                        <Sparkles className="w-2.5 h-2.5" /> Hub
-                      </span>
-                    )}
-                    {city.custom && (
-                      <span className="text-[10px] font-bold text-amber-700 bg-amber-100/70 px-1.5 py-0.5 rounded">
-                        Custom
-                      </span>
-                    )}
                     {isSelected && <Check className="w-4 h-4 text-emerald-600" />}
                   </div>
                 </button>
@@ -451,7 +438,7 @@ export default function LocationAutocompleteInput({
               >
                 <Plus className="w-4 h-4 shrink-0 text-amber-600" />
                 <div className="text-xs font-semibold truncate">
-                  Use custom location: <strong className="text-amber-950">&ldquo;{inputValue.trim()}&rdquo;</strong>
+                  Select location: <strong className="text-amber-950">&ldquo;{inputValue.trim()}&rdquo;</strong>
                 </div>
               </button>
             )}

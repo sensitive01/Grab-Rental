@@ -28,6 +28,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -37,6 +39,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -62,6 +65,12 @@ public class CustomerBookingService {
 
     @Value("${app.invoice.scenario2-enabled:false}")
     private boolean scenario2Enabled;
+
+    @Value("${app.invoice.send-final-to-driver:true}")
+    private boolean sendFinalToDriver = true;
+
+    @Value("${app.otp.expose-dev-otp:false}")
+    private boolean exposeDevOtp = false;
 
     private final SecureRandom random = new SecureRandom();
 
@@ -369,23 +378,8 @@ public class CustomerBookingService {
         Booking booking = builder.build();
         Booking saved = bookingRepository.save(booking);
 
-        try {
-            if (saved.getStatus() == BookingStatus.CONFIRMED && scenario2Enabled) {
-                generateAndStoreInvoicePdf(saved, 2);
-                whatsAppNotificationService.sendScenario2ConfirmedVoucher(saved, null);
-            } else {
-                generateAndStoreInvoicePdf(saved, 1);
-                whatsAppNotificationService.sendScenario1BookingEstimate(saved, null);
-            }
-        } catch (Exception ex) {
-            log.warn("Failed to dispatch automated WhatsApp for manual booking {}: {}", saved.getBookingReference(), ex.getMessage());
-        }
-
-        try {
-            smsNotificationService.sendBookingConfirmationSms(saved);
-        } catch (Exception ex) {
-            log.warn("Failed to dispatch SMS booking confirmation for manual booking {}: {}", saved.getBookingReference(), ex.getMessage());
-        }
+        boolean useScenario2 = saved.getStatus() == BookingStatus.CONFIRMED && scenario2Enabled;
+        dispatchManualBookingNotificationsAfterCommit(saved, useScenario2);
 
         try {
             auditLogService.logEvent(CreateAuditLogRequest.builder()
@@ -400,6 +394,50 @@ public class CustomerBookingService {
         }
 
         return BookingResponse.fromEntity(saved);
+    }
+
+    /**
+     * Generates itinerary PDF and dispatches WhatsApp/SMS notifications asynchronously after DB commit
+     * so manual booking creation never stalls waiting on external Cloudinary uploads.
+     */
+    private void dispatchManualBookingNotificationsAfterCommit(Booking saved, boolean useScenario2) {
+        if (saved == null) return;
+        UUID bookingId = saved.getId();
+        String bookingRef = saved.getBookingReference();
+
+        Runnable asyncTask = () -> CompletableFuture.runAsync(() -> {
+            Booking fresh = bookingId != null
+                    ? bookingRepository.findByIdWithDetails(bookingId).orElse(saved)
+                    : saved;
+            try {
+                if (useScenario2) {
+                    generateAndStoreInvoicePdf(fresh, 2);
+                    whatsAppNotificationService.sendScenario2ConfirmedVoucher(fresh, null);
+                } else {
+                    generateAndStoreInvoicePdf(fresh, 1);
+                    whatsAppNotificationService.sendScenario1BookingEstimate(fresh, null);
+                }
+            } catch (Exception ex) {
+                log.warn("Failed to dispatch automated WhatsApp for manual booking {}: {}", bookingRef, ex.getMessage());
+            }
+
+            try {
+                smsNotificationService.sendBookingConfirmationSms(fresh);
+            } catch (Exception ex) {
+                log.warn("Failed to dispatch SMS booking confirmation for manual booking {}: {}", bookingRef, ex.getMessage());
+            }
+        });
+
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    asyncTask.run();
+                }
+            });
+        } else {
+            asyncTask.run();
+        }
     }
 
     private String normalizePhone(String phone) {
@@ -1018,10 +1056,9 @@ public class CustomerBookingService {
             }
         } else if (newStatus == BookingStatus.COMPLETED) {
             try {
-                generateAndStoreInvoicePdf(saved, 3);
-                whatsAppNotificationService.sendScenario3FinalInvoice(saved, null);
+                dispatchFinalTaxInvoices(saved, null);
             } catch (Exception ex) {
-                log.warn("Failed to dispatch automated WhatsApp Scenario 3 final invoice on operations status update: {}", ex.getMessage());
+                log.warn("Failed to dispatch automated WhatsApp final invoice on operations status update: {}", ex.getMessage());
             }
         }
 
@@ -1191,7 +1228,11 @@ public class CustomerBookingService {
                     .build());
         } catch (Exception ignored) {}
 
-        return BookingResponse.fromEntityForVendor(saved);
+        BookingResponse response = BookingResponse.fromEntityForVendor(saved);
+        if (exposeDevOtp) {
+            response.setDevBillingOtp(otp);
+        }
+        return response;
     }
 
     @Transactional
@@ -1422,10 +1463,9 @@ public class CustomerBookingService {
         Booking saved = bookingRepository.save(booking);
 
         try {
-            generateAndStoreInvoicePdf(saved, 3);
-            whatsAppNotificationService.sendScenario3FinalInvoice(saved, null);
+            dispatchFinalTaxInvoices(saved, null);
         } catch (Exception ex) {
-            log.warn("Failed to dispatch automated WhatsApp Scenario 3 final invoice on trip closing: {}", ex.getMessage());
+            log.warn("Failed to dispatch automated WhatsApp final invoice on trip closing: {}", ex.getMessage());
         }
 
         try {
@@ -1656,7 +1696,7 @@ public class CustomerBookingService {
     @Transactional
     public String sendScenarioWhatsAppInvoice(String idOrRef, int scenario, String customPhone) {
         if (scenario == 2 && !scenario2Enabled) {
-            throw new BadRequestException("Scenario 2 (Confirmed Voucher) is temporarily disabled.");
+            throw new BadRequestException("Confirmation Voucher is temporarily disabled.");
         }
 
         Booking booking = null;
@@ -1684,15 +1724,33 @@ public class CustomerBookingService {
             bookingRepository.save(booking);
         }
 
-        generateAndStoreInvoicePdf(booking, scenario);
-        whatsAppNotificationService.sendScenarioInvoice(booking, scenario, targetPhone);
+        String recipientSummary = targetPhone;
+        if (scenario == 3) {
+            dispatchFinalTaxInvoices(booking, targetPhone);
+            if (sendFinalToDriver) {
+                String driverPhone = whatsAppNotificationService.resolveDriverPhone(booking);
+                String formattedTarget = whatsAppNotificationService.resolveRecipientPhone(booking, targetPhone);
+                if (!driverPhone.isBlank() && !driverPhone.equals(formattedTarget)) {
+                    recipientSummary = targetPhone + " and driver " + driverPhone;
+                }
+            }
+        } else {
+            generateAndStoreInvoicePdf(booking, scenario);
+            whatsAppNotificationService.sendScenarioInvoice(booking, scenario, targetPhone);
+        }
         String scenarioLabel = switch (scenario) {
-            case 1 -> "Scenario 1 (Booking Estimate Bill)";
-            case 2 -> "Scenario 2 (Confirmed Duty Voucher - No OTP)";
-            case 3 -> "Scenario 3 (Final Tax Invoice)";
+            case 1 -> "Booking Estimate (Travel Itinerary)";
+            case 2 -> "Confirmed Duty Voucher";
+            case 3 -> "Final Tax Invoice";
             default -> "Invoice";
         };
-        return scenarioLabel + " successfully dispatched via WhatsApp to " + targetPhone;
+        return scenarioLabel + " successfully dispatched via WhatsApp to " + recipientSummary;
+    }
+
+    private void dispatchFinalTaxInvoices(Booking booking, String customerOverridePhone) {
+        generateAndStoreInvoicePdf(booking, 3);
+        whatsAppNotificationService.sendScenario3FinalInvoice(booking, customerOverridePhone);
+        whatsAppNotificationService.sendDriverFinalInvoice(booking, customerOverridePhone);
     }
 
     @Transactional

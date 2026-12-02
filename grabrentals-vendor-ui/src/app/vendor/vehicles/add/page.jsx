@@ -35,6 +35,7 @@ import InteractiveMapPicker from "@/components/ui/InteractiveMapPicker";
 import MultipleVehiclePhotoUploader from "@/components/ui/MultipleVehiclePhotoUploader";
 import { axiosClient } from "@/lib/axiosClient";
 import { uploadSignedToCloudinary } from "@/lib/cloudinary";
+import { formatVehicleNumberInput, isValidVehicleNumber } from "@/lib/utils";
 
 const VEHICLE_SUB_CATEGORIES = {
   Sedan: ["Dzire", "Etios", "Aura"],
@@ -82,9 +83,13 @@ export default function AddVehiclePage() {
   const [checkingPlate, setCheckingPlate] = useState(false);
 
   const verifyPlateLive = async (plate) => {
-    const clean = (plate || "").trim().toUpperCase();
-    if (!clean || clean.length < 3) {
+    const clean = formatVehicleNumberInput(plate);
+    if (!clean) {
       setPlateWarning("");
+      return;
+    }
+    if (!isValidVehicleNumber(clean)) {
+      setPlateWarning("Invalid format. Use Indian plate like MH02AB1234 (max 10 chars).");
       return;
     }
     setCheckingPlate(true);
@@ -198,8 +203,15 @@ export default function AddVehiclePage() {
     e.preventDefault();
     setToast(null);
 
-    if (!formData.vehicleNumber?.trim()) {
+    const cleanPlate = formatVehicleNumberInput(formData.vehicleNumber);
+    if (!cleanPlate) {
       setToast({ message: "Please enter Vehicle Plate Number", type: "error" });
+      return;
+    }
+    if (!isValidVehicleNumber(cleanPlate)) {
+      const msg = "Invalid Vehicle Number. Use Indian plate format e.g. MH02AB1234 (max 10 characters).";
+      setPlateWarning(msg);
+      setToast({ message: msg, type: "error" });
       return;
     }
 
@@ -234,8 +246,6 @@ export default function AddVehiclePage() {
     setLoading(true);
 
     try {
-      const cleanPlate = formData.vehicleNumber.trim().toUpperCase();
-
       // Platform-wide cross-vendor uniqueness check
       try {
         const checkRes = await axiosClient.get(`/api/vehicles/check-plate?plate=${encodeURIComponent(cleanPlate)}`);
@@ -372,20 +382,28 @@ export default function AddVehiclePage() {
                 <input
                   type="text"
                   required
+                  maxLength={10}
+                  autoCapitalize="characters"
+                  autoCorrect="off"
+                  spellCheck={false}
                   name="vehicleNumber"
                   value={formData.vehicleNumber}
                   onChange={(e) => {
-                    setFormData((p) => ({ ...p, vehicleNumber: e.target.value.toUpperCase() }));
+                    const sanitized = formatVehicleNumberInput(e.target.value);
+                    setFormData((p) => ({ ...p, vehicleNumber: sanitized }));
                     if (plateWarning) setPlateWarning("");
                   }}
                   onBlur={(e) => verifyPlateLive(e.target.value)}
-                  placeholder="e.g. MH 02 AB 1234"
+                  placeholder="e.g. MH02AB1234"
                   className={`w-full py-2.5 px-3 bg-slate-50 border rounded-xl font-mono font-bold text-slate-900 focus:outline-hidden uppercase transition-all ${
                     plateWarning
                       ? "border-rose-400 bg-rose-50/40 focus:border-rose-500"
                       : "border-slate-200 focus:border-amber-500"
                   }`}
                 />
+                <p className="text-[10px] text-slate-400 font-medium">
+                  Format: e.g. MH02AB1234 (max 10 chars, no spaces)
+                </p>
                 {checkingPlate && (
                   <p className="text-[10px] text-slate-500 flex items-center gap-1 font-medium">
                     <Loader2 className="w-3 h-3 animate-spin text-amber-500" /> Checking plate availability...
@@ -916,7 +934,7 @@ export default function AddVehiclePage() {
 
               <div className="p-4 rounded-2xl bg-slate-900 text-white space-y-2">
                 <div className="flex items-center justify-between">
-                  <NumberPlate number={formData.vehicleNumber || "MH 00 XX 0000"} />
+                  <NumberPlate number={formData.vehicleNumber || "MH00XX0000"} />
                   <span className="text-[10px] text-slate-400 font-bold">
                     {formData.year} Model
                   </span>
