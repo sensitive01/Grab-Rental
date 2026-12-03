@@ -15,7 +15,7 @@ import {
   CheckCircle2,
   Loader2
 } from "lucide-react";
-import { login, sendOtp, verifyVendorOtp, isAuthenticated } from "@/lib/auth";
+import { login, sendOtp, verifyVendorOtp, isVendorAuthenticated } from "@/lib/auth";
 import { LanguageSelector, TopLanguageBar } from "@/components/ui/LanguageSelector";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -53,10 +53,11 @@ function LoginContent() {
 
   // If already logged in, redirect directly to vendor dashboard
   useEffect(() => {
-    if (isAuthenticated()) {
+    if (isVendorAuthenticated()) {
       const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
-      const redirectUrl = params?.get("redirect") || "/vendor/dashboard";
-      router.replace(redirectUrl);
+      const redirectParam = params?.get("redirect");
+      const safeRedirect = redirectParam && redirectParam.startsWith("/vendor") ? redirectParam : "/vendor/dashboard";
+      router.replace(safeRedirect);
     }
   }, [router]);
 
@@ -73,7 +74,7 @@ function LoginContent() {
     }
 
     setLoading(true);
-    const res = await sendOtp(clean, { purpose: "LOGIN" });
+    const res = await sendOtp(clean, { purpose: "LOGIN", role: "FLEET" });
     setLoading(false);
 
     if (res.success) {
@@ -109,9 +110,14 @@ function LoginContent() {
     setLoading(false);
 
     if (res.success) {
+      if (res.user?.role === "DRIVER") {
+        router.push(res.redirectUrl || "/driver/dashboard");
+        return;
+      }
       const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
-      const redirectUrl = params?.get("redirect") || "/vendor/dashboard";
-      router.push(redirectUrl);
+      const redirectParam = params?.get("redirect");
+      const safeRedirect = redirectParam && redirectParam.startsWith("/vendor") ? redirectParam : "/vendor/dashboard";
+      router.push(safeRedirect);
     } else {
       setError(res.error || "Verification failed. Please check the code.");
     }
@@ -146,9 +152,17 @@ function LoginContent() {
       const result = await login(identifier, password);
 
       if (result.success) {
+        if (result.user?.role === "DRIVER") {
+          router.push(result.redirectUrl || "/driver/dashboard");
+          return;
+        }
         const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
         const redirectParam = params?.get("redirect");
-        router.push(redirectParam || result.redirectUrl || "/vendor/dashboard");
+        const safeRedirect =
+          redirectParam && redirectParam.startsWith("/vendor")
+            ? redirectParam
+            : (result.redirectUrl || "/vendor/dashboard");
+        router.push(safeRedirect);
       } else {
         setError(result.error || "Authentication failed. Please verify your credentials.");
         setLoading(false);

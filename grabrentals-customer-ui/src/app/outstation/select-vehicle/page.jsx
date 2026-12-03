@@ -436,12 +436,21 @@ function SelectVehicleContent() {
     const urlTo = searchParams.get("to") || "Coimbatore, Tamil Nadu";
     const urlStops = searchParams.get("stops") || "";
     const rawUrlTripType = searchParams.get("tripType") || "Round trip";
-    const urlTripType = rawUrlTripType.toLowerCase().includes("round") ? "Round trip" : "One way";
+    const urlServiceType = (searchParams.get("serviceType") || "OUTSTATION").toUpperCase();
+    const urlTripType =
+      urlServiceType === "LOCAL" ||
+      rawUrlTripType.toLowerCase().includes("local") ||
+      rawUrlTripType.toLowerCase().includes("hourly")
+        ? "Hourly Package"
+        : urlServiceType === "AIRPORT" || rawUrlTripType.toLowerCase().includes("airport")
+        ? rawUrlTripType
+        : rawUrlTripType.toLowerCase().includes("round")
+        ? "Round trip"
+        : "One way";
     const defaultDT = getDefaultPickupDateTime();
     const urlDate = searchParams.get("pickupDate") || searchParams.get("date") || defaultDT.date;
     const urlTime = searchParams.get("pickupTime") || searchParams.get("time") || defaultDT.time;
     const urlDropDate = searchParams.get("dropDate") || searchParams.get("returnDate") || "";
-    const urlServiceType = (searchParams.get("serviceType") || "OUTSTATION").toUpperCase();
 
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setTrip((prev) => {

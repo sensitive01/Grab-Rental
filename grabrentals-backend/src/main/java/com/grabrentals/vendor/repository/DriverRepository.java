@@ -19,8 +19,12 @@ public interface DriverRepository extends JpaRepository<Driver, UUID> {
 
     boolean existsByLicenseNumberIgnoreCase(String licenseNumber);
 
-    @org.springframework.data.jpa.repository.Query("SELECT d FROM Driver d WHERE UPPER(REPLACE(REPLACE(d.licenseNumber, ' ', ''), '-', '')) = UPPER(REPLACE(REPLACE(:licenseNumber, ' ', ''), '-', ''))")
-    Optional<Driver> findByNormalizedLicenseNumber(@org.springframework.data.repository.query.Param("licenseNumber") String licenseNumber);
+    @org.springframework.data.jpa.repository.Query("SELECT d FROM Driver d WHERE UPPER(REPLACE(REPLACE(d.licenseNumber, ' ', ''), '-', '')) = UPPER(REPLACE(REPLACE(:licenseNumber, ' ', ''), '-', '')) ORDER BY d.createdAt DESC")
+    List<Driver> findAllByNormalizedLicenseNumber(@org.springframework.data.repository.query.Param("licenseNumber") String licenseNumber);
+
+    default Optional<Driver> findByNormalizedLicenseNumber(String licenseNumber) {
+        return findAllByNormalizedLicenseNumber(licenseNumber).stream().findFirst();
+    }
 
     @org.springframework.data.jpa.repository.Query("SELECT COUNT(d) > 0 FROM Driver d WHERE UPPER(REPLACE(REPLACE(d.licenseNumber, ' ', ''), '-', '')) = UPPER(REPLACE(REPLACE(:licenseNumber, ' ', ''), '-', ''))")
     boolean existsByNormalizedLicenseNumber(@org.springframework.data.repository.query.Param("licenseNumber") String licenseNumber);
@@ -38,8 +42,12 @@ public interface DriverRepository extends JpaRepository<Driver, UUID> {
 
     Optional<Driver> findFirstByPhoneOrderByCreatedAtDesc(String phone);
 
-    @org.springframework.data.jpa.repository.Query("SELECT d FROM Driver d WHERE RIGHT(REPLACE(REPLACE(REPLACE(d.phone, ' ', ''), '-', ''), '+91', ''), 10) = RIGHT(REPLACE(REPLACE(REPLACE(:phone, ' ', ''), '-', ''), '+91', ''), 10)")
-    Optional<Driver> findByNormalizedPhone(@org.springframework.data.repository.query.Param("phone") String phone);
+    @org.springframework.data.jpa.repository.Query("SELECT d FROM Driver d WHERE RIGHT(REPLACE(REPLACE(REPLACE(d.phone, ' ', ''), '-', ''), '+91', ''), 10) = RIGHT(REPLACE(REPLACE(REPLACE(:phone, ' ', ''), '-', ''), '+91', ''), 10) ORDER BY d.createdAt DESC")
+    List<Driver> findAllByNormalizedPhone(@org.springframework.data.repository.query.Param("phone") String phone);
+
+    default Optional<Driver> findByNormalizedPhone(String phone) {
+        return findAllByNormalizedPhone(phone).stream().findFirst();
+    }
 
     @org.springframework.data.jpa.repository.Query("SELECT COUNT(d) > 0 FROM Driver d WHERE RIGHT(REPLACE(REPLACE(REPLACE(d.phone, ' ', ''), '-', ''), '+91', ''), 10) = RIGHT(REPLACE(REPLACE(REPLACE(:phone, ' ', ''), '-', ''), '+91', ''), 10)")
     boolean existsByNormalizedPhone(@org.springframework.data.repository.query.Param("phone") String phone);

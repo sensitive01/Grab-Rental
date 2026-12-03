@@ -22,6 +22,7 @@ import { getStatusStyle } from "@/lib/utils";
 export default function AdminDriversPage() {
   const [drivers, setDrivers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [currentPage, setCurrentPage] = useState(1);
@@ -31,10 +32,15 @@ export default function AdminDriversPage() {
   useEffect(() => {
     async function load() {
       try {
+        setLoadError("");
         const res = await operationsApi.getDrivers();
         setDrivers(res.data || []);
+        if (res?.error) {
+          setLoadError(res.error);
+        }
       } catch (err) {
         console.error(err);
+        setLoadError(err?.message || "Failed to load chauffeurs.");
       } finally {
         setLoading(false);
       }
@@ -102,6 +108,12 @@ export default function AdminDriversPage() {
         subtitle="Platform-wide driver commercial badges, DL numbers, and performance ratings"
         breadcrumbs={[{ label: "Admin", href: "/admin/dashboard" }, { label: "Drivers" }]}
       />
+
+      {loadError && (
+        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+          Unable to load drivers from backend: {loadError}
+        </div>
+      )}
 
       <Card noPadding>
         {/* DataTable Controls Bar */}

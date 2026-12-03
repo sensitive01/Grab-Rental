@@ -81,14 +81,17 @@ public class AuthService {
             digitsOnly = digitsOnly.substring(digitsOnly.length() - 10);
         }
 
-        java.util.Optional<User> user = userRepository.findByPhone(normalized);
+        java.util.Optional<User> user = userRepository.findFirstByPhoneOrderByCreatedAtDesc(normalized);
         if (user.isPresent()) return user;
 
         if (!digitsOnly.isEmpty()) {
-            user = userRepository.findByPhone(digitsOnly);
+            user = userRepository.findFirstByPhoneOrderByCreatedAtDesc(digitsOnly);
             if (user.isPresent()) return user;
 
-            user = userRepository.findByPhone("+91" + digitsOnly);
+            user = userRepository.findFirstByPhoneOrderByCreatedAtDesc("+91" + digitsOnly);
+            if (user.isPresent()) return user;
+
+            user = userRepository.findFirstByPhoneOrderByCreatedAtDesc("91" + digitsOnly);
             if (user.isPresent()) return user;
         }
 
@@ -97,11 +100,23 @@ public class AuthService {
 
     @Transactional
     public SendOtpResponse sendOtp(SendOtpRequest request) {
+        String reqRole = request.getRole() != null ? request.getRole().trim().toUpperCase() : "";
+        boolean isVendorPortal = "FLEET".equals(reqRole) || "VENDOR".equals(reqRole);
+        boolean isDriverPortal = "DRIVER".equals(reqRole);
+        boolean isLogin = "LOGIN".equalsIgnoreCase(request.getPurpose());
+
         java.util.Optional<User> existingUser = findUserByPhoneFlexible(request.getPhone());
         boolean userExists = existingUser.isPresent();
         boolean driverExists = false;
 
-        if (!userExists) {
+        if (isVendorPortal && isLogin) {
+            if (!userExists) {
+                throw new IllegalArgumentException("No partner account found with this mobile number. Please register as a partner or contact support.");
+            }
+            if (existingUser.get().getRole() == Role.DRIVER) {
+                throw new IllegalArgumentException("This mobile number is registered as a Chauffeur. Please use Chauffeur Login (/driver/login).");
+            }
+        } else if (!isVendorPortal && !userExists) {
             driverExists = driverRepository.existsByNormalizedPhone(request.getPhone());
             if (driverExists) {
                 userExists = true;
@@ -112,8 +127,11 @@ public class AuthService {
             throw new IllegalArgumentException("An account is already registered with this mobile number. Please log in to continue.");
         }
 
-        if ("LOGIN".equalsIgnoreCase(request.getPurpose()) && !userExists) {
-            throw new IllegalArgumentException("No partner or chauffeur account found with this mobile number. Please contact your fleet operator.");
+        if (isLogin && !isVendorPortal && !userExists) {
+            String msg = isDriverPortal
+                    ? "No chauffeur account found with this mobile number. Please contact your fleet operator."
+                    : "No partner or chauffeur account found with this mobile number. Please contact your fleet operator.";
+            throw new IllegalArgumentException(msg);
         }
 
         SendOtpResponse response = otpService.generateAndSendOtp(request.getPhone());
@@ -130,20 +148,26 @@ public class AuthService {
     public LoginResponse verifyOtp(VerifyOtpRequest request) {
         otpService.verifyOtp(request.getPhone(), request.getOtp());
 
-        boolean isDriverPhone = driverRepository.existsByNormalizedPhone(request.getPhone());
-        boolean isDriverRequest = "DRIVER".equalsIgnoreCase(request.getRole()) || isDriverPhone;
+        String reqRole = request.getRole() != null ? request.getRole().trim().toUpperCase() : "";
+        boolean isVendorRequest = "FLEET".equals(reqRole) || "VENDOR".equals(reqRole);
+        boolean isDriverPhone = !isVendorRequest && driverRepository.existsByNormalizedPhone(request.getPhone());
+        boolean isDriverRequest = "DRIVER".equals(reqRole) || (!isVendorRequest && isDriverPhone);
 
         if ("LOGIN".equalsIgnoreCase(request.getPurpose())) {
             java.util.Optional<User> existing = findUserByPhoneFlexible(request.getPhone());
-            if (existing.isEmpty() && !isDriverPhone) {
+            if (isVendorRequest) {
+                if (existing.isEmpty()) {
+                    throw new IllegalArgumentException("No partner account found with this mobile number. Please register as a partner or contact support.");
+                }
+                if (existing.get().getRole() == Role.DRIVER) {
+                    throw new IllegalArgumentException("This mobile number is registered as a Chauffeur. Please use Chauffeur Login (/driver/login).");
+                }
+            } else if (existing.isEmpty() && !isDriverPhone) {
                 throw new IllegalArgumentException("No partner or chauffeur account found with this mobile number.");
             }
         }
 
         String phone = otpService.normalizePhone(request.getPhone());
-
-        boolean isVendorRequest = !isDriverRequest && request.getRole() != null &&
-                (request.getRole().equalsIgnoreCase("FLEET") || request.getRole().equalsIgnoreCase("VENDOR"));
 
         java.util.concurrent.atomic.AtomicBoolean isNew = new java.util.concurrent.atomic.AtomicBoolean(false);
 

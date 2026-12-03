@@ -28,6 +28,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -207,6 +208,7 @@ public class OperationsBookingController {
     }
 
     @GetMapping("/drivers")
+    @Transactional(readOnly = true)
     public ResponseEntity<ApiResponse<List<DriverResponse>>> getAllDrivers() {
         List<DriverResponse> drivers = driverRepository.findAll()
                 .stream()
@@ -216,6 +218,7 @@ public class OperationsBookingController {
     }
 
     @GetMapping("/drivers/available")
+    @Transactional(readOnly = true)
     public ResponseEntity<ApiResponse<List<DriverResponse>>> getAvailableDrivers() {
         List<DriverResponse> drivers = driverRepository.findByStatus(DriverStatus.AVAILABLE)
                 .stream()

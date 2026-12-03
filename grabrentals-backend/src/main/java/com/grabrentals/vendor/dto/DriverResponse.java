@@ -65,8 +65,8 @@ public class DriverResponse {
 
         return DriverResponse.builder()
                 .id(driver.getId())
-                .vendorId(driver.getUser().getId())
-                .vendorName(driver.getUser().getName())
+                .vendorId(driver.getUser() != null ? driver.getUser().getId() : null)
+                .vendorName(driver.getUser() != null ? driver.getUser().getName() : null)
                 .name(driver.getName())
                 .phone(driver.getPhone())
                 .email(driver.getEmail())

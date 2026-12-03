@@ -66,16 +66,29 @@ public class OtpService {
     private boolean exposeDevOtp;
 
     private final ObjectMapper objectMapper;
-    private final HttpClient httpClient;
+    private volatile HttpClient httpClient;
 
     private final Map<String, OtpRecord> otpCache = new ConcurrentHashMap<>();
     private final Map<String, PhoneRateLimit> rateLimitCache = new ConcurrentHashMap<>();
 
     public OtpService(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper != null ? objectMapper : new ObjectMapper();
-        this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(5))
-                .build();
+    }
+
+    private HttpClient getHttpClient() {
+        HttpClient client = this.httpClient;
+        if (client == null) {
+            synchronized (this) {
+                client = this.httpClient;
+                if (client == null) {
+                    client = HttpClient.newBuilder()
+                            .connectTimeout(Duration.ofSeconds(5))
+                            .build();
+                    this.httpClient = client;
+                }
+            }
+        }
+        return client;
     }
 
     private record OtpRecord(String code, Instant expiresAt, int attempts, Instant createdAt) {
@@ -208,7 +221,7 @@ public class OtpService {
                     .timeout(Duration.ofSeconds(10))
                     .build();
 
-            httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString())
+            getHttpClient().sendAsync(request, HttpResponse.BodyHandlers.ofString())
                     .thenAccept(res -> {
                         if (res.statusCode() >= 200 && res.statusCode() < 300) {
                             log.info("✅ SMS OTP successfully submitted to {} via {} (Status: {}, Body: {})", recipient, smsSenderId, res.statusCode(), res.body());
@@ -295,7 +308,7 @@ public class OtpService {
                     .timeout(Duration.ofSeconds(10))
                     .build();
 
-            httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString())
+            getHttpClient().sendAsync(request, HttpResponse.BodyHandlers.ofString())
                     .thenAccept(res -> {
                         if (res.statusCode() >= 200 && res.statusCode() < 300) {
                             log.info("✅ WhatsApp OTP successfully dispatched to {} (Status: {}, Body: {})", recipient, res.statusCode(), res.body());

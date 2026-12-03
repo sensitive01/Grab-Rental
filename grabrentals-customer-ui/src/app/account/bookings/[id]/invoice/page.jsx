@@ -19,6 +19,7 @@ import {
   FileText
 } from "lucide-react";
 import { customerApi } from "@/lib/customerApi";
+import { getTripModeLabel } from "@/lib/tripMode";
 
 const SCENARIO_2_ENABLED = process.env.NEXT_PUBLIC_ENABLE_SCENARIO_2 === "true";
 
@@ -514,7 +515,7 @@ export default function BookingInvoicePage({ params }) {
                 {scenario === 1 ? "Requested Itinerary & Fleet" : "Confirmed Fleet & Chauffeur"}
               </span>
               <h4 className="text-sm font-extrabold text-slate-900">
-                {routeDisplayText} ({(booking?.tripType || "ONE_WAY").replace(/_/g, " ")})
+                {routeDisplayText} ({getTripModeLabel(booking)})
               </h4>
 
               {scenario === 1 ? (

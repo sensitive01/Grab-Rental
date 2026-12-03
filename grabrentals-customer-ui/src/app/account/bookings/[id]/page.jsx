@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import { customerApi } from "@/lib/customerApi";
 import { findCityCoordinates } from "@/lib/cities";
+import { getTripCategory, getTripModeLabel, getTripSubtitleLabel } from "@/lib/tripMode";
 import MapView from "@/components/booking/MapView";
 
 function formatDateTime(isoString) {
@@ -399,7 +400,10 @@ export default function TripDetailsTrackingPage({ params }) {
   const isCancelledState = booking.status === "CANCELLED";
   const { modelName, carImage, categoryLabel } = resolveCarModelAndImage(booking);
 
-  const isRoundTripBooking = booking?.tripType === "ROUND_TRIP" || (booking?.tripType || "").toLowerCase().includes("round");
+  const tripCategory = getTripCategory(booking, parsed);
+  const tripModeLabel = getTripModeLabel(booking, parsed);
+  const tripSubtitleLabel = getTripSubtitleLabel(booking, parsed);
+  const isRoundTripBooking = tripCategory === "ROUND_TRIP";
   let tripDurationDays = 1;
   if (isRoundTripBooking && booking.pickupDateTime && (booking.returnDateTime || parsed.dropDate)) {
     try {
@@ -516,7 +520,7 @@ export default function TripDetailsTrackingPage({ params }) {
               {booking.pickupCity} ➔ {booking.dropCity}
             </h1>
             <div className="flex items-center gap-2 flex-wrap text-xs pt-1">
-              <span className="font-semibold text-slate-600">{booking.tripType === "ROUND_TRIP" ? "Round Trip" : "One-Way Outstation"}</span>
+              <span className="font-semibold text-slate-600">{tripSubtitleLabel}</span>
               <span className="text-slate-300">•</span>
               <span className="inline-flex items-center gap-1 font-bold text-slate-900 bg-amber-50/90 border border-amber-200/80 px-2.5 py-1 rounded-lg">
                 <Calendar className="w-3.5 h-3.5 text-amber-600" /> Pickup Date & Time: {dateStr} • {timeStr}
@@ -679,7 +683,13 @@ export default function TripDetailsTrackingPage({ params }) {
                       Drop Destination • {booking.dropCity}
                     </span>
                     <p className="font-bold text-slate-900 text-sm leading-snug">{booking.dropAddress}</p>
-                    <p className="text-[11px] text-slate-500 font-medium">Direct destination delivery</p>
+                    <p className="text-[11px] text-slate-500 font-medium">
+                      {tripCategory === "LOCAL"
+                        ? "Local hourly rental within city limits"
+                        : tripCategory === "AIRPORT"
+                        ? "Airport terminal transfer"
+                        : "Direct destination delivery"}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -688,15 +698,19 @@ export default function TripDetailsTrackingPage({ params }) {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t border-slate-100 text-center">
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                   <span className="text-[10px] font-bold text-slate-400 uppercase block">Distance</span>
-                  <span className="text-xs font-black text-slate-900">{parsed.distanceKm || "Calculated"} km</span>
+                  <span className="text-xs font-black text-slate-900">{parsed.distanceKm || booking.distanceKm || "Calculated"} km</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                   <span className="text-[10px] font-bold text-slate-400 uppercase block">Trip Mode</span>
-                  <span className="text-xs font-black text-slate-900">{booking.tripType === "ROUND_TRIP" ? "Round Trip" : "One-Way"}</span>
+                  <span className="text-xs font-black text-slate-900">{tripModeLabel}</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                   <span className="text-[10px] font-bold text-slate-400 uppercase block">Est. Duration</span>
-                  <span className="text-xs font-black text-slate-900">{parsed.duration || "Direct Route"}</span>
+                  <span className="text-xs font-black text-slate-900">
+                    {tripCategory === "LOCAL"
+                      ? (parsed.packageLabel || parsed.duration || "Local Package")
+                      : (parsed.duration || "Direct Route")}
+                  </span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                   <span className="text-[10px] font-bold text-slate-400 uppercase block">Base Tariff</span>

@@ -12,7 +12,7 @@ import {
   Car,
   KeyRound
 } from "lucide-react";
-import { sendOtp, verifyDriverOtp, isAuthenticated, getCurrentUser } from "@/lib/auth";
+import { sendOtp, verifyDriverOtp, isDriverAuthenticated } from "@/lib/auth";
 import { TopLanguageBar } from "@/components/ui/LanguageSelector";
 
 export default function DriverLoginPage() {
@@ -39,11 +39,8 @@ export default function DriverLoginPage() {
 
   // If already logged in as driver, redirect to dashboard
   useEffect(() => {
-    if (isAuthenticated()) {
-      const user = getCurrentUser();
-      if (user?.role === "DRIVER") {
-        router.replace("/driver/dashboard");
-      }
+    if (isDriverAuthenticated()) {
+      router.replace("/driver/dashboard");
     }
   }, [router]);
 
@@ -59,7 +56,7 @@ export default function DriverLoginPage() {
     }
 
     setLoading(true);
-    const res = await sendOtp(clean, { purpose: "LOGIN" });
+    const res = await sendOtp(clean, { purpose: "LOGIN", role: "DRIVER" });
     setLoading(false);
 
     if (res.success) {
@@ -96,7 +93,10 @@ export default function DriverLoginPage() {
       let redirect = "/driver/dashboard";
       if (typeof window !== "undefined") {
         const searchParams = new URLSearchParams(window.location.search);
-        redirect = searchParams.get("redirect") || "/driver/dashboard";
+        const rawRedirect = searchParams.get("redirect");
+        if (rawRedirect && rawRedirect.startsWith("/driver")) {
+          redirect = rawRedirect;
+        }
       }
       router.push(redirect);
     } else {

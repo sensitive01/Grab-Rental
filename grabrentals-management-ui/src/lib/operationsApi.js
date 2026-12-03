@@ -267,10 +267,12 @@ export const operationsApi = {
         }
         return createApiResponse(mapped);
       }
-    } catch {
-      // Fallback
+      return { ...createApiError(res.data?.message || "Failed to fetch drivers", res.status || 500), data: [] };
+    } catch (err) {
+      const msg = err?.response?.data?.message || err?.message || "Unable to load chauffeurs from server.";
+      console.warn("operationsApi.getDrivers error:", msg);
+      return { ...createApiError(msg, err?.response?.status || 500), data: [] };
     }
-    return createApiResponse([]);
   },
 
   async assignVehicle(bookingId, vehicleId) {

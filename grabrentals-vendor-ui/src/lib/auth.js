@@ -19,17 +19,40 @@ export function isDriverContext() {
   return window.location.pathname.startsWith("/driver");
 }
 
+function isJwtExpired(token) {
+  if (!token || typeof token !== "string") return true;
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
+  try {
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded));
+    if (typeof payload?.exp === "number") {
+      return payload.exp * 1000 <= Date.now();
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 export function getVendorAuthToken() {
   if (typeof window === "undefined") return null;
   try {
-    const direct = localStorage.getItem(VENDOR_TOKEN_KEY);
-    if (direct) return direct;
-    const raw = localStorage.getItem(VENDOR_SESSION_KEY);
-    if (raw) {
-      const session = JSON.parse(raw);
-      if (session?.token) return session.token;
+    let token = localStorage.getItem(VENDOR_TOKEN_KEY);
+    if (!token) {
+      const raw = localStorage.getItem(VENDOR_SESSION_KEY);
+      if (raw) {
+        const session = JSON.parse(raw);
+        if (session?.token) token = session.token;
+      }
     }
-    return null;
+    if (!token) return null;
+    if (isJwtExpired(token)) {
+      logout("vendor");
+      return null;
+    }
+    return token;
   } catch {
     return null;
   }
@@ -38,14 +61,20 @@ export function getVendorAuthToken() {
 export function getDriverAuthToken() {
   if (typeof window === "undefined") return null;
   try {
-    const direct = localStorage.getItem(DRIVER_TOKEN_KEY);
-    if (direct) return direct;
-    const raw = localStorage.getItem(DRIVER_SESSION_KEY);
-    if (raw) {
-      const session = JSON.parse(raw);
-      if (session?.token) return session.token;
+    let token = localStorage.getItem(DRIVER_TOKEN_KEY);
+    if (!token) {
+      const raw = localStorage.getItem(DRIVER_SESSION_KEY);
+      if (raw) {
+        const session = JSON.parse(raw);
+        if (session?.token) token = session.token;
+      }
     }
-    return null;
+    if (!token) return null;
+    if (isJwtExpired(token)) {
+      logout("driver");
+      return null;
+    }
+    return token;
   } catch {
     return null;
   }
@@ -65,7 +94,11 @@ export function getVendorUser() {
     if (!raw) return null;
     const user = JSON.parse(raw);
     const token = getVendorAuthToken();
-    if (!token) return null;
+    if (!token || !user) return null;
+    if (user?.role === "DRIVER") {
+      logout("vendor");
+      return null;
+    }
     return user;
   } catch {
     return null;
@@ -79,7 +112,11 @@ export function getDriverUser() {
     if (!raw) return null;
     const user = JSON.parse(raw);
     const token = getDriverAuthToken();
-    if (!token) return null;
+    if (!token || !user) return null;
+    if (user?.role && user.role !== "DRIVER") {
+      logout("driver");
+      return null;
+    }
     return user;
   } catch {
     return null;
@@ -93,11 +130,19 @@ export function getCurrentUser() {
   return getVendorUser();
 }
 
+export function isVendorAuthenticated() {
+  if (typeof window === "undefined") return false;
+  return Boolean(getVendorAuthToken() && getVendorUser());
+}
+
+export function isDriverAuthenticated() {
+  if (typeof window === "undefined") return false;
+  return Boolean(getDriverAuthToken() && getDriverUser());
+}
+
 export function isAuthenticated() {
   if (typeof window === "undefined") return false;
-  const token = getAuthToken();
-  const user = getCurrentUser();
-  return Boolean(token && user);
+  return isDriverContext() ? isDriverAuthenticated() : isVendorAuthenticated();
 }
 
 export function getVendorStatus() {
@@ -178,6 +223,9 @@ export async function sendOtp(phone, options = {}) {
   const payload = { phone: cleanPhone };
   if (options.purpose) {
     payload.purpose = options.purpose;
+  }
+  if (options.role) {
+    payload.role = options.role;
   }
 
   try {
@@ -260,16 +308,22 @@ export async function verifyVendorOtp({ phone, otp, name, businessName, purpose 
       };
 
       if (typeof window !== "undefined") {
-        localStorage.setItem(VENDOR_SESSION_KEY, JSON.stringify(userObj));
-        localStorage.setItem(VENDOR_TOKEN_KEY, token);
-        localStorage.setItem("grab_portal_role", role.toLowerCase());
-        localStorage.setItem("grab_portal_email", beUser.email);
+        if (role === "DRIVER") {
+          localStorage.setItem(DRIVER_SESSION_KEY, JSON.stringify(userObj));
+          localStorage.setItem(DRIVER_TOKEN_KEY, token);
+        } else {
+          localStorage.setItem(VENDOR_SESSION_KEY, JSON.stringify(userObj));
+          localStorage.setItem(VENDOR_TOKEN_KEY, token);
+          localStorage.setItem("grab_portal_role", role.toLowerCase());
+          localStorage.setItem("grab_portal_email", beUser.email);
+        }
       }
 
       return {
         success: true,
         user: userObj,
         isNewUser: isNewUser,
+        redirectUrl: role === "DRIVER" ? "/driver/dashboard" : "/vendor/dashboard",
         message: "Phone verified successfully.",
       };
     }
@@ -377,16 +431,21 @@ export async function login(identifier, password) {
       };
 
       if (typeof window !== "undefined") {
-        localStorage.setItem(VENDOR_SESSION_KEY, JSON.stringify(userObj));
-        localStorage.setItem(VENDOR_TOKEN_KEY, token);
-        localStorage.setItem("grab_portal_role", role.toLowerCase());
-        localStorage.setItem("grab_portal_email", beUser.email || beUser.phone || cleanId);
+        if (role === "DRIVER") {
+          localStorage.setItem(DRIVER_SESSION_KEY, JSON.stringify(userObj));
+          localStorage.setItem(DRIVER_TOKEN_KEY, token);
+        } else {
+          localStorage.setItem(VENDOR_SESSION_KEY, JSON.stringify(userObj));
+          localStorage.setItem(VENDOR_TOKEN_KEY, token);
+          localStorage.setItem("grab_portal_role", role.toLowerCase());
+          localStorage.setItem("grab_portal_email", beUser.email || beUser.phone || cleanId);
+        }
       }
 
       return {
         success: true,
         user: userObj,
-        redirectUrl: "/vendor/dashboard",
+        redirectUrl: role === "DRIVER" ? "/driver/dashboard" : "/vendor/dashboard",
       };
     }
 

@@ -21,4 +21,6 @@ public class SendOtpRequest {
     private String phone;
 
     private String purpose; // "REGISTRATION" | "LOGIN"
+
+    private String role; // Optional: "FLEET" | "VENDOR" | "DRIVER" | "CUSTOMER"
 }

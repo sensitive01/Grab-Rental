@@ -2,14 +2,16 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { isAuthenticated } from "@/lib/auth";
+import { isVendorAuthenticated, isDriverAuthenticated } from "@/lib/auth";
 
 export default function RootPage() {
   const router = useRouter();
 
   useEffect(() => {
-    if (isAuthenticated()) {
+    if (isVendorAuthenticated()) {
       router.replace("/vendor/dashboard");
+    } else if (isDriverAuthenticated()) {
+      router.replace("/driver/dashboard");
     } else {
       router.replace("/login");
     }

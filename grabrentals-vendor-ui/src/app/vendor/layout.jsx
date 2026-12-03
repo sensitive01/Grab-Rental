@@ -6,10 +6,10 @@ import Sidebar from "@/components/layout/Sidebar";
 import TopNavbar from "@/components/layout/TopNavbar";
 import { TopLanguageBar } from "@/components/ui/LanguageSelector";
 import { 
-  isAuthenticated, 
-  getCurrentUser, 
   getVendorAuthToken, 
   getVendorUser, 
+  isDriverAuthenticated,
+  logout,
   updateSessionStatus 
 } from "@/lib/auth";
 import { vendorApi } from "@/lib/vendorApi";
@@ -38,7 +38,12 @@ export default function VendorLayout({ children }) {
     }
 
     if (user?.role === "DRIVER") {
-      router.replace("/driver/dashboard");
+      logout("vendor");
+      if (isDriverAuthenticated()) {
+        router.replace("/driver/dashboard");
+      } else {
+        router.replace("/login");
+      }
       return;
     }
 

@@ -29,6 +29,7 @@ import { customerApi } from "@/lib/customerApi";
 import { isAuthenticated, getCurrentUser } from "@/lib/auth";
 import { useLanguage } from "@/context/LanguageContext";
 import { findCityCoordinates } from "@/lib/cities";
+import { getTripCategory, getTripModeLabel } from "@/lib/tripMode";
 import MapView from "@/components/booking/MapView";
 
 export default function CustomerDashboard() {
@@ -190,13 +191,15 @@ export default function CustomerDashboard() {
 
     const { modelName, carImage, categoryLabel } = resolveCarModelAndImage(b, adminModels);
 
+    const tripCat = getTripCategory(b);
+
     return {
       id: b.bookingReference || b.id || "GR-REF",
       rawId: b.id,
-      tripType: (b.tripType || "ONE_WAY").replace(/_/g, " "),
+      tripType: getTripModeLabel(b),
       from: b.pickupAddress || b.pickupCity || "Pickup Location",
       to: b.dropAddress || b.dropCity || "Destination",
-      distance: b.distance ? `${b.distance} km` : (b.distanceKm ? `${b.distanceKm} km` : "Direct Outstation"),
+      distance: b.distance ? `${b.distance} km` : (b.distanceKm ? `${b.distanceKm} km` : (tripCat === "LOCAL" ? "Local City Limits" : "Direct Outstation")),
       date: dateStr,
       time: timeStr,
       bookedDate: bookedDateStr,

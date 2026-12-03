@@ -215,7 +215,7 @@ public class AdminService {
 
         if (request.getPhone() != null && !request.getPhone().isBlank() && !request.getPhone().equals(user.getPhone())) {
             String newPhone = request.getPhone().trim();
-            userRepository.findByPhone(newPhone).ifPresent(existing -> {
+            userRepository.findFirstByPhoneOrderByCreatedAtDesc(newPhone).ifPresent(existing -> {
                 if (!existing.getId().equals(id)) {
                     throw new IllegalArgumentException("Phone number already in use by another user: " + newPhone);
                 }
@@ -277,6 +277,16 @@ public class AdminService {
             throw new IllegalArgumentException("System administrator accounts cannot be deleted");
         }
 
+        java.util.Set<UUID> visitedIds = new java.util.HashSet<>();
+        purgeUserRecords(user, visitedIds);
+    }
+
+    private void purgeUserRecords(User user, java.util.Set<UUID> visitedIds) {
+        if (user == null || user.getId() == null || !visitedIds.add(user.getId())) {
+            return;
+        }
+        UUID id = user.getId();
+
         // 1. Delete associated customer bookings and vendor bookings if any
         List<com.grabrentals.customer.entity.Booking> customerBookings = bookingRepository.findByCustomerIdOrderByCreatedAtDesc(id);
         if (customerBookings != null && !customerBookings.isEmpty()) {
@@ -287,15 +297,20 @@ public class AdminService {
             bookingRepository.deleteAll(vendorBookings);
         }
 
-        // 2. Unassign and delete associated drivers if any
+        // 2. Unassign and delete associated drivers if any, tracking phones to clean orphaned DRIVER User accounts
+        java.util.Set<String> deletedDriverPhones = new java.util.LinkedHashSet<>();
         List<com.grabrentals.vendor.entity.Driver> drivers = driverRepository.findByUserIdOrderByCreatedAtDesc(id);
         if (drivers != null && !drivers.isEmpty()) {
             for (com.grabrentals.vendor.entity.Driver d : drivers) {
+                if (d.getPhone() != null && !d.getPhone().isBlank()) {
+                    deletedDriverPhones.add(d.getPhone().trim());
+                }
                 try {
                     bookingRepository.unassignDriver(d.getId());
                 } catch (Exception ignored) {}
             }
             driverRepository.deleteAll(drivers);
+            driverRepository.flush();
         }
 
         // 3. Unassign and delete associated vehicles if any
@@ -309,13 +324,13 @@ public class AdminService {
             vehicleRepository.deleteAll(vehicles);
         }
 
-        // 3. Delete fleet/vendor profile if any
+        // 4. Delete fleet/vendor profile if any
         vendorProfileRepository.findByUserId(id).ifPresent(vendorProfileRepository::delete);
 
-        // 4. Delete customer profile if any (fixes foreign key constraint fk69orkdj1un5rh845ngvvmd1xs)
+        // 5. Delete customer profile if any (fixes foreign key constraint fk69orkdj1un5rh845ngvvmd1xs)
         customerProfileRepository.findByUserId(id).ifPresent(customerProfileRepository::delete);
 
-        // 4b. Delete customer addresses if any (fixes foreign key constraint fkhckr7cewpe4l4jfvnt1mdadn2)
+        // 6. Delete customer addresses if any (fixes foreign key constraint fkhckr7cewpe4l4jfvnt1mdadn2)
         try {
             List<com.grabrentals.customer.entity.CustomerAddress> addresses = customerAddressRepository.findByUserOrderByIsDefaultDescCreatedAtDesc(user);
             if (addresses != null && !addresses.isEmpty()) {
@@ -325,23 +340,35 @@ public class AdminService {
             log.warn("Could not delete customer addresses for user {}: {}", id, ex.getMessage());
         }
 
-        // 5. Delete notifications for this user if any
+        // 7. Delete notifications for this user if any
         try {
             notificationRepository.deleteByRecipientUserId(id);
         } catch (Exception ex) {
             log.warn("Could not delete user notifications for {}: {}", id, ex.getMessage());
         }
 
-        // 6. Delete user entity
+        // 8. Delete user entity
         userRepository.delete(user);
 
-        // 5. Evict security cache
+        // 9. Evict security cache
         try {
             userDetailsService.evictUser(user.getEmail());
             userDetailsService.evictUser(user.getPhone());
         } catch (Exception ignored) {}
 
-        // 6. Record audit log
+        // 10. Clean up orphaned DRIVER User accounts for deleted roster drivers not tied to another vendor
+        for (String driverPhone : deletedDriverPhones) {
+            if (driverRepository.existsByNormalizedPhone(driverPhone)) {
+                continue;
+            }
+            findUserByPhoneCandidates(driverPhone).ifPresent(driverUser -> {
+                if (driverUser.getRole() == Role.DRIVER && !visitedIds.contains(driverUser.getId())) {
+                    purgeUserRecords(driverUser, visitedIds);
+                }
+            });
+        }
+
+        // 11. Record audit log
         try {
             auditLogService.logEvent(com.grabrentals.audit.dto.CreateAuditLogRequest.builder()
                     .category("SECURITY")
@@ -353,6 +380,23 @@ public class AdminService {
                     .details("Admin permanently deleted user account: " + user.getEmail())
                     .build());
         } catch (Exception ignored) {}
+    }
+
+    private java.util.Optional<User> findUserByPhoneCandidates(String rawPhone) {
+        if (rawPhone == null || rawPhone.isBlank()) return java.util.Optional.empty();
+        String trimmed = rawPhone.trim();
+        java.util.Optional<User> found = userRepository.findFirstByPhoneOrderByCreatedAtDesc(trimmed);
+        if (found.isPresent()) return found;
+
+        String digitsOnly = trimmed.replaceAll("[^0-9]", "");
+        final String last10 = digitsOnly.length() > 10
+                ? digitsOnly.substring(digitsOnly.length() - 10)
+                : digitsOnly;
+        if (last10.isEmpty()) return java.util.Optional.empty();
+
+        return userRepository.findFirstByPhoneOrderByCreatedAtDesc(last10)
+                .or(() -> userRepository.findFirstByPhoneOrderByCreatedAtDesc("+91" + last10))
+                .or(() -> userRepository.findFirstByPhoneOrderByCreatedAtDesc("91" + last10));
     }
 
     @Transactional

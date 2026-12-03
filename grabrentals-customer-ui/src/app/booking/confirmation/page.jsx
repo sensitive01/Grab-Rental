@@ -20,6 +20,7 @@ import {
   KeyRound
 } from "lucide-react";
 import { customerApi } from "@/lib/customerApi";
+import { getTripCategory, getTripSubtitleLabel } from "@/lib/tripMode";
 import { useLanguage } from "@/context/LanguageContext";
 
 function formatDateTime(isoString) {
@@ -202,6 +203,10 @@ function BookingConfirmationContent() {
           <p className="text-xs sm:text-sm text-slate-600 font-medium mt-2 max-w-md mx-auto leading-relaxed">
             {isPaymentUnderReview
               ? "We received your UPI payment screenshot! Our central operations desk is verifying your transaction reference. Fleet and chauffeur allocation will be confirmed immediately upon verification."
+              : getTripCategory(booking) === "LOCAL"
+              ? "Your local rental trip booking at GrabRentals is confirmed."
+              : getTripCategory(booking) === "AIRPORT"
+              ? "Your airport transfer trip booking at GrabRentals is confirmed."
               : "Your outstation trip booking at GrabRentals is confirmed."}
           </p>
 
@@ -225,7 +230,7 @@ function BookingConfirmationContent() {
             <div>
               <h2 className="text-base font-black text-slate-900">{t("trip_overview")}</h2>
               <p className="text-xs text-slate-500">
-                {booking?.tripType === "ROUND_TRIP" ? "Round Trip" : "One-Way"} Outstation Ride
+                {getTripSubtitleLabel(booking)}
                 {stopsList.length > 0 && <span className="text-amber-700 font-bold ml-1.5">• Via {stopsList.join(", ")}</span>}
               </p>
               {Boolean(booking?.isPetFriendly) && (

@@ -30,7 +30,7 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import NumberPlate from "@/components/ui/NumberPlate";
 import DataTable from "@/components/ui/DataTable";
 import { driverApi } from "@/lib/vendorApi";
-import { getCurrentUser, isAuthenticated, logout } from "@/lib/auth";
+import { getDriverUser, isDriverAuthenticated, logout } from "@/lib/auth";
 import { formatINR } from "@/lib/utils";
 import { TopLanguageBar } from "@/components/ui/LanguageSelector";
 
@@ -52,11 +52,11 @@ export default function DriverDashboardPage() {
   // Authentication check
   useEffect(() => {
     setMounted(true);
-    if (!isAuthenticated()) {
+    if (!isDriverAuthenticated()) {
       router.replace("/driver/login");
       return;
     }
-    setCurrentUser(getCurrentUser());
+    setCurrentUser(getDriverUser());
   }, [router]);
 
   const loadData = async (isSilent = false) => {
@@ -104,12 +104,13 @@ export default function DriverDashboardPage() {
   };
 
   useEffect(() => {
+    if (!isDriverAuthenticated()) return;
     loadData();
   }, []);
 
   const handleLogout = () => {
-    logout();
-    router.push("/driver/login");
+    logout("driver");
+    router.replace("/driver/login");
   };
 
   // Counts for tabs

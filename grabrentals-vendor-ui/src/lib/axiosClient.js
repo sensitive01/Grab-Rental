@@ -75,11 +75,11 @@ axiosClient.interceptors.response.use(
             logout("vendor");
           }
 
-          if (!isRedirecting) {
+          if (!isRedirecting && pathname !== "/") {
             isRedirecting = true;
             const loginPath = isDriver ? "/driver/login" : "/login";
             console.warn(`Session expired or unauthorized (401). Redirecting to ${loginPath}...`);
-            const redirectUrl = pathname && pathname !== "/" ? `${loginPath}?redirect=${encodeURIComponent(pathname)}` : loginPath;
+            const redirectUrl = pathname ? `${loginPath}?redirect=${encodeURIComponent(pathname)}` : loginPath;
             window.location.href = redirectUrl;
           }
         }

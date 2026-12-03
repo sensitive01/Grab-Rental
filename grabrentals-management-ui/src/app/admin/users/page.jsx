@@ -119,7 +119,7 @@ export default function AdminUsersDirectoryPage() {
   const handleOpenAddUser = () => {
     setModalError(null);
     setNewUser({
-      role: activeTab !== "ALL" && activeTab !== "ADMIN" ? activeTab : "FLEET",
+      role: activeTab !== "ALL" && activeTab !== "ADMIN" && activeTab !== "DRIVER" ? activeTab : "FLEET",
       name: "",
       email: "",
       phone: "",
@@ -359,6 +359,7 @@ export default function AdminUsersDirectoryPage() {
       ADMIN: users.filter((u) => u.role === "ADMIN").length,
       OPERATIONS: users.filter((u) => u.role === "OPERATIONS").length,
       FLEET: users.filter((u) => u.role === "FLEET" || u.role === "VENDOR").length,
+      DRIVER: users.filter((u) => u.role === "DRIVER").length,
       CUSTOMER: users.filter((u) => u.role === "CUSTOMER").length,
     };
   }, [users]);
@@ -368,6 +369,7 @@ export default function AdminUsersDirectoryPage() {
     { id: "ADMIN", label: "System Admins", count: tabCounts.ADMIN },
     { id: "OPERATIONS", label: "Operations Staff", count: tabCounts.OPERATIONS },
     { id: "FLEET", label: "Vendors", count: tabCounts.FLEET },
+    { id: "DRIVER", label: "Drivers", count: tabCounts.DRIVER },
     { id: "CUSTOMER", label: "Customers", count: tabCounts.CUSTOMER },
   ], [tabCounts]);
 
@@ -735,6 +737,8 @@ export default function AdminUsersDirectoryPage() {
                             ? "bg-amber-100 text-amber-800 border border-amber-200"
                             : u.role === "FLEET" || u.role === "VENDOR"
                             ? "bg-purple-100 text-purple-800 border border-purple-200"
+                            : u.role === "DRIVER"
+                            ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
                             : "bg-slate-100 text-slate-700 border border-slate-200"
                         }`}
                       >
