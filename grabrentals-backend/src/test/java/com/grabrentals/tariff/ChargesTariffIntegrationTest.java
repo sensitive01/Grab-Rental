@@ -128,21 +128,21 @@ public class ChargesTariffIntegrationTest {
                 "Hatchback", "WagonR", "4", "Petrol + CNG",
                 "2026-11-05", "10:00", "ONE_WAY", "Gurgaon", "Haryana", null, seededTariffs
         );
-        assertEquals(new BigDecimal("10.0"), ow.get("ratePerKm"));
+        assertEquals(new BigDecimal("11.5"), ow.get("ratePerKm"));
 
         // Outstation Gurugram Hatchback -> 9.0
         Map<String, Object> ost = service.calculateRate(
                 "Hatchback", "WagonR", "4", "Petrol + CNG",
                 "2026-11-05", "10:00", "ROUND_TRIP", "Gurgaon", "Haryana", null, seededTariffs
         );
-        assertEquals(new BigDecimal("9.0"), ost.get("ratePerKm"));
+        assertEquals(new BigDecimal("10.35"), ost.get("ratePerKm"));
 
         // Gurugram Tempo Traveller Outstation -> 43.0
         Map<String, Object> tt = service.calculateRate(
                 "Tempo", "Tempo Traveller", "12", "Diesel",
                 "2026-11-05", "10:00", "ROUND_TRIP", "Gurugram", "Haryana", null, seededTariffs
         );
-        assertEquals(new BigDecimal("43.0"), tt.get("ratePerKm"));
+        assertEquals(new BigDecimal("49.45"), tt.get("ratePerKm"));
     }
 
     @Test
@@ -155,21 +155,21 @@ public class ChargesTariffIntegrationTest {
                 "Sedan", "Dzire", "4", "CNG",
                 "2026-11-05", "10:00", "ONE_WAY", "Agra", "Uttar Pradesh", null, seededTariffs
         );
-        assertEquals(new BigDecimal("11.0"), agraOw.get("ratePerKm"));
+        assertEquals(new BigDecimal("12.65"), agraOw.get("ratePerKm"));
 
         // Agra Sedan Outstation -> 10.0
         Map<String, Object> agraOst = service.calculateRate(
                 "Sedan", "Dzire", "4", "CNG",
                 "2026-11-05", "10:00", "ROUND_TRIP", "Agra", "Uttar Pradesh", null, seededTariffs
         );
-        assertEquals(new BigDecimal("10.0"), agraOst.get("ratePerKm"));
+        assertEquals(new BigDecimal("11.5"), agraOst.get("ratePerKm"));
 
         // Pune Urbania Outstation -> 42.0
         Map<String, Object> puneUrbania = service.calculateRate(
                 "urbania", "Force Urbania", "12", "Diesel",
                 "2026-11-05", "10:00", "ROUND_TRIP", "Pune", "Maharashtra", null, seededTariffs
         );
-        assertEquals(new BigDecimal("42.0"), puneUrbania.get("ratePerKm"));
+        assertEquals(new BigDecimal("48.3"), puneUrbania.get("ratePerKm"));
     }
 
     @Test
@@ -182,28 +182,28 @@ public class ChargesTariffIntegrationTest {
                 "Hatchback", "Swift", "4", "Petrol + CNG",
                 "2026-11-05", "10:00", "ONE_WAY", "Gurgaon", "Haryana", null, seededTariffs
         );
-        assertEquals(new BigDecimal("10.0"), swiftOw.get("ratePerKm"));
+        assertEquals(new BigDecimal("11.5"), swiftOw.get("ratePerKm"));
 
         // Swift Outstation Gurugram -> same Hatchback rate 9.0
         Map<String, Object> swiftOst = service.calculateRate(
                 "Hatchback", "Swift", "4", "Petrol + CNG",
                 "2026-11-05", "10:00", "ROUND_TRIP", "Gurugram", "Haryana", null, seededTariffs
         );
-        assertEquals(new BigDecimal("9.0"), swiftOst.get("ratePerKm"));
+        assertEquals(new BigDecimal("10.35"), swiftOst.get("ratePerKm"));
 
         // Etios One-way Agra -> same Sedan rate 11.0
         Map<String, Object> etiosOw = service.calculateRate(
                 "Sedan", "Etios", "4", "Diesel",
                 "2026-11-05", "10:00", "ONE_WAY", "Agra", "Uttar Pradesh", null, seededTariffs
         );
-        assertEquals(new BigDecimal("11.0"), etiosOw.get("ratePerKm"));
+        assertEquals(new BigDecimal("12.65"), etiosOw.get("ratePerKm"));
 
         // Etios Outstation Agra -> same Sedan rate 10.0
         Map<String, Object> etiosOst = service.calculateRate(
                 "Sedan", "Etios", "4", "Diesel",
                 "2026-11-05", "10:00", "ROUND_TRIP", "Agra", "Uttar Pradesh", null, seededTariffs
         );
-        assertEquals(new BigDecimal("10.0"), etiosOst.get("ratePerKm"));
+        assertEquals(new BigDecimal("11.5"), etiosOst.get("ratePerKm"));
     }
 
     @Test

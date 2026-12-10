@@ -738,6 +738,16 @@ export const adminApi = {
     return res.data;
   },
 
+  async toggleTariffStatus(id, active) {
+    const res = await axiosClient.patch(`/api/admin/tariffs/${id}/status`, { active });
+    return res.data;
+  },
+
+  async bulkToggleTariffStatus(payload) {
+    const res = await axiosClient.patch("/api/admin/tariffs/bulk-status", payload);
+    return res.data;
+  },
+
   // === AIRPORT DISTANCE SLAB TARIFFS ===
   async getAirportTariffs(params = {}) {
     try {

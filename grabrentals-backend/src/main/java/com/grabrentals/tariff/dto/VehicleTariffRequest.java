@@ -101,4 +101,7 @@ public class VehicleTariffRequest {
 
     private BigDecimal petCharge;
     private BigDecimal vendorPetCharge;
+
+    @Builder.Default
+    private Boolean active = true;
 }

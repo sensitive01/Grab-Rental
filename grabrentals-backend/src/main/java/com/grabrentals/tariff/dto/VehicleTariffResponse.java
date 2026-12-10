@@ -80,6 +80,7 @@ public class VehicleTariffResponse {
     private BigDecimal discountPercentage;
     private BigDecimal petCharge;
     private BigDecimal vendorPetCharge;
+    private Boolean active;
 
     private Instant createdAt;
     private Instant updatedAt;
@@ -143,6 +144,7 @@ public class VehicleTariffResponse {
                 .discountPercentage(entity.getDiscountPercentage() != null ? entity.getDiscountPercentage() : BigDecimal.ZERO)
                 .petCharge(entity.getPetCharge() != null ? entity.getPetCharge() : BigDecimal.ZERO)
                 .vendorPetCharge(entity.getVendorPetCharge() != null ? entity.getVendorPetCharge() : BigDecimal.ZERO)
+                .active(entity.getActive() != null ? entity.getActive() : Boolean.TRUE)
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .build();

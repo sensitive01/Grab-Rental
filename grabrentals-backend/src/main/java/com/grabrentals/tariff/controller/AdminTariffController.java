@@ -154,6 +154,64 @@ public class AdminTariffController {
         return ResponseEntity.ok(ApiResponse.success("Tariff deleted successfully", null));
     }
 
+    @PatchMapping("/tariffs/{id}/status")
+    public ResponseEntity<ApiResponse<VehicleTariffResponse>> updateTariffStatus(
+            @PathVariable UUID id,
+            @RequestBody Map<String, Object> body
+    ) {
+        boolean active = body.get("active") == null || Boolean.parseBoolean(body.get("active").toString());
+        VehicleTariffResponse updated = tariffService.updateTariffActiveStatus(id, active);
+        return ResponseEntity.ok(ApiResponse.success(
+                active ? "Tariff enabled successfully" : "Tariff disabled successfully",
+                updated
+        ));
+    }
+
+    @PatchMapping("/tariffs/bulk-status")
+    @SuppressWarnings("unchecked")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> bulkUpdateTariffStatus(
+            @RequestBody Map<String, Object> body
+    ) {
+        boolean active = body.get("active") == null || Boolean.parseBoolean(body.get("active").toString());
+
+        List<UUID> ids = null;
+        if (body.get("ids") instanceof List<?> rawIds) {
+            ids = rawIds.stream()
+                    .filter(java.util.Objects::nonNull)
+                    .map(v -> UUID.fromString(v.toString()))
+                    .toList();
+        }
+
+        List<String> modelNames = null;
+        if (body.get("modelNames") instanceof List<?> rawModels) {
+            modelNames = rawModels.stream()
+                    .filter(java.util.Objects::nonNull)
+                    .map(Object::toString)
+                    .toList();
+        }
+
+        List<String> serviceTypes = null;
+        if (body.get("serviceTypes") instanceof List<?> rawServices) {
+            serviceTypes = rawServices.stream()
+                    .filter(java.util.Objects::nonNull)
+                    .map(Object::toString)
+                    .toList();
+        }
+
+        String serviceType = body.get("serviceType") != null ? body.get("serviceType").toString() : null;
+        String tariffType = body.get("tariffType") != null ? body.get("tariffType").toString() : null;
+        String state = body.get("state") != null ? body.get("state").toString() : null;
+        String city = body.get("city") != null ? body.get("city").toString() : null;
+
+        int updatedCount = tariffService.bulkUpdateTariffActiveStatus(
+                ids, modelNames, active, serviceType, serviceTypes, tariffType, state, city
+        );
+        return ResponseEntity.ok(ApiResponse.success(
+                (active ? "Enabled " : "Disabled ") + updatedCount + " tariff rule(s)",
+                Map.of("updatedCount", updatedCount, "active", active)
+        ));
+    }
+
     @PostMapping("/tariffs/sync-charges-matrix")
     public ResponseEntity<ApiResponse<String>> syncChargesMatrix(
             @RequestParam(defaultValue = "false") boolean force

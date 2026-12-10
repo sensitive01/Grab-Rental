@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { X, MapPin, Calendar, Clock, ArrowRight, Plus, Minus, ChevronDown } from "lucide-react";
 import CityAutocompleteInput from "@/components/booking/CityAutocompleteInput";
+import LocationPickerModal from "@/components/booking/LocationPickerModal";
 import TimeSelectDropdown from "@/components/booking/TimeSelectDropdown";
 import PackageSelectDropdown from "@/components/booking/PackageSelectDropdown";
 import { fetchLocalPackages, getCachedLocalPackages } from "@/lib/packageUtils";
@@ -41,6 +42,8 @@ export default function ModifyBookingModal({ isOpen, onClose, currentTrip, onSav
   const [time, setTime] = useState(currentTrip?.time || defaultDT.time);
   const [dropDate, setDropDate] = useState(currentTrip?.dropDate || currentTrip?.returnDate || "");
   const [localPackages, setLocalPackages] = useState(() => getCachedLocalPackages() || []);
+  const [isMapModalOpen, setIsMapModalOpen] = useState(false);
+  const [mapTarget, setMapTarget] = useState("pickup");
 
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect */
@@ -230,7 +233,20 @@ export default function ModifyBookingModal({ isOpen, onClose, currentTrip, onSav
 
           {/* Route: Pickup City */}
           <div>
-            <label className="font-bold text-slate-700 block mb-1">Pickup City</label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="font-bold text-slate-700 block">Pickup City</label>
+              <button
+                type="button"
+                onClick={() => {
+                  setMapTarget("pickup");
+                  setIsMapModalOpen(true);
+                }}
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0082fe] hover:text-[#006ed6] hover:underline cursor-pointer group"
+              >
+                <MapPin className="w-3 h-3 text-[#0082fe] group-hover:scale-110 transition-transform" />
+                <span>Choose on Map</span>
+              </button>
+            </div>
             <CityAutocompleteInput
               value={from}
               onChange={(val, coords, details) => {
@@ -265,13 +281,26 @@ export default function ModifyBookingModal({ isOpen, onClose, currentTrip, onSav
                       <span className="w-2 h-2 rounded-full bg-purple-500 inline-block"></span>
                       Stop {index + 1}
                     </label>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveStop(index)}
-                      className="text-[10px] font-bold text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
-                    >
-                      Remove
-                    </button>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMapTarget(`stop-${index}`);
+                          setIsMapModalOpen(true);
+                        }}
+                        className="inline-flex items-center gap-1 text-[10px] font-bold text-purple-600 hover:text-purple-700 hover:underline cursor-pointer"
+                      >
+                        <MapPin className="w-3 h-3" />
+                        <span>Choose on Map</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveStop(index)}
+                        className="text-[10px] font-bold text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
                   </div>
                   <CityAutocompleteInput
                     value={stop}
@@ -292,7 +321,20 @@ export default function ModifyBookingModal({ isOpen, onClose, currentTrip, onSav
 
               {/* Destination City */}
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Destination City</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="font-bold text-slate-700 block">Destination City</label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMapTarget("drop");
+                      setIsMapModalOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0082fe] hover:text-[#006ed6] hover:underline cursor-pointer group"
+                  >
+                    <MapPin className="w-3 h-3 text-[#0082fe] group-hover:scale-110 transition-transform" />
+                    <span>Choose on Map</span>
+                  </button>
+                </div>
                 <CityAutocompleteInput
                   value={to}
                   onChange={(val, coords, details) => {
@@ -383,6 +425,84 @@ export default function ModifyBookingModal({ isOpen, onClose, currentTrip, onSav
         </form>
 
       </div>
+
+      {isMapModalOpen && (
+        <LocationPickerModal
+          isOpen={isMapModalOpen}
+          onClose={() => setIsMapModalOpen(false)}
+          activeTarget={mapTarget}
+          pickupValue={from}
+          dropValue={to}
+          stops={stops}
+          allowStops={!isLocal && !isAirport}
+          initialPickupCoords={pickupCoords}
+          initialDropCoords={dropCoords}
+          initialStopsCoords={stopsCoords}
+          tripType={tripType.toLowerCase().includes("round") ? "round-trip" : "one-way"}
+          onSelect={(selectedLocation, coords, target, allValues, details) => {
+            if (allValues) {
+              if (allValues.pickup) {
+                setFrom(allValues.pickup);
+                if (allValues.pickupCoords) setPickupCoords(allValues.pickupCoords);
+                if (allValues.pickupDetails) setPickupDetails(allValues.pickupDetails);
+              }
+              if (allValues.drop && !isLocal) {
+                setTo(allValues.drop);
+                if (allValues.dropCoords) setDropCoords(allValues.dropCoords);
+                if (allValues.dropDetails) setDropDetails(allValues.dropDetails);
+              }
+              if (Array.isArray(allValues.stops) && !isLocal && !isAirport) {
+                setStops(allValues.stops);
+                if (allValues.stopsCoords) {
+                  const arr = Array.isArray(allValues.stopsCoords)
+                    ? allValues.stopsCoords
+                    : allValues.stops.map((_, i) => allValues.stopsCoords[i] || null);
+                  setStopsCoords(arr);
+                }
+              }
+            } else if (target === "drop" && !isLocal) {
+              setTo(selectedLocation);
+              if (coords) setDropCoords(coords);
+              if (details) setDropDetails(details);
+            } else if (typeof target === "string" && target.startsWith("stop-")) {
+              const idx = parseInt(target.replace("stop-", ""), 10);
+              if (idx >= 0) {
+                handleStopChange(idx, selectedLocation);
+                if (coords) {
+                  const updatedCoords = [...stopsCoords];
+                  updatedCoords[idx] = coords;
+                  setStopsCoords(updatedCoords);
+                }
+              }
+            } else {
+              setFrom(selectedLocation);
+              if (coords) setPickupCoords(coords);
+              if (details) setPickupDetails(details);
+            }
+          }}
+          onSelectPickup={(selectedLocation, coords, details) => {
+            setTimeout(() => {
+              setFrom(selectedLocation);
+              if (coords) setPickupCoords(coords);
+              if (details) setPickupDetails(details);
+            }, 0);
+          }}
+          onSelectDrop={(selectedLocation, coords, details) => {
+            if (isLocal) return;
+            setTimeout(() => {
+              setTo(selectedLocation);
+              if (coords) setDropCoords(coords);
+              if (details) setDropDetails(details);
+            }, 0);
+          }}
+          onSelectStops={(newStops) => {
+            if (isLocal || isAirport) return;
+            setTimeout(() => {
+              setStops(newStops);
+            }, 0);
+          }}
+        />
+      )}
     </div>
   );
 }

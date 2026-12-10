@@ -386,9 +386,115 @@ public class VehicleTariffService {
         entity.setDiscountPercentage(req.getDiscountPercentage() != null ? req.getDiscountPercentage() : BigDecimal.ZERO);
         entity.setPetCharge(req.getPetCharge() != null ? req.getPetCharge() : BigDecimal.ZERO);
         entity.setVendorPetCharge(req.getVendorPetCharge() != null ? req.getVendorPetCharge() : BigDecimal.ZERO);
+        if (req.getActive() != null) {
+            entity.setActive(req.getActive());
+        } else if (entity.getActive() == null) {
+            entity.setActive(true);
+        }
 
         VehicleTariff saved = tariffRepository.save(entity);
         return VehicleTariffResponse.fromEntity(saved);
+    }
+
+    @Transactional
+    public VehicleTariffResponse updateTariffActiveStatus(UUID id, boolean active) {
+        VehicleTariff entity = tariffRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Tariff not found: " + id));
+        entity.setActive(active);
+        return VehicleTariffResponse.fromEntity(tariffRepository.save(entity));
+    }
+
+    @Transactional
+    public int bulkUpdateTariffActiveStatus(
+            List<UUID> ids,
+            List<String> modelNames,
+            boolean active,
+            String serviceType,
+            String state,
+            String city
+    ) {
+        return bulkUpdateTariffActiveStatus(ids, modelNames, active, serviceType, null, null, state, city);
+    }
+
+    @Transactional
+    public int bulkUpdateTariffActiveStatus(
+            List<UUID> ids,
+            List<String> modelNames,
+            boolean active,
+            String serviceType,
+            List<String> serviceTypes,
+            String tariffType,
+            String state,
+            String city
+    ) {
+        List<VehicleTariff> all = (ids != null && !ids.isEmpty())
+                ? tariffRepository.findAllById(ids)
+                : tariffRepository.findAll();
+
+        Set<String> normalizedModels = new HashSet<>();
+        if (modelNames != null) {
+            for (String m : modelNames) {
+                if (m != null && !m.isBlank()) {
+                    normalizedModels.add(m.trim().toLowerCase());
+                }
+            }
+        }
+
+        Set<String> normalizedServices = new HashSet<>();
+        if (serviceTypes != null) {
+            for (String s : serviceTypes) {
+                if (s != null && !s.isBlank() && !"ALL".equalsIgnoreCase(s.trim())) {
+                    normalizedServices.add(s.trim().toUpperCase());
+                }
+            }
+        }
+        if (normalizedServices.isEmpty() && serviceType != null && !serviceType.isBlank() && !"ALL".equalsIgnoreCase(serviceType.trim())) {
+            normalizedServices.add(serviceType.trim().toUpperCase());
+        }
+
+        String normTariffType = (tariffType != null && !tariffType.isBlank() && !"ALL".equalsIgnoreCase(tariffType.trim()))
+                ? tariffType.trim().toUpperCase()
+                : null;
+        String normState = (state != null && !state.isBlank() && !"ALL".equalsIgnoreCase(state.trim()))
+                ? state.trim().toLowerCase()
+                : null;
+        String normCity = (city != null && !city.isBlank() && !"ALL".equalsIgnoreCase(city.trim()))
+                ? city.trim().toLowerCase()
+                : null;
+
+        List<VehicleTariff> toUpdate = new ArrayList<>();
+        for (VehicleTariff t : all) {
+            if (!normalizedModels.isEmpty()) {
+                String tModel = t.getModelName() != null ? t.getModelName().trim().toLowerCase() : "";
+                if (!normalizedModels.contains(tModel)) continue;
+            }
+            if (!normalizedServices.isEmpty()) {
+                String tService = t.getServiceType() != null ? t.getServiceType().trim().toUpperCase() : "OUTSTATION";
+                boolean matchesService = normalizedServices.contains(tService)
+                        || (normalizedServices.contains("ONE_WAY") && "OUTSTATION".equals(tService));
+                if (!matchesService) continue;
+            }
+            if (normTariffType != null) {
+                boolean isSeasonal = Boolean.TRUE.equals(t.getSeasonal());
+                if ("STANDARD".equals(normTariffType) && isSeasonal) continue;
+                if ("SEASONAL".equals(normTariffType) && !isSeasonal) continue;
+            }
+            if (normState != null) {
+                String tState = t.getState() != null ? t.getState().trim().toLowerCase() : "";
+                if (!normState.equals(tState)) continue;
+            }
+            if (normCity != null) {
+                String tCity = t.getCity() != null ? t.getCity().trim().toLowerCase() : "";
+                if (!normCity.equals(tCity)) continue;
+            }
+            t.setActive(active);
+            toUpdate.add(t);
+        }
+
+        if (!toUpdate.isEmpty()) {
+            tariffRepository.saveAll(toUpdate);
+        }
+        return toUpdate.size();
     }
 
     @Transactional
@@ -433,15 +539,17 @@ public class VehicleTariffService {
                 : Collections.emptyList();
 
         Map<String, VehicleTariff> map = new LinkedHashMap<>();
-        // 1. Fallback tariffs (OUTSTATION)
+        // 1. Fallback tariffs (OUTSTATION) - exclude disabled tariffs
         if (fallbackTariffs != null) {
             for (VehicleTariff t : fallbackTariffs) {
+                if (Boolean.FALSE.equals(t.getActive())) continue;
                 map.put(buildTariffVehicleKey(t), t);
             }
         }
-        // 2. Direct tariffs for this specific serviceType (e.g. ONE_WAY or ROUND_TRIP or LOCAL or AIRPORT) overwrite fallbacks
+        // 2. Direct tariffs for this specific serviceType overwrite fallbacks - exclude disabled tariffs
         if (direct != null) {
             for (VehicleTariff t : direct) {
+                if (Boolean.FALSE.equals(t.getActive())) continue;
                 map.put(buildTariffVehicleKey(t), t);
             }
         }
@@ -577,7 +685,10 @@ public class VehicleTariffService {
         boolean isNight = (time.isAfter(LocalTime.of(21, 59)) || time.isBefore(LocalTime.of(6, 0)));
         String timeSlot = isNight ? "NIGHT" : "DAY";
 
-        List<VehicleTariff> safeTariffs = (tariffs != null) ? tariffs : tariffRepository.findByServiceTypeIgnoreCase(sType);
+        List<VehicleTariff> safeTariffs = ((tariffs != null) ? tariffs : tariffRepository.findByServiceTypeIgnoreCase(sType))
+                .stream()
+                .filter(t -> !Boolean.FALSE.equals(t.getActive()))
+                .toList();
 
         // 1. Check for active Seasonal Tariff first
         Optional<VehicleTariff> seasonalOpt = Optional.empty();

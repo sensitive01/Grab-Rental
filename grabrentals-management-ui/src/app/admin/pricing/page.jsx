@@ -46,6 +46,8 @@ import {
   Clock,
   RotateCcw,
   Filter,
+  Power,
+  Ban,
 } from "lucide-react";
 
 const CATEGORIES = [
@@ -487,11 +489,21 @@ export default function AdminPricingPage() {
   const [stateFilter, setStateFilter] = useState("ALL");
   const [cityFilter, setCityFilter] = useState("ALL");
   const [categoryFilter, setCategoryFilter] = useState("ALL");
+  const [statusFilter, setStatusFilter] = useState("ALL"); // ALL, ACTIVE, DISABLED
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [sortConfig, setSortConfig] = useState({ key: "city", direction: "asc" });
   const [toast, setToast] = useState(null);
   const [confirmDialog, setConfirmDialog] = useState(null);
+  const [togglingRowId, setTogglingRowId] = useState(null);
+
+  // Disable/Enable by Car Model Modal State
+  const [isModelToggleModalOpen, setIsModelToggleModalOpen] = useState(false);
+  const [selectedModelsForToggle, setSelectedModelsForToggle] = useState([]);
+  const [modelToggleServices, setModelToggleServices] = useState([]); // empty = All Trip Types
+  const [modelToggleTariffType, setModelToggleTariffType] = useState("ALL"); // ALL | STANDARD | SEASONAL
+  const [modelToggleCity, setModelToggleCity] = useState("ALL");
+  const [togglingModels, setTogglingModels] = useState(false);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -1128,6 +1140,167 @@ export default function AdminPricingPage() {
     }
   }
 
+  const isTariffDisabled = (item) => {
+    if (!item) return false;
+    if (item.isAirportItem || (item.serviceType || "").toUpperCase() === "AIRPORT") {
+      return String(item.status || "ACTIVE").toUpperCase() !== "ACTIVE";
+    }
+    return item.active === false;
+  };
+
+  async function handleToggleRowStatus(item) {
+    const currentlyDisabled = isTariffDisabled(item);
+    const nextActive = currentlyDisabled;
+    setTogglingRowId(item.id);
+    try {
+      const isAirportRow = item.isAirportItem || (item.serviceType || "").toUpperCase() === "AIRPORT";
+      if (isAirportRow) {
+        const nextStatus = nextActive ? "ACTIVE" : "INACTIVE";
+        await adminApi.toggleAirportTariffStatus(item.id, nextStatus);
+        setAirportTariffs((prev) =>
+          prev.map((a) => (a.id === item.id ? { ...a, status: nextStatus } : a))
+        );
+      } else {
+        await adminApi.toggleTariffStatus(item.id, nextActive);
+        setTariffs((prev) =>
+          prev.map((t) => (t.id === item.id ? { ...t, active: nextActive } : t))
+        );
+      }
+      setToast({
+        type: "success",
+        message: `${item.modelName || item.category} (${item.city || "All Cities"}) pricing ${nextActive ? "enabled" : "disabled"}`,
+      });
+    } catch (err) {
+      console.error("[PricingMatrix] Row toggle error:", err);
+      setToast({
+        type: "error",
+        message: err?.response?.data?.message || err?.message || `Failed to ${nextActive ? "enable" : "disable"} pricing rule`,
+      });
+    } finally {
+      setTogglingRowId(null);
+    }
+  }
+
+  const modelSummaryList = useMemo(() => {
+    const map = new Map();
+    const hasServiceFilter = modelToggleServices.length > 0;
+    const normScopeCity = (modelToggleCity || "ALL").trim().toLowerCase();
+
+    unifiedTariffs.forEach((t) => {
+      if (hasServiceFilter) {
+        const sType = (t.serviceType || "ONE_WAY").toUpperCase();
+        const matchesService =
+          modelToggleServices.includes(sType) ||
+          (modelToggleServices.includes("ONE_WAY") && sType === "OUTSTATION");
+        if (!matchesService) return;
+      }
+      if (modelToggleTariffType !== "ALL") {
+        const isSeasonal = Boolean(t.seasonal);
+        if (modelToggleTariffType === "STANDARD" && isSeasonal) return;
+        if (modelToggleTariffType === "SEASONAL" && !isSeasonal) return;
+      }
+      if (normScopeCity !== "all") {
+        const tCity = (t.city || "").trim().toLowerCase();
+        if (tCity !== normScopeCity) return;
+      }
+
+      const name = (t.modelName || t.category || "").trim();
+      if (!name) return;
+      const key = name.toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, {
+          modelName: name,
+          categories: new Set(),
+          total: 0,
+          activeCount: 0,
+          disabledCount: 0,
+        });
+      }
+      const entry = map.get(key);
+      if (t.category) entry.categories.add(t.category);
+      entry.total += 1;
+      if (isTariffDisabled(t)) {
+        entry.disabledCount += 1;
+      } else {
+        entry.activeCount += 1;
+      }
+    });
+    return Array.from(map.values())
+      .map((e) => ({ ...e, categories: Array.from(e.categories) }))
+      .sort((a, b) => a.modelName.localeCompare(b.modelName));
+  }, [unifiedTariffs, modelToggleServices, modelToggleTariffType, modelToggleCity]);
+
+  const selectedModelToggleStats = useMemo(() => {
+    const selectedSet = new Set(selectedModelsForToggle.map((m) => m.trim().toLowerCase()));
+    let activeCount = 0;
+    let disabledCount = 0;
+    modelSummaryList.forEach((m) => {
+      if (selectedSet.has(m.modelName.trim().toLowerCase())) {
+        activeCount += m.activeCount;
+        disabledCount += m.disabledCount;
+      }
+    });
+    return { activeCount, disabledCount };
+  }, [modelSummaryList, selectedModelsForToggle]);
+
+  async function handleBulkToggleByModels(targetActive) {
+    if (selectedModelsForToggle.length === 0) {
+      setToast({ type: "error", message: "Please select at least one car model" });
+      return;
+    }
+    setTogglingModels(true);
+    try {
+      let totalUpdated = 0;
+      const includeAllServices = modelToggleServices.length === 0;
+      const includeAirport = includeAllServices || modelToggleServices.includes("AIRPORT");
+      const vehicleServiceTypes = modelToggleServices.filter((s) => s !== "AIRPORT");
+
+      if (includeAllServices || vehicleServiceTypes.length > 0) {
+        const res = await adminApi.bulkToggleTariffStatus({
+          modelNames: selectedModelsForToggle,
+          active: targetActive,
+          serviceTypes: vehicleServiceTypes,
+          tariffType: modelToggleTariffType,
+          city: modelToggleCity,
+        });
+        totalUpdated += res?.data?.updatedCount || 0;
+      }
+
+      if (includeAirport && modelToggleTariffType !== "SEASONAL") {
+        const normSet = new Set(selectedModelsForToggle.map((m) => m.trim().toLowerCase()));
+        const matchingAirport = airportTariffs.filter((a) => {
+          const mName = (a.modelName || a.category || "").trim().toLowerCase();
+          if (!normSet.has(mName)) return false;
+          if (modelToggleCity !== "ALL" && (a.city || "").trim().toLowerCase() !== modelToggleCity.trim().toLowerCase()) {
+            return false;
+          }
+          return true;
+        });
+        const nextStatus = targetActive ? "ACTIVE" : "INACTIVE";
+        await Promise.all(
+          matchingAirport.map((a) => adminApi.toggleAirportTariffStatus(a.id, nextStatus))
+        );
+        totalUpdated += matchingAirport.length;
+      }
+
+      await refreshData();
+      setIsModelToggleModalOpen(false);
+      setSelectedModelsForToggle([]);
+      setToast({
+        type: "success",
+        message: `${targetActive ? "Enabled" : "Disabled"} ${totalUpdated} pricing rule(s) for ${selectedModelsForToggle.length} car model(s)`,
+      });
+    } catch (err) {
+      console.error("[PricingMatrix] Bulk toggle error:", err);
+      setToast({
+        type: "error",
+        message: err?.response?.data?.message || err?.message || `Failed to ${targetActive ? "enable" : "disable"} pricing for selected car models`,
+      });
+    } finally {
+      setTogglingModels(false);
+    }
+  }
+
   function handleDelete(item) {
     if (item.isAirportItem || item.serviceType === "AIRPORT") {
       setConfirmDialog({
@@ -1253,6 +1426,12 @@ export default function AdminPricingPage() {
 
       const matchCategory = categoryFilter === "ALL" || (t.category && t.category.toLowerCase() === categoryFilter.toLowerCase());
 
+      const rowDisabled = isTariffDisabled(t);
+      const matchStatus =
+        statusFilter === "ALL" ||
+        (statusFilter === "ACTIVE" && !rowDisabled) ||
+        (statusFilter === "DISABLED" && rowDisabled);
+
       const matchSearch =
         !search.trim() ||
         t.category?.toLowerCase().includes(search.toLowerCase()) ||
@@ -1265,7 +1444,7 @@ export default function AdminPricingPage() {
         t.title?.toLowerCase().includes(search.toLowerCase()) ||
         t.serviceType?.toLowerCase().includes(search.toLowerCase());
 
-      return matchService && matchType && matchState && matchCity && matchCategory && matchSearch;
+      return matchService && matchType && matchState && matchCity && matchCategory && matchStatus && matchSearch;
     });
 
     if (!sortConfig?.key) return filtered;
@@ -1313,7 +1492,7 @@ export default function AdminPricingPage() {
       if (valA > valB) return sortConfig.direction === "asc" ? 1 : -1;
       return 0;
     });
-  }, [unifiedTariffs, serviceFilter, activeTab, stateFilter, cityFilter, categoryFilter, search, sortConfig]);
+  }, [unifiedTariffs, serviceFilter, activeTab, stateFilter, cityFilter, categoryFilter, statusFilter, search, sortConfig]);
 
   const totalPages = Math.ceil(filteredAndSortedTariffs.length / pageSize) || 1;
   const paginatedTariffs = useMemo(() => {
@@ -1334,6 +1513,7 @@ export default function AdminPricingPage() {
     setStateFilter("ALL");
     setCityFilter("ALL");
     setCategoryFilter("ALL");
+    setStatusFilter("ALL");
     setServiceFilter("ALL");
     setActiveServiceTab("ALL");
     setActiveTab("ALL");
@@ -1393,18 +1573,18 @@ export default function AdminPricingPage() {
             { label: "Pricing Matrix" },
           ]}
         />
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
           <Button
             onClick={() => handleOpenCreate("STANDARD", activeServiceTab !== "ALL" ? activeServiceTab : serviceFilter !== "ALL" ? serviceFilter : "OUTSTATION")}
             variant="outline"
-            className="text-xs gap-1.5 shadow-xs border-blue-300 text-blue-600 hover:bg-blue-50"
+            className="text-xs gap-1.5 shadow-xs border-blue-300 text-blue-600 hover:bg-blue-50 whitespace-nowrap"
           >
             <PlusCircle className="w-3.5 h-3.5 text-blue-600" />
             + Standard Tariff
           </Button>
           <Button
             onClick={() => handleOpenCreate("SEASONAL", activeServiceTab !== "ALL" ? activeServiceTab : serviceFilter !== "ALL" ? serviceFilter : "OUTSTATION")}
-            className="bg-amber-600 hover:bg-amber-700 text-white text-xs gap-1.5 shadow-sm"
+            className="bg-amber-600 hover:bg-amber-700 text-white text-xs gap-1.5 shadow-sm whitespace-nowrap"
           >
             <Sparkles className="w-3.5 h-3.5" />
             + Seasonal Surge
@@ -1658,18 +1838,41 @@ export default function AdminPricingPage() {
             ))}
           </div>
 
-          <div className="flex items-center gap-2">
-            {(search || stateFilter !== "ALL" || cityFilter !== "ALL" || categoryFilter !== "ALL" || serviceFilter !== "ALL" || activeTab !== "ALL") && (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedModelsForToggle([]);
+                if (serviceFilter !== "ALL") {
+                  setModelToggleServices(serviceFilter === "OUTSTATION" ? ["ONE_WAY", "ROUND_TRIP"] : [serviceFilter]);
+                } else if (activeServiceTab === "OUTSTATION") {
+                  setModelToggleServices(["ONE_WAY", "ROUND_TRIP"]);
+                } else if (activeServiceTab !== "ALL") {
+                  setModelToggleServices([activeServiceTab]);
+                } else {
+                  setModelToggleServices([]);
+                }
+                setModelToggleTariffType(activeTab || "ALL");
+                setModelToggleCity(cityFilter);
+                setIsModelToggleModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Ban className="w-3.5 h-3.5 text-rose-600" />
+              Disable by Car Model
+            </button>
+
+            {(search || stateFilter !== "ALL" || cityFilter !== "ALL" || categoryFilter !== "ALL" || statusFilter !== "ALL" || serviceFilter !== "ALL" || activeTab !== "ALL") && (
               <button
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 transition-colors whitespace-nowrap cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset Filters
               </button>
             )}
 
-            <div className="flex items-center gap-1.5 text-xs text-slate-500 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-2xs">
+            <div className="flex items-center gap-1.5 text-xs text-slate-500 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-2xs whitespace-nowrap">
               <span>Showing</span>
               <strong className="text-slate-900 font-bold">{filteredAndSortedTariffs.length.toLocaleString()}</strong>
               <span>of {unifiedTariffs.length.toLocaleString()}</span>
@@ -1757,6 +1960,23 @@ export default function AdminPricingPage() {
                   {ct}
                 </option>
               ))}
+            </select>
+          </div>
+
+          {/* Status Filter */}
+          <div className="flex items-center gap-1.5">
+            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Status:</span>
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="px-2.5 py-1.5 text-xs font-semibold border border-slate-200 rounded-lg bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+            >
+              <option value="ALL">All</option>
+              <option value="ACTIVE">Active</option>
+              <option value="DISABLED">Disabled</option>
             </select>
           </div>
 
@@ -1960,8 +2180,13 @@ export default function AdminPricingPage() {
                   marginPct = c > 0 ? ((c - v) / c) * 100 : 0;
                 }
 
+                const rowDisabled = isTariffDisabled(t);
+
                 return (
-                  <TableRow key={t.id} className="hover:bg-slate-50/80 transition-colors">
+                  <TableRow
+                    key={t.id}
+                    className={`transition-colors ${rowDisabled ? "bg-slate-50/70 opacity-65 hover:opacity-90" : "hover:bg-slate-50/80"}`}
+                  >
                     {/* Category / Model */}
                     <TableCell>
                       <div className="font-bold text-slate-900 text-sm">{t.modelName}</div>
@@ -2028,22 +2253,30 @@ export default function AdminPricingPage() {
 
                     {/* Type */}
                     <TableCell>
-                      {t.seasonal ? (
-                        <div className="text-[11px]">
-                          <span className="inline-flex items-center gap-1 font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md border border-amber-200">
-                            <Flame className="w-3 h-3 text-amber-600" />
-                            {t.seasonName || "Seasonal Surge"}
+                      <div className="flex flex-col items-start gap-1">
+                        {t.seasonal ? (
+                          <div className="text-[11px]">
+                            <span className="inline-flex items-center gap-1 font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md border border-amber-200">
+                              <Flame className="w-3 h-3 text-amber-600" />
+                              {t.seasonName || "Seasonal Surge"}
+                            </span>
+                            <span className="block text-[10px] text-slate-400 mt-1">
+                              {t.startDate} → {t.endDate}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                            <Check className="w-3 h-3 text-emerald-600" />
+                            Standard
                           </span>
-                          <span className="block text-[10px] text-slate-400 mt-1">
-                            {t.startDate} → {t.endDate}
+                        )}
+                        {rowDisabled && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200">
+                            <Ban className="w-2.5 h-2.5" />
+                            Disabled
                           </span>
-                        </div>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                          <Check className="w-3 h-3 text-emerald-600" />
-                          Standard
-                        </span>
-                      )}
+                        )}
+                      </div>
                     </TableCell>
 
                     {/* Weekday Rates */}
@@ -2106,6 +2339,18 @@ export default function AdminPricingPage() {
                     {/* Actions */}
                     <TableCell className="text-right pr-4">
                       <div className="flex items-center justify-end gap-1">
+                        <button
+                          onClick={() => handleToggleRowStatus(t)}
+                          disabled={togglingRowId === t.id}
+                          className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                            rowDisabled
+                              ? "text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50"
+                              : "text-amber-600 hover:text-amber-700 hover:bg-amber-50"
+                          } ${togglingRowId === t.id ? "opacity-50 pointer-events-none" : ""}`}
+                          title={rowDisabled ? "Enable Pricing" : "Disable Pricing"}
+                        >
+                          <Power className="w-4 h-4" />
+                        </button>
                         <button
                           onClick={() => handleStartEdit(t)}
                           className="p-1.5 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
@@ -3826,6 +4071,202 @@ export default function AdminPricingPage() {
             </Button>
           </div>
         </form>
+      </Modal>
+
+      {/* DISABLE / ENABLE BY CAR MODEL MODAL */}
+      <Modal
+        isOpen={isModelToggleModalOpen}
+        onClose={() => setIsModelToggleModalOpen(false)}
+        title="Disable or Enable Pricing by Car Model"
+        maxWidth="max-w-xl"
+      >
+        <div className="space-y-3 sm:space-y-4">
+
+          <div>
+            <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+              Trip Type (Multi-Select)
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => setModelToggleServices([])}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                  modelToggleServices.length === 0
+                    ? "bg-blue-600 text-white border-blue-600 shadow-xs"
+                    : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                }`}
+              >
+                All Trip Types
+              </button>
+              {[
+                { id: "ONE_WAY", label: "One Way" },
+                { id: "ROUND_TRIP", label: "Round Trip" },
+                { id: "LOCAL", label: "Local" },
+                { id: "AIRPORT", label: "Airport" },
+              ].map((tt) => {
+                const isSelected = modelToggleServices.includes(tt.id);
+                return (
+                  <button
+                    key={tt.id}
+                    type="button"
+                    onClick={() => {
+                      setModelToggleServices((prev) =>
+                        isSelected ? prev.filter((s) => s !== tt.id) : [...prev, tt.id]
+                      );
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-blue-600 text-white border-blue-600 shadow-xs"
+                        : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                    }`}
+                  >
+                    {tt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
+                Tariff Type
+              </label>
+              <select
+                value={modelToggleTariffType}
+                onChange={(e) => setModelToggleTariffType(e.target.value)}
+                className="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-lg bg-white text-slate-700"
+              >
+                <option value="ALL">All (Standard + Seasonal)</option>
+                <option value="STANDARD">Standard Only</option>
+                <option value="SEASONAL">Seasonal Surge Only</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
+                City Scope
+              </label>
+              <select
+                value={modelToggleCity}
+                onChange={(e) => setModelToggleCity(e.target.value)}
+                className="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-lg bg-white text-slate-700"
+              >
+                <option value="ALL">All Cities</option>
+                {availableCities.map((ct) => (
+                  <option key={ct} value={ct}>
+                    {ct}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-1">
+            <span className="text-xs font-bold text-slate-700">
+              Car Models ({selectedModelsForToggle.length} selected)
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setSelectedModelsForToggle(modelSummaryList.map((m) => m.modelName))}
+                className="text-[11px] font-bold text-blue-600 hover:underline cursor-pointer"
+              >
+                Select All
+              </button>
+              <span className="text-slate-300">|</span>
+              <button
+                type="button"
+                onClick={() => setSelectedModelsForToggle([])}
+                className="text-[11px] font-bold text-slate-500 hover:underline cursor-pointer"
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <div className="max-h-[38vh] sm:max-h-64 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100">
+            {modelSummaryList.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-400">
+                No car models found in pricing matrix.
+              </div>
+            ) : (
+              modelSummaryList.map((m) => {
+                const checked = selectedModelsForToggle.includes(m.modelName);
+                return (
+                  <label
+                    key={m.modelName}
+                    className={`flex items-center justify-between gap-2 px-3 sm:px-3.5 py-2.5 cursor-pointer transition-colors ${
+                      checked ? "bg-blue-50/70" : "hover:bg-slate-50"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => {
+                          setSelectedModelsForToggle((prev) =>
+                            checked
+                              ? prev.filter((name) => name !== m.modelName)
+                              : [...prev, m.modelName]
+                          );
+                        }}
+                        className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <span className="text-xs font-bold text-slate-800 block truncate">{m.modelName}</span>
+                        {m.categories.length > 0 && (
+                          <span className="block text-[10px] text-slate-400 truncate">
+                            {m.categories.join(", ")}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-[10px] font-bold shrink-0">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        {m.activeCount} active
+                      </span>
+                      {m.disabledCount > 0 && (
+                        <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                          {m.disabledCount} disabled
+                        </span>
+                      )}
+                    </div>
+                  </label>
+                );
+              })
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsModelToggleModalOpen(false)}
+              disabled={togglingModels}
+              className="col-span-2 order-last sm:order-first w-full sm:w-auto justify-center"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              onClick={() => handleBulkToggleByModels(true)}
+              disabled={togglingModels || selectedModelToggleStats.disabledCount === 0}
+              className="w-full sm:w-auto justify-center bg-emerald-600 hover:bg-emerald-700 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs gap-1.5"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              {togglingModels ? "Updating..." : "Enable Selected"}
+            </Button>
+            <Button
+              type="button"
+              onClick={() => handleBulkToggleByModels(false)}
+              disabled={togglingModels || selectedModelToggleStats.activeCount === 0}
+              className="w-full sm:w-auto justify-center bg-rose-600 hover:bg-rose-700 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs gap-1.5"
+            >
+              <Ban className="w-3.5 h-3.5 shrink-0" />
+              {togglingModels ? "Updating..." : "Disable Selected"}
+            </Button>
+          </div>
+        </div>
       </Modal>
 
       {/* CONFIRMATION POPUP DIALOG */}

@@ -211,6 +211,10 @@ public class VehicleTariff {
     @Builder.Default
     private BigDecimal vendorPetCharge = BigDecimal.ZERO;
 
+    @Column(name = "is_active", nullable = false, columnDefinition = "boolean default true")
+    @Builder.Default
+    private Boolean active = true;
+
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
