@@ -162,7 +162,22 @@ public class AirportTariffService {
             LocalTime time
     ) {
         List<AirportTariff> activeTariffs = airportTariffRepository.findByStatusIgnoreCaseOrderByCreatedAtDesc("ACTIVE");
-        if (activeTariffs.isEmpty()) {
+        return findMatchingTariffFromList(activeTariffs, city, state, tripDirection, category, modelName, seatingCapacity, distanceKm, date, time);
+    }
+
+    public Optional<AirportTariff> findMatchingTariffFromList(
+            List<AirportTariff> activeTariffs,
+            String city,
+            String state,
+            String tripDirection,
+            String category,
+            String modelName,
+            String seatingCapacity,
+            int distanceKm,
+            LocalDate date,
+            LocalTime time
+    ) {
+        if (activeTariffs == null || activeTariffs.isEmpty()) {
             return Optional.empty();
         }
 
@@ -326,27 +341,42 @@ public class AirportTariffService {
 
         // 1. Exact city match
         if (city != null && !city.isBlank()) {
-            Optional<AirportTariff> cityMatch = tariffs.stream()
+            List<AirportTariff> cityMatches = tariffs.stream()
                     .filter(t -> t.getCity() != null && t.getCity().trim().equalsIgnoreCase(city.trim()))
-                    .findFirst();
-            if (cityMatch.isPresent()) return cityMatch;
+                    .toList();
+            if (!cityMatches.isEmpty()) return selectMostSpecificSchedule(cityMatches);
         }
 
         // 2. State match with city == "ALL" or null
         if (state != null && !state.isBlank()) {
-            Optional<AirportTariff> stateMatch = tariffs.stream()
+            List<AirportTariff> stateMatches = tariffs.stream()
                     .filter(t -> t.getState() != null && t.getState().trim().equalsIgnoreCase(state.trim()))
                     .filter(t -> t.getCity() == null || t.getCity().isBlank() || "ALL".equalsIgnoreCase(t.getCity().trim()))
-                    .findFirst();
-            if (stateMatch.isPresent()) return stateMatch;
+                    .toList();
+            if (!stateMatches.isEmpty()) return selectMostSpecificSchedule(stateMatches);
         }
 
         // 3. Fallback to generic "ALL" city and state
-        return tariffs.stream()
+        List<AirportTariff> fallbackMatches = tariffs.stream()
                 .filter(t -> (t.getCity() == null || "ALL".equalsIgnoreCase(t.getCity().trim()))
                           && (t.getState() == null || "ALL".equalsIgnoreCase(t.getState().trim())))
-                .findFirst()
-                .or(() -> tariffs.stream().findFirst());
+                .toList();
+        if (!fallbackMatches.isEmpty()) return selectMostSpecificSchedule(fallbackMatches);
+
+        return selectMostSpecificSchedule(tariffs);
+    }
+
+    private Optional<AirportTariff> selectMostSpecificSchedule(List<AirportTariff> candidates) {
+        return candidates.stream().max(Comparator
+                .comparingInt((AirportTariff t) -> {
+                    String slot = t.getTimeSlotType();
+                    return (slot != null && !slot.isBlank() && !"ALL_DAY".equalsIgnoreCase(slot.trim())) ? 1 : 0;
+                })
+                .thenComparingInt(t -> {
+                    String days = t.getDaysOfWeek();
+                    return (days != null && !days.isBlank() && !"ALL".equalsIgnoreCase(days.trim())) ? 1 : 0;
+                })
+        );
     }
 
     @Transactional

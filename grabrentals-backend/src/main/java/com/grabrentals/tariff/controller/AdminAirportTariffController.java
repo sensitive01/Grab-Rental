@@ -1,6 +1,7 @@
 package com.grabrentals.tariff.controller;
 
 import com.grabrentals.common.response.ApiResponse;
+import com.grabrentals.tariff.config.AirportTariffSeeder;
 import com.grabrentals.tariff.dto.AirportTariffRequest;
 import com.grabrentals.tariff.dto.AirportTariffResponse;
 import com.grabrentals.tariff.service.AirportTariffService;
@@ -19,6 +20,7 @@ import java.util.UUID;
 public class AdminAirportTariffController {
 
     private final AirportTariffService airportTariffService;
+    private final AirportTariffSeeder airportTariffSeeder;
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<AirportTariffResponse>>> getAll(
@@ -67,5 +69,16 @@ public class AdminAirportTariffController {
         airportTariffService.seedDefaultAirportTariffs();
         List<AirportTariffResponse> all = airportTariffService.getAllTariffs(null, null, null, null, null);
         return ResponseEntity.ok(ApiResponse.success("Default airport tariffs seeded successfully", all));
+    }
+
+    @PostMapping("/sync-rate-card")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> syncRateCard(
+            @RequestParam(defaultValue = "false") boolean force
+    ) {
+        int seeded = airportTariffSeeder.syncAirportRateCard(force);
+        return ResponseEntity.ok(ApiResponse.success(
+                "Airport rate card sync completed (" + seeded + " rules)",
+                Map.of("seededCount", seeded, "force", force)
+        ));
     }
 }

@@ -52,6 +52,9 @@ app:
     tariff:
       enabled: ${SEED_TARIFF_ENABLED:true}
       force: ${SEED_TARIFF_FORCE:false}
+    airport-tariff:
+      enabled: ${SEED_AIRPORT_TARIFF_ENABLED:false}
+      force: ${SEED_AIRPORT_TARIFF_FORCE:false}
   cloudinary:
     cloud-name: ${CLOUDINARY_CLOUD_NAME:}
     api-key: ${CLOUDINARY_API_KEY:}
