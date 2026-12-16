@@ -246,9 +246,10 @@ public class AdminTariffController {
         java.math.BigDecimal luggageCarrier = parseBigDecimal(payload.get("luggageCarrierFee"));
         java.math.BigDecimal languageChauffeur = parseBigDecimal(payload.get("languageChauffeurFee"));
         java.math.BigDecimal expressway = parseBigDecimal(payload.get("expresswayFee"));
+        java.math.BigDecimal dieselVehicle = parseBigDecimal(payload.get("dieselVehicleFee"));
 
         com.grabrentals.tariff.entity.PricingTaxConfig updated = pricingTaxConfigService.updateConfig(
-                gst, gstAmount, gstType, driverAllowance, driverAllowanceAmount, driverAllowanceType, lessThan3Years, luggageCarrier, languageChauffeur, expressway
+                gst, gstAmount, gstType, driverAllowance, driverAllowanceAmount, driverAllowanceType, lessThan3Years, luggageCarrier, languageChauffeur, expressway, dieselVehicle
         );
         return ResponseEntity.ok(ApiResponse.success("Pricing tax configuration updated successfully", updated));
     }

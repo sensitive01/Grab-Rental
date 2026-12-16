@@ -81,6 +81,22 @@ function extractBookingAddons(booking) {
     });
   }
 
+  // 3b. Diesel Vehicle
+  if (/diesel vehicle/i.test(spec)) {
+    const m = spec.match(/Diesel Vehicle[^?₹)]*\(?[?₹]?(\d+)\)?/i);
+    let fee = 249;
+    if (m && m[1]) fee = Number(m[1]);
+    list.push({
+      id: "diesel_vehicle",
+      name: "Diesel Vehicle",
+      description: "Guaranteed diesel vehicle upgrade",
+      sacCode: "9966",
+      packageQty: "1 Vehicle",
+      price: fee,
+      emoji: "⛽",
+    });
+  }
+
   // 4. FASTag Highway Tolls
   if (/fastag tolls|fastag pass|expressway fastag|expressway toll/i.test(spec) || Number(booking.tollCharges) > 0) {
     const m = spec.match(/(?:FASTag Tolls|Expressway FASTag Pass|Expressway FASTag|Highway FASTag)[^?₹)]*\(?[?₹]?(\d+)\)?/i);

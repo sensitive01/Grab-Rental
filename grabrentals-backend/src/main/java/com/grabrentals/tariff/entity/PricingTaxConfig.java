@@ -63,6 +63,10 @@ public class PricingTaxConfig {
     @Builder.Default
     private BigDecimal expresswayFee = new BigDecimal("415.00");
 
+    @Column(name = "diesel_vehicle_fee", precision = 10, scale = 2, columnDefinition = "numeric(10,2) default 249.00")
+    @Builder.Default
+    private BigDecimal dieselVehicleFee = new BigDecimal("249.00");
+
     @Column(name = "default_pet_charge", precision = 10, scale = 2)
     @Builder.Default
     private BigDecimal defaultPetCharge = new BigDecimal("499.00");

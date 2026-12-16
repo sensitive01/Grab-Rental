@@ -36,7 +36,7 @@ export default function PrivacyPolicyPage() {
             Last Updated: <span className="font-semibold text-slate-700">{lastUpdated}</span> • Effective Immediately
           </p>
           <p className="text-sm text-slate-600 mt-3 leading-relaxed">
-            At Grab-Rental Technologies Pvt. Ltd. (&ldquo;Grab-Rental&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;), your privacy and data security are our top priorities. This Privacy Policy details how we collect, use, store, and safeguard your personal information across our web platform and mobile services.
+            At Grab Rentals (&ldquo;Grab Rentals&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;), your privacy and data security are our top priorities. This Privacy Policy details how we collect, use, store, and safeguard your personal information across our web platform and mobile services.
           </p>
         </div>
 
@@ -115,7 +115,7 @@ export default function PrivacyPolicyPage() {
             </div>
             <p>If you have any questions or grievances regarding this Privacy Policy, please reach us at:</p>
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold space-y-1">
-              <p className="font-bold text-slate-900">Grab Rental Technologies Pvt. Ltd. — Data Protection Desk</p>
+              <p className="font-bold text-slate-900">Grab Rentals — Data Protection Desk</p>
               <p>Email: <a href="mailto:grabrentals2016@gmail.com" className="text-amber-700 underline">grabrentals2016@gmail.com</a></p>
               <p>Helpline: +91 9071 100 200</p>
               <p>Address: Bangalore, Karnataka</p>

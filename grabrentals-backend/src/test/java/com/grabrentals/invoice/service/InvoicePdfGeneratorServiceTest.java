@@ -360,4 +360,45 @@ class InvoicePdfGeneratorServiceTest {
         assertFalse(mavqdNorm.contains("7 - "));
         assertFalse(mavqdNorm.contains("7 \u2014 "));
     }
+
+    @Test
+    @DisplayName("Verify Travel Itinerary parses FASTag Toll, DriverAllowance, and Diesel Vehicle add-on accurately")
+    void testTravelItineraryTollDriverAllowanceAndDieselAddon() throws Exception {
+        Booking booking = Booking.builder()
+                .bookingReference("GR-2026-X8XTS")
+                .passengerName("Bharath")
+                .passengerPhone("+919345004690")
+                .pickupCity("Bengaluru")
+                .dropCity("Chennai")
+                .tripType("ONE_WAY")
+                .vehicleCategory("SUV")
+                .totalFare(new BigDecimal("9359.00"))
+                .finalTotalFare(new BigDecimal("9359.00"))
+                .specialInstructions("Vehicle: Innova Crysta | Fuel: CNG | Distance: 341 km | FASTag Toll: ₹525 | Rate: ₹21/km | ExtraKM: ₹21/km | BaseFare: ₹7161 | DriverAllowance: ₹716 (Driver Allowance) | Taxes: ₹409 (GST (5%)) | Less than 3 years Old Vehicle (₹299) | Diesel Vehicle (₹249)")
+                .status(BookingStatus.CONFIRMED)
+                .build();
+
+        var addons = com.grabrentals.customer.dto.BookingResponse.extractAddons(booking);
+        assertEquals(4, addons.size());
+        assertEquals(new BigDecimal("299"), addons.stream().filter(a -> "less_than_3_years".equals(a.getId())).findFirst().orElseThrow().getPrice());
+        assertEquals(new BigDecimal("249"), addons.stream().filter(a -> "diesel_vehicle".equals(a.getId())).findFirst().orElseThrow().getPrice());
+        assertEquals(new BigDecimal("525"), addons.stream().filter(a -> "expressway".equals(a.getId())).findFirst().orElseThrow().getPrice());
+        assertEquals(new BigDecimal("716"), addons.stream().filter(a -> "driver_allowance".equals(a.getId())).findFirst().orElseThrow().getPrice());
+
+        byte[] pdfBytes = service.generatePdf(booking, 1);
+        String text;
+        try (com.lowagie.text.pdf.PdfReader reader = new com.lowagie.text.pdf.PdfReader(pdfBytes)) {
+            com.lowagie.text.pdf.parser.PdfTextExtractor extractor = new com.lowagie.text.pdf.parser.PdfTextExtractor(reader);
+            StringBuilder sb = new StringBuilder();
+            for (int p = 1; p <= reader.getNumberOfPages(); p++) {
+                sb.append(extractor.getTextFromPage(p)).append("\n");
+            }
+            text = sb.toString().replaceAll("\\s+", " ");
+        }
+        assertTrue(text.contains("Rs. 7,161"), "Base Fare should be Rs. 7,161 but was: " + text);
+        assertTrue(text.contains("Diesel Vehicle"), "Travel Itinerary should list Diesel Vehicle");
+        assertTrue(text.contains("Rs. 249"), "Travel Itinerary should list Rs. 249 for Diesel Vehicle");
+        assertTrue(text.contains("Rs. 525"), "Travel Itinerary should list Rs. 525 for FASTag Highway Tolls");
+        assertTrue(text.contains("Rs. 716"), "Travel Itinerary should list Rs. 716 for Driver Allowance");
+    }
 }

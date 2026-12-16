@@ -134,6 +134,9 @@ function parseTripDetails(booking) {
   const hasExpressway = cached.selectedAddons?.expressway ?? /Expressway Fastag/i.test(spec);
   const expresswayFee = cached.expresswayFee || Number(spec.match(/Expressway Fastag[^)]*₹(\d+)/i)?.[1]) || 415;
 
+  const hasDieselVehicle = cached.selectedAddons?.dieselVehicle ?? /Diesel Vehicle/i.test(spec);
+  const dieselVehicleFee = cached.dieselVehicleFee || Number(spec.match(/Diesel Vehicle[^)]*₹(\d+)/i)?.[1]) || 249;
+
   // Pet Friendly Ride & Add-on
   const isPetFriendly = Boolean(
     booking.isPetFriendly ??
@@ -163,11 +166,12 @@ function parseTripDetails(booking) {
     (cached.vendorPetPayout != null && Number(cached.vendorPetPayout) > 0 ? Number(cached.vendorPetPayout) :
     (Number(spec.match(/Vendor Pet Fee:\s*₹?([0-9.]+)/i)?.[1]) || 0));
 
-  const hasAnyAddons = hasLessThan3Years || hasLuggageCarrier || hasLanguageChauffeur || hasExpressway || isPetFriendly;
+  const hasAnyAddons = hasLessThan3Years || hasLuggageCarrier || hasLanguageChauffeur || hasExpressway || hasDieselVehicle || isPetFriendly;
   const standardAddonsTotal = (hasLessThan3Years ? lessThan3YearsFee : 0) +
                               (hasLuggageCarrier ? luggageCarrierFee : 0) +
                               (hasLanguageChauffeur ? languageChauffeurFee : 0) +
-                              (hasExpressway ? expresswayFee : 0);
+                              (hasExpressway ? expresswayFee : 0) +
+                              (hasDieselVehicle ? dieselVehicleFee : 0);
   const addonsTotal = standardAddonsTotal + (isPetFriendly ? petCharge : 0);
 
   // Coupon
@@ -196,8 +200,17 @@ function parseTripDetails(booking) {
   const advancePaid = Number(booking.advancePaid ?? cached.advanceAmount ?? totalFare);
   const dueAmount = totalFare > advancePaid ? totalFare - advancePaid : 0;
 
+  const isAirport =
+    String(booking.serviceType || "").toUpperCase() === "AIRPORT" ||
+    String(booking.tripType || "").toUpperCase().includes("AIRPORT");
+
+  const tollPrice =
+    (Number(cached.tollPrice) > 0 ? Number(cached.tollPrice) : 0) ||
+    (Number(booking.tollCharges) > 0 ? Number(booking.tollCharges) : 0) ||
+    Number(spec.match(/FASTag\s*Toll:\s*₹?(\d+)/i)?.[1] || 0);
+
   let baseFare = cached.baseFare || Number(spec.match(/BaseFare:\s*₹?(\d+)/i)?.[1]);
-  let driverAllowance = cached.driverAllowance || Number(spec.match(/DriverAllowance:\s*₹?(\d+)/i)?.[1]);
+  let driverAllowance = isAirport ? 0 : (cached.driverAllowance || Number(spec.match(/DriverAllowance:\s*₹?(\d+)/i)?.[1]));
   let driverAllowanceLabel = cached.driverAllowanceLabel || spec.match(/DriverAllowance:\s*₹?\d+\s*\(([^)]+)\)/i)?.[1] || "Driver Allowance";
   let taxes = cached.taxes || Number(spec.match(/Taxes:\s*₹?(\d+)/i)?.[1]);
   let gstLabel = cached.gstLabel || spec.match(/Taxes:\s*₹?\d+\s*\(([^)]+)\)/i)?.[1] || "GST";
@@ -211,10 +224,10 @@ function parseTripDetails(booking) {
   }
 
   if (!baseFare || baseFare <= 0) {
-    const net = Math.max(0, totalFare + couponDiscount - standardAddonsTotal - (isPetFriendly ? petCharge : 0));
-    baseFare = Math.round(net / 1.166);
-    driverAllowance = Math.round(baseFare * 0.10);
-    taxes = Math.max(0, totalFare + couponDiscount - baseFare - driverAllowance - standardAddonsTotal - (isPetFriendly ? petCharge : 0));
+    const net = Math.max(0, totalFare + couponDiscount - standardAddonsTotal - (isPetFriendly ? petCharge : 0) - tollPrice);
+    baseFare = isAirport ? Math.round(net / 1.05) : Math.round(net / 1.166);
+    driverAllowance = isAirport ? 0 : Math.round(baseFare * 0.10);
+    taxes = Math.max(0, totalFare + couponDiscount - baseFare - driverAllowance - standardAddonsTotal - (isPetFriendly ? petCharge : 0) - tollPrice);
   }
 
   return {
@@ -236,8 +249,11 @@ function parseTripDetails(booking) {
     languageChauffeurFee,
     hasExpressway,
     expresswayFee,
+    hasDieselVehicle,
+    dieselVehicleFee,
     hasAnyAddons,
     addonsTotal,
+    tollPrice,
     couponCode,
     couponDiscount,
     userNote,
@@ -831,6 +847,18 @@ export default function TripDetailsTrackingPage({ params }) {
                     </div>
                   )}
 
+                  {parsed.hasDieselVehicle && (
+                    <div className="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-1">
+                      <div className="flex justify-between items-center">
+                        <span className="font-extrabold text-amber-950 flex items-center gap-1.5">
+                          <Fuel className="w-3.5 h-3.5 text-amber-700" /> Diesel Vehicle
+                        </span>
+                        <span className="font-black text-amber-900 font-mono">+₹{parsed.dieselVehicleFee}</span>
+                      </div>
+                      <p className="text-[11px] text-amber-800">Guaranteed diesel vehicle upgrade.</p>
+                    </div>
+                  )}
+
                   {parsed.hasLuggageCarrier && (
                     <div className="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-1">
                       <div className="flex justify-between items-center">
@@ -940,10 +968,12 @@ export default function TripDetailsTrackingPage({ params }) {
                 </div>
 
                 {/* Driver Allowance */}
-                <div className="flex justify-between items-center">
-                  <span>{parsed.driverAllowanceLabel}</span>
-                  <span className="font-bold text-slate-900">₹{parsed.driverAllowance.toLocaleString()}</span>
-                </div>
+                {parsed.driverAllowance > 0 && (
+                  <div className="flex justify-between items-center">
+                    <span>{parsed.driverAllowanceLabel}</span>
+                    <span className="font-bold text-slate-900">₹{parsed.driverAllowance.toLocaleString()}</span>
+                  </div>
+                )}
 
                 {/* GST */}
                 <div className="flex justify-between items-center">
@@ -956,6 +986,13 @@ export default function TripDetailsTrackingPage({ params }) {
                   <div className="flex justify-between items-center text-amber-800">
                     <span>Vehicle &lt; 3 Years Old</span>
                     <span className="font-bold">+ ₹{parsed.lessThan3YearsFee}</span>
+                  </div>
+                )}
+
+                {parsed.hasDieselVehicle && (
+                  <div className="flex justify-between items-center text-amber-800">
+                    <span>Diesel Vehicle</span>
+                    <span className="font-bold">+ ₹{parsed.dieselVehicleFee}</span>
                   </div>
                 )}
 
@@ -993,7 +1030,11 @@ export default function TripDetailsTrackingPage({ params }) {
                 {/* FASTag Toll */}
                 <div className="flex justify-between items-center">
                   <span>FASTag Highway Toll</span>
-                  <span className="text-emerald-700 font-bold">Included (₹0)</span>
+                  {parsed.tollPrice > 0 ? (
+                    <span className="font-bold text-slate-900">+ ₹{parsed.tollPrice.toLocaleString()}</span>
+                  ) : (
+                    <span className="text-emerald-700 font-bold">Included (₹0)</span>
+                  )}
                 </div>
 
                 {/* Coupon discount if any */}

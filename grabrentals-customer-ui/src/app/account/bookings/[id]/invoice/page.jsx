@@ -68,8 +68,8 @@ function extractBookingAddons(booking) {
   }
 
   // 3. Guaranteed Car < 3 Years
-  if (/car < 3 years|vehicle < 3 years|new car guarantee/i.test(spec)) {
-    const m = spec.match(/Car < 3 Years\s*\([?₹](\d+)\)/i);
+  if (/guaranteed car < 3 years|car < 3 years|vehicle < 3 years|new car guarantee|less than 3 years/i.test(spec)) {
+    const m = spec.match(/(?:Guaranteed Car < 3 Years|Car < 3 Years|Less than 3 years)[^?₹)]*\(?[?₹]?(\d+)\)?/i);
     let fee = 299;
     if (m && m[1]) fee = Number(m[1]);
     list.push({
@@ -83,17 +83,33 @@ function extractBookingAddons(booking) {
     });
   }
 
-  // 4. Expressway FASTag Pass
-  if (/fastag pass|expressway fastag/i.test(spec)) {
-    const m = spec.match(/Expressway FASTag Pass\s*\([?₹](\d+)\)/i);
+  // 3b. Diesel Vehicle
+  if (/diesel vehicle/i.test(spec)) {
+    const m = spec.match(/Diesel Vehicle[^?₹)]*\(?[?₹]?(\d+)\)?/i);
+    let fee = 249;
+    if (m && m[1]) fee = Number(m[1]);
+    list.push({
+      id: "diesel_vehicle",
+      name: "Diesel Vehicle",
+      description: "Guaranteed diesel vehicle upgrade",
+      sacCode: "9966",
+      packageQty: "1 Vehicle",
+      price: fee,
+      emoji: "⛽"
+    });
+  }
+
+  // 4. Expressway FASTag Pass / FASTag Toll
+  if (/fastag pass|expressway fastag|fastag\s*tolls?/i.test(spec)) {
+    const m = spec.match(/(?:FASTag\s*Tolls?|Expressway FASTag Pass|Expressway FASTag|Highway FASTag)[^?₹)]*\(?[?₹]?(\d+)\)?/i);
     let fee = 415;
     if (m && m[1]) fee = Number(m[1]);
     list.push({
       id: "fastag_pass",
-      name: "Expressway FASTag Included",
+      name: "FASTag Highway Tolls",
       description: "Prepaid electronic highway toll plaza pass",
       sacCode: "9966",
-      packageQty: "Unlimited",
+      packageQty: "1 Trip",
       price: fee,
       emoji: "🛣️"
     });

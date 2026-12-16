@@ -25,15 +25,15 @@ class AirportTariffSeederTest {
     static void setUp() {
         AirportTariffSeeder seeder = new AirportTariffSeeder(null, new ObjectMapper());
         List<AirportTariffSeeder.AirportRateRecord> records = seeder.loadMatrixFromClasspath();
-        assertEquals(80, records.size(), "Expected 80 Sedan & SUV airport rate records");
+        assertEquals(200, records.size(), "Expected 200 Sedan, SUV, Innovacrysta, MUV & Hatchback airport rate records");
         seededAirportTariffs = seeder.buildEntitiesForAllHubs(records);
         service = new AirportTariffService(null);
     }
 
     @Test
-    @DisplayName("Verify 80 rules seeded across all 15 airport cities only")
+    @DisplayName("Verify 200 rules seeded across all 15 airport cities only")
     void testHubCountAndServiceability() {
-        assertEquals(15 * 80, seededAirportTariffs.size());
+        assertEquals(15 * 200, seededAirportTariffs.size());
         assertTrue(seededAirportTariffs.stream().anyMatch(t -> "Bangalore".equals(t.getCity())));
         assertTrue(seededAirportTariffs.stream().anyMatch(t -> "Chennai".equals(t.getCity())));
         assertTrue(seededAirportTariffs.stream().anyMatch(t -> "Mumbai".equals(t.getCity())));
@@ -71,5 +71,35 @@ class AirportTariffSeederTest {
         );
         assertTrue(monEveningSuv.isPresent());
         assertEquals(new BigDecimal("1265.00"), monEveningSuv.get().getCustomerFare());
+
+        // Friday 11:00 (off-peak), 0-20 km Innovacrysta City -> Airport in Bangalore: round(747.5 * 1.35) = 1009.00
+        Optional<AirportTariff> crystaOffPeak = service.findMatchingTariffFromList(
+                seededAirportTariffs,
+                "Bangalore", "Karnataka", "CITY_TO_AIRPORT", "Innovacrysta", "Innova Crysta", "7",
+                15, LocalDate.of(2026, 12, 11), LocalTime.of(11, 0)
+        );
+        assertTrue(crystaOffPeak.isPresent());
+        assertEquals(new BigDecimal("1009.00"), crystaOffPeak.get().getCustomerFare());
+        assertEquals(new BigDecimal("24.00"), crystaOffPeak.get().getExtraKmRate());
+
+        // Friday 11:00 (off-peak), 0-20 km MUV (Innova 7 + 1) City -> Airport in Bangalore: round(747.5 * 1.30) = 972.00
+        Optional<AirportTariff> muvOffPeak = service.findMatchingTariffFromList(
+                seededAirportTariffs,
+                "Bangalore", "Karnataka", "CITY_TO_AIRPORT", "MUV", "Innova 7 + 1", "7",
+                15, LocalDate.of(2026, 12, 11), LocalTime.of(11, 0)
+        );
+        assertTrue(muvOffPeak.isPresent());
+        assertEquals(new BigDecimal("972.00"), muvOffPeak.get().getCustomerFare());
+        assertEquals(new BigDecimal("23.00"), muvOffPeak.get().getExtraKmRate());
+
+        // Friday 11:00 (off-peak), 0-20 km Hatchback City -> Airport in Chennai: round(632.5 * 0.95) = 601.00
+        Optional<AirportTariff> hatchbackOffPeak = service.findMatchingTariffFromList(
+                seededAirportTariffs,
+                "Chennai", "Tamil Nadu", "CITY_TO_AIRPORT", "Hatchback", "Swift", "4",
+                15, LocalDate.of(2026, 12, 11), LocalTime.of(11, 0)
+        );
+        assertTrue(hatchbackOffPeak.isPresent());
+        assertEquals(new BigDecimal("601.00"), hatchbackOffPeak.get().getCustomerFare());
+        assertEquals(new BigDecimal("13.00"), hatchbackOffPeak.get().getExtraKmRate());
     }
 }

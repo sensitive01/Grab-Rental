@@ -389,9 +389,27 @@ public class BookingResponse {
                     .build());
         }
 
+        // 3b. Diesel Vehicle
+        if (specLower.contains("diesel vehicle")) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("Diesel Vehicle[^?₹)]*\\(?[?₹]?(\\d+)\\)?", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(spec);
+            BigDecimal fee = new BigDecimal("249.00");
+            if (m.find() && m.group(1) != null) {
+                fee = new BigDecimal(m.group(1));
+            }
+            list.add(BookingAddonItem.builder()
+                    .id("diesel_vehicle")
+                    .name("Diesel Vehicle")
+                    .description("Guaranteed diesel vehicle upgrade")
+                    .sacCode("9966")
+                    .packageQty("1 Vehicle")
+                    .price(fee)
+                    .emoji("⛽")
+                    .build());
+        }
+
         // 4. FASTag Tolls
         if (specLower.contains("fastag") || specLower.contains("toll") || (b.getTollCharges() != null && b.getTollCharges().compareTo(BigDecimal.ZERO) > 0)) {
-            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:FASTag Tolls|Expressway FASTag Pass|Expressway FASTag|Highway FASTag)[^?₹)]*\\(?[?₹]?(\\d+)\\)?", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(spec);
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:FASTag\\s*Tolls|FASTag\\s*Toll|Expressway FASTag Pass|Expressway FASTag|Highway FASTag)[^?₹)]*\\(?[?₹]?(\\d+)\\)?", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(spec);
             BigDecimal fee = b.getTollCharges() != null && b.getTollCharges().compareTo(BigDecimal.ZERO) > 0 ? b.getTollCharges() : new BigDecimal("350.00");
             if (m.find() && m.group(1) != null) {
                 fee = new BigDecimal(m.group(1));
@@ -443,9 +461,10 @@ public class BookingResponse {
                     .build());
         }
 
-        // 7. Driver Allowance (Bata)
-        if (specLower.contains("allowance") || specLower.contains("bata") || (b.getDriverAllowanceCharges() != null && b.getDriverAllowanceCharges().compareTo(BigDecimal.ZERO) > 0)) {
-            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:Driver Allowance|Driver Bata)[^?₹)]*\\(?[?₹]?(\\d+)\\)?", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(spec);
+        // 7. Driver Allowance (Bata) - excluded for Airport transfers
+        boolean isAirportTrip = b.getTripType() != null && b.getTripType().toUpperCase().contains("AIRPORT");
+        if (!isAirportTrip && (specLower.contains("allowance") || specLower.contains("bata") || (b.getDriverAllowanceCharges() != null && b.getDriverAllowanceCharges().compareTo(BigDecimal.ZERO) > 0))) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:Driver\\s*Allowance|Driver\\s*Bata)[^?₹)]*\\(?[?₹]?(\\d+)\\)?", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(spec);
             BigDecimal fee = b.getDriverAllowanceCharges() != null && b.getDriverAllowanceCharges().compareTo(BigDecimal.ZERO) > 0 ? b.getDriverAllowanceCharges() : new BigDecimal("400.00");
             if (m.find() && m.group(1) != null) {
                 fee = new BigDecimal(m.group(1));

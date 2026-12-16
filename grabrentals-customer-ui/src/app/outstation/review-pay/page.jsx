@@ -121,6 +121,7 @@ export default function ReviewPayPage() {
     languageChauffeur: false,
     luggageCarrier: false,
     lessThan3Years: false,
+    dieselVehicle: false,
   });
   const [chauffeurLanguage, setChauffeurLanguage] = useState("English");
   const [termsOpen, setTermsOpen] = useState(false);
@@ -136,6 +137,7 @@ export default function ReviewPayPage() {
     luggageCarrierFee: 249,
     languageChauffeurFee: 199,
     expresswayFee: 415,
+    dieselVehicleFee: 249,
   });
   const [pricingConfigLoaded, setPricingConfigLoaded] = useState(false);
   const [couponCode, setCouponCode] = useState("");
@@ -221,6 +223,7 @@ export default function ReviewPayPage() {
               luggageCarrierFee: Number(json.data.luggageCarrierFee) || 249,
               languageChauffeurFee: Number(json.data.languageChauffeurFee) || 199,
               expresswayFee: Number(json.data.expresswayFee) || 415,
+              dieselVehicleFee: Number(json.data.dieselVehicleFee) || 249,
             });
             setPricingConfigLoaded(true);
           }
@@ -736,6 +739,8 @@ export default function ReviewPayPage() {
   const luggageCarrierFee = pricingConfig.luggageCarrierFee || 249;
   const languageChauffeurFee = pricingConfig.languageChauffeurFee || 199;
   const expresswayFee = pricingConfig.expresswayFee || 415;
+  const dieselVehicleFee = pricingConfig.dieselVehicleFee || 249;
+  const isPetrolOrCng = /(petrol|cng)/i.test(String(car.fuel || car.fuelType || ""));
 
   // Night pickup detection (10:00 PM to 06:00 AM)
   const pickupTimeStr = bookingConfig?.trip?.time || "";
@@ -749,7 +754,7 @@ export default function ReviewPayPage() {
     : (driverAllowanceType === "FLAT" && driverAllowanceAmount > 0);
 
   const driverAllowance = useMemo(() => {
-    if (isLocal) return 0;
+    if (isLocal || isAirport) return 0;
     if (isDriverAllowanceFlat) {
       // Determine per-day flat allowance rate
       let perDay = 0;
@@ -775,7 +780,7 @@ export default function ReviewPayPage() {
       ? Number(driverAllowancePercentage || 10)
       : (Number(car.pricing?.driverAllowancePercentage) || Number(car.driverAllowancePercentage) || 10);
     return Math.round(baseFare * (pct / 100));
-  }, [isLocal, car.pricing?.driverAllowance, isDriverAllowanceFlat, driverAllowanceAmount, car.driverAllowance, isRoundTripBooking, tripDays, pricingConfigLoaded, driverAllowancePercentage, car.pricing?.driverAllowancePercentage, car.driverAllowancePercentage, baseFare]);
+  }, [isLocal, isAirport, car.pricing?.driverAllowance, isDriverAllowanceFlat, driverAllowanceAmount, car.driverAllowance, isRoundTripBooking, tripDays, pricingConfigLoaded, driverAllowancePercentage, car.pricing?.driverAllowancePercentage, car.driverAllowancePercentage, baseFare]);
 
   const driverAllowanceLabel = "Driver Allowance";
 
@@ -784,7 +789,8 @@ export default function ReviewPayPage() {
     (selectedAddons.expressway ? expresswayFee : 0) +
     (selectedAddons.languageChauffeur ? languageChauffeurFee : 0) +
     (selectedAddons.luggageCarrier ? luggageCarrierFee : 0) +
-    (selectedAddons.lessThan3Years ? lessThan3YearsFee : 0);
+    (selectedAddons.lessThan3Years ? lessThan3YearsFee : 0) +
+    (isPetrolOrCng && selectedAddons.dieselVehicle ? dieselVehicleFee : 0);
 
   // Dynamic GST (e.g. 5% or Flat amount)
   const isGstFlat = gstType === "FLAT" && gstAmount > 0;
@@ -1307,7 +1313,7 @@ export default function ReviewPayPage() {
         petCount: isPetFriendly ? petCount : null,
         petCharge: isPetFriendly ? petCharge : 0,
         vendorPetPayout: isPetFriendly ? vendorPetPayout : 0,
-        specialInstructions: `${specialInstructions ? specialInstructions.trim() + " | " : ""}${isPetFriendly ? `🐾 Pet Friendly Cab (${petType} × ${petCount}, Pet Fee: ₹${petCharge}) | ` : ""}${isLocal ? "Package: " + packageLabel + " | " : ""}${stopsVal ? "Intermediate Stops: " + stopsVal.replace(/\|/g, ", ") + " | " : ""}Vehicle: ${bookingConfig?.car?.title || "Fleet"} | Image: ${bookingConfig?.car?.image || ""} | Fuel: ${bookingConfig?.car?.fuel || "CNG"} | Distance: ${distanceKm} km${tollPrice > 0 ? " | FASTag Toll: ₹" + tollPrice : ""}${duration ? " | Est. Duration: " + duration : ""} | Rate: ₹${perKmRate}/km | ExtraKM: ₹${extraKmRate}/km${tariffDiscountAmount > 0 ? ` | Standard Rate: ₹${standardBaseFare} | Route Discount: ₹${tariffDiscountAmount} (${discountPercentage}% OFF)` : ""} | BaseFare: ₹${baseFare} | DriverAllowance: ₹${driverAllowance} (${driverAllowanceLabel}) | Taxes: ₹${taxes} (${gstLabel})${selectedAddons.expressway ? ` | Expressway Fastag Included (₹${expresswayFee})` : ""}${selectedAddons.languageChauffeur ? ` | Language Chauffeur (${chauffeurLanguage}) (₹${languageChauffeurFee})` : ""}${selectedAddons.luggageCarrier ? ` | Luggage Carrier Added (₹${luggageCarrierFee})` : ""}${selectedAddons.lessThan3Years ? ` | Less than 3 years Old Vehicle (₹${lessThan3YearsFee})` : ""}${appliedCouponData ? ` | Coupon Applied: ${appliedCouponData.code} (Saved ₹${couponDiscount})` : ""}`,
+        specialInstructions: `${specialInstructions ? specialInstructions.trim() + " | " : ""}${isPetFriendly ? `🐾 Pet Friendly Cab (${petType} × ${petCount}, Pet Fee: ₹${petCharge}) | ` : ""}${isLocal ? "Package: " + packageLabel + " | " : ""}${stopsVal ? "Intermediate Stops: " + stopsVal.replace(/\|/g, ", ") + " | " : ""}Vehicle: ${bookingConfig?.car?.title || "Fleet"} | Image: ${bookingConfig?.car?.image || ""} | Fuel: ${bookingConfig?.car?.fuel || "CNG"} | Distance: ${distanceKm} km${tollPrice > 0 ? " | FASTag Toll: ₹" + tollPrice : ""}${duration ? " | Est. Duration: " + duration : ""} | Rate: ₹${perKmRate}/km | ExtraKM: ₹${extraKmRate}/km${tariffDiscountAmount > 0 ? ` | Standard Rate: ₹${standardBaseFare} | Route Discount: ₹${tariffDiscountAmount} (${discountPercentage}% OFF)` : ""} | BaseFare: ₹${baseFare}${!isAirport ? ` | DriverAllowance: ₹${driverAllowance} (${driverAllowanceLabel})` : ""} | Taxes: ₹${taxes} (${gstLabel})${selectedAddons.expressway ? ` | Expressway Fastag Included (₹${expresswayFee})` : ""}${selectedAddons.languageChauffeur ? ` | Language Chauffeur (${chauffeurLanguage}) (₹${languageChauffeurFee})` : ""}${selectedAddons.luggageCarrier ? ` | Luggage Carrier Added (₹${luggageCarrierFee})` : ""}${selectedAddons.lessThan3Years ? ` | Less than 3 years Old Vehicle (₹${lessThan3YearsFee})` : ""}${isPetrolOrCng && selectedAddons.dieselVehicle ? ` | Diesel Vehicle (₹${dieselVehicleFee})` : ""}${appliedCouponData ? ` | Coupon Applied: ${appliedCouponData.code} (Saved ₹${couponDiscount})` : ""}`,
       };
 
       const res = await customerApi.createBooking(bookingPayload);
@@ -1339,12 +1345,16 @@ export default function ReviewPayPage() {
           gstLabel,
           tollPrice,
           addonsTotal,
-          selectedAddons,
+          selectedAddons: {
+            ...selectedAddons,
+            dieselVehicle: isPetrolOrCng && selectedAddons.dieselVehicle,
+          },
           chauffeurLanguage,
           lessThan3YearsFee,
           luggageCarrierFee,
           languageChauffeurFee,
           expresswayFee,
+          dieselVehicleFee,
           couponCode: appliedCouponData?.code || null,
           couponDiscount,
           paymentPlan,
@@ -1970,6 +1980,22 @@ export default function ReviewPayPage() {
                   </div>
                   <span className="font-extrabold text-slate-900 text-sm">₹{lessThan3YearsFee}</span>
                 </label>
+
+                {/* Add-on 5: Diesel Vehicle (only when Petrol or CNG is selected) */}
+                {isPetrolOrCng && (
+                  <label className={`flex items-center justify-between p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer ${selectedAddons.dieselVehicle ? 'border-[#0082fe] bg-blue-50/20 shadow-2xs' : 'border-slate-200 hover:border-slate-300'}`}>
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="checkbox"
+                        checked={selectedAddons.dieselVehicle}
+                        onChange={(e) => setSelectedAddons(prev => ({ ...prev, dieselVehicle: e.target.checked }))}
+                        className="w-4 h-4 accent-[#0082fe] rounded cursor-pointer"
+                      />
+                      <span className="text-xs sm:text-sm font-bold text-slate-900">Diesel Vehicle</span>
+                    </div>
+                    <span className="font-extrabold text-slate-900 text-sm">₹{dieselVehicleFee}</span>
+                  </label>
+                )}
               </div>
             </div>
 
@@ -1988,7 +2014,7 @@ export default function ReviewPayPage() {
                   </h4>
                   <ul className="space-y-2.5 font-semibold text-slate-600">
                     <li className="flex items-center gap-2.5 text-emerald-700">✓ <span className="text-slate-700">Base Fare and Fuel Charges</span></li>
-                    {!isNightTrip && (
+                    {!isNightTrip && !isAirport && (
                       <li className="flex items-center gap-2.5 text-emerald-700">✓ <span className="text-slate-700">{driverAllowanceLabel}</span></li>
                     )}
                     <li className="flex items-center gap-2.5 text-emerald-700">✓ <span className="text-slate-700">{gstLabel}</span></li>
@@ -2009,13 +2035,15 @@ export default function ReviewPayPage() {
                     {isRoundTrip && (
                       <li className="flex items-start gap-2.5 text-rose-600">✕ <span className="text-slate-700 font-medium">Tolls, State Entry Tax & Parking (Payable at actuals)</span></li>
                     )}
-                    <li className="flex items-start gap-2.5 text-rose-600">
-                      ✕ <span className="text-slate-700 font-medium">
-                        {isNightTrip
-                          ? "Driver Allowance (Night travel 10:00 PM – 6:00 AM: excluded from package, payable directly to driver)"
-                          : "Driver Night Allowance (Between 10:00 PM – 6:00 AM)"}
-                      </span>
-                    </li>
+                    {!isAirport && (
+                      <li className="flex items-start gap-2.5 text-rose-600">
+                        ✕ <span className="text-slate-700 font-medium">
+                          {isNightTrip
+                            ? "Driver Allowance (Night travel 10:00 PM – 6:00 AM: excluded from package, payable directly to driver)"
+                            : "Driver Night Allowance (Between 10:00 PM – 6:00 AM)"}
+                        </span>
+                      </li>
+                    )}
                     <li className="flex items-start gap-2.5 text-rose-600">✕ <span className="text-slate-700">Beyond package km charged at ₹{extraKmRate || perKmRate || 25}/km after {distanceKm > 0 ? `${distanceKm} km` : "package limit"}</span></li>
                     <li className="flex items-start gap-2.5 text-rose-600">✕ <span className="text-slate-700">Multiple pickups/drops</span></li>
                   </ul>
@@ -2202,12 +2230,14 @@ export default function ReviewPayPage() {
                     </div>
                   )}
 
-                  <div className="flex justify-between items-center">
-                    <span>Driver Allowance</span>
-                    <span className={`notranslate ${isNightTrip ? "text-[#0082fe] font-bold" : "text-slate-900 font-bold"}`} translate="no">
-                      {isNightTrip ? "Excluded (Pay to driver)" : `₹${driverAllowance.toLocaleString()}`}
-                    </span>
-                  </div>
+                  {!isAirport && (
+                    <div className="flex justify-between items-center">
+                      <span>Driver Allowance</span>
+                      <span className={`notranslate ${isNightTrip ? "text-[#0082fe] font-bold" : "text-slate-900 font-bold"}`} translate="no">
+                        {isNightTrip ? "Excluded (Pay to driver)" : `₹${driverAllowance.toLocaleString()}`}
+                      </span>
+                    </div>
+                  )}
 
                   <div className="flex justify-between items-center">
                     <span>{gstLabel}</span>
@@ -2246,6 +2276,13 @@ export default function ReviewPayPage() {
                     <div className="flex justify-between items-center text-blue-800">
                       <span>Vehicle &lt; 3 Years Old</span>
                       <span className="font-bold">+ ₹{lessThan3YearsFee}</span>
+                    </div>
+                  )}
+
+                  {isPetrolOrCng && selectedAddons.dieselVehicle && (
+                    <div className="flex justify-between items-center text-blue-800">
+                      <span>Diesel Vehicle</span>
+                      <span className="font-bold">+ ₹{dieselVehicleFee}</span>
                     </div>
                   )}
 

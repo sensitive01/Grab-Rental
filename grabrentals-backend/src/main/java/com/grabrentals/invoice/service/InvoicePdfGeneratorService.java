@@ -100,7 +100,8 @@ public class InvoicePdfGeneratorService {
                     ? booking.getPermitCharges() : BigDecimal.ZERO;
             BigDecimal parking = (booking.getParkingCharges() != null && booking.getParkingCharges().compareTo(BigDecimal.ZERO) > 0)
                     ? booking.getParkingCharges() : BigDecimal.ZERO;
-            BigDecimal allowance = (booking.getDriverAllowanceCharges() != null && booking.getDriverAllowanceCharges().compareTo(BigDecimal.ZERO) > 0)
+            boolean isAirportBooking = booking.getTripType() != null && booking.getTripType().toUpperCase().contains("AIRPORT");
+            BigDecimal allowance = (!isAirportBooking && booking.getDriverAllowanceCharges() != null && booking.getDriverAllowanceCharges().compareTo(BigDecimal.ZERO) > 0)
                     ? booking.getDriverAllowanceCharges() : BigDecimal.ZERO;
             BigDecimal other = (booking.getOtherCharges() != null && booking.getOtherCharges().compareTo(BigDecimal.ZERO) > 0)
                     ? booking.getOtherCharges() : BigDecimal.ZERO;
@@ -562,7 +563,10 @@ public class InvoicePdfGeneratorService {
             BigDecimal perKmRate = parseInstructionNumber(instructions, "Rate:\\s*(?:Rs\\.?|₹)?\\s*([\\d,]+(?:\\.\\d+)?)/km");
             BigDecimal extraKmRate = resolveExtraKmRate(booking);
             BigDecimal parsedBaseFare = parseInstructionNumber(instructions, "BaseFare:\\s*(?:Rs\\.?|₹)?\\s*([\\d,]+(?:\\.\\d+)?)");
-            BigDecimal parsedDriverAllowance = parseInstructionNumber(instructions, "DriverAllowance:\\s*(?:Rs\\.?|₹)?\\s*([\\d,]+(?:\\.\\d+)?)");
+            boolean isAirportItinerary = booking.getTripType() != null && booking.getTripType().toUpperCase().contains("AIRPORT");
+            BigDecimal parsedDriverAllowance = isAirportItinerary
+                    ? BigDecimal.ZERO
+                    : parseInstructionNumber(instructions, "DriverAllowance:\\s*(?:Rs\\.?|₹)?\\s*([\\d,]+(?:\\.\\d+)?)");
             BigDecimal parsedTaxes = parseInstructionNumber(instructions, "Taxes:\\s*(?:Rs\\.?|₹)?\\s*([\\d,]+(?:\\.\\d+)?)");
 
             List<BookingAddonItem> addons = BookingResponse.extractAddons(booking);
@@ -582,20 +586,28 @@ public class InvoicePdfGeneratorService {
                         .divide(new BigDecimal("105"), 0, RoundingMode.HALF_UP);
             }
 
+            boolean driverAllowanceInAddons = addons.stream()
+                    .anyMatch(a -> "driver_allowance".equals(a.getId()));
             BigDecimal baseAndBataAmount = totalFare.subtract(addonsTotal).subtract(gstAmount);
             if (baseAndBataAmount.compareTo(BigDecimal.ZERO) < 0) {
                 baseAndBataAmount = BigDecimal.ZERO;
             }
             if (parsedBaseFare != null && parsedBaseFare.compareTo(BigDecimal.ZERO) > 0) {
-                BigDecimal bata = parsedDriverAllowance != null ? parsedDriverAllowance : BigDecimal.ZERO;
-                BigDecimal parsedCombined = parsedBaseFare.add(bata);
-                if (parsedCombined.subtract(baseAndBataAmount).abs().compareTo(new BigDecimal("5")) <= 0) {
-                    baseAndBataAmount = parsedCombined;
+                if (driverAllowanceInAddons) {
+                    if (parsedBaseFare.subtract(baseAndBataAmount).abs().compareTo(new BigDecimal("5")) <= 0) {
+                        baseAndBataAmount = parsedBaseFare;
+                    }
+                } else {
+                    BigDecimal bata = parsedDriverAllowance != null ? parsedDriverAllowance : BigDecimal.ZERO;
+                    BigDecimal parsedCombined = parsedBaseFare.add(bata);
+                    if (parsedCombined.subtract(baseAndBataAmount).abs().compareTo(new BigDecimal("5")) <= 0) {
+                        baseAndBataAmount = parsedCombined;
+                    }
                 }
             }
 
             int rentalDays = Math.max(1, resolveRentalDays(booking));
-            BigDecimal bataTotal = parsedDriverAllowance != null && parsedDriverAllowance.compareTo(BigDecimal.ZERO) > 0
+            BigDecimal bataTotal = !driverAllowanceInAddons && parsedDriverAllowance != null && parsedDriverAllowance.compareTo(BigDecimal.ZERO) > 0
                     ? parsedDriverAllowance
                     : BigDecimal.ZERO;
 

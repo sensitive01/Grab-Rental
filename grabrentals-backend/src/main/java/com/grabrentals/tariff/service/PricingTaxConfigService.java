@@ -54,6 +54,9 @@ public class PricingTaxConfigService {
                 if (config.getExpresswayFee() == null) {
                     config.setExpresswayFee(new BigDecimal("415.00"));
                 }
+                if (config.getDieselVehicleFee() == null) {
+                    config.setDieselVehicleFee(new BigDecimal("249.00"));
+                }
                 if (config.getDefaultPetCharge() == null) {
                     config.setDefaultPetCharge(new BigDecimal("499.00"));
                 }
@@ -76,6 +79,7 @@ public class PricingTaxConfigService {
                 .luggageCarrierFee(new BigDecimal("249.00"))
                 .languageChauffeurFee(new BigDecimal("199.00"))
                 .expresswayFee(new BigDecimal("415.00"))
+                .dieselVehicleFee(new BigDecimal("249.00"))
                 .defaultPetCharge(new BigDecimal("499.00"))
                 .defaultVendorPetCharge(new BigDecimal("350.00"))
                 .build();
@@ -92,7 +96,8 @@ public class PricingTaxConfigService {
             BigDecimal lessThan3YearsFee,
             BigDecimal luggageCarrierFee,
             BigDecimal languageChauffeurFee,
-            BigDecimal expresswayFee
+            BigDecimal expresswayFee,
+            BigDecimal dieselVehicleFee
     ) {
         PricingTaxConfig config;
         List<PricingTaxConfig> list = repository.findAll();
@@ -131,6 +136,9 @@ public class PricingTaxConfigService {
         }
         if (expresswayFee != null && expresswayFee.compareTo(BigDecimal.ZERO) >= 0) {
             config.setExpresswayFee(expresswayFee.setScale(2, RoundingMode.HALF_UP));
+        }
+        if (dieselVehicleFee != null && dieselVehicleFee.compareTo(BigDecimal.ZERO) >= 0) {
+            config.setDieselVehicleFee(dieselVehicleFee.setScale(2, RoundingMode.HALF_UP));
         }
 
         return repository.save(config);

@@ -36,7 +36,7 @@ export default function TermsOfServicePage() {
             Last Revised: <span className="font-semibold text-slate-700">{lastUpdated}</span> • Version 2.4
           </p>
           <p className="text-sm text-slate-600 mt-3 leading-relaxed">
-            Please read these Terms of Service carefully before utilizing any booking services provided by Grab-Rental Technologies Pvt. Ltd. (&ldquo;Grab-Rental&rdquo;). By booking a vehicle or using our platform, you agree to be bound by these terms.
+            Please read these Terms of Service carefully before utilizing any booking services provided by Grab Rentals (&ldquo;Grab Rentals&rdquo;). By booking a vehicle or using our platform, you agree to be bound by these terms.
           </p>
         </div>
 

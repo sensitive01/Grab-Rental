@@ -28,6 +28,7 @@ export default function AdminSettingsPage() {
   const [luggageCarrierFee, setLuggageCarrierFee] = useState("249.00");
   const [languageChauffeurFee, setLanguageChauffeurFee] = useState("199.00");
   const [expresswayFee, setExpresswayFee] = useState("415.00");
+  const [dieselVehicleFee, setDieselVehicleFee] = useState("249.00");
 
   useEffect(() => {
     async function loadPricingTaxConfig() {
@@ -55,6 +56,9 @@ export default function AdminSettingsPage() {
           if (res.data.data.expresswayFee != null) {
             setExpresswayFee(String(res.data.data.expresswayFee));
           }
+          if (res.data.data.dieselVehicleFee != null) {
+            setDieselVehicleFee(String(res.data.data.dieselVehicleFee));
+          }
         }
       } catch (err) {
         console.warn("Could not load pricing tax config from backend:", err);
@@ -74,6 +78,7 @@ export default function AdminSettingsPage() {
       const luggageVal = parseFloat(luggageCarrierFee) || 249.0;
       const languageVal = parseFloat(languageChauffeurFee) || 199.0;
       const expresswayVal = parseFloat(expresswayFee) || 415.0;
+      const dieselVehicleVal = parseFloat(dieselVehicleFee) || 249.0;
 
       await axiosClient.put("/api/admin/settings/pricing-tax", {
         gstPercentage: gstVal,
@@ -83,6 +88,7 @@ export default function AdminSettingsPage() {
         luggageCarrierFee: luggageVal,
         languageChauffeurFee: languageVal,
         expresswayFee: expresswayVal,
+        dieselVehicleFee: dieselVehicleVal,
       });
 
       const gstDisplay = gstType === "FLAT" ? `₹${gstAmtVal}` : `${gstVal}%`;
@@ -287,6 +293,25 @@ export default function AdminSettingsPage() {
                     />
                     <p className="text-[10px] text-slate-500">
                       Amount charged for driver matching preferred regional language.
+                    </p>
+                  </div>
+
+                  {/* Diesel Vehicle */}
+                  <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-1">
+                    <label className="block text-xs font-bold text-slate-900">
+                      Diesel Vehicle Upgrade Fee (₹) *
+                    </label>
+                    <input
+                      type="number"
+                      step="1"
+                      min="0"
+                      required
+                      value={dieselVehicleFee}
+                      onChange={(e) => setDieselVehicleFee(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:border-amber-500 focus:outline-none transition"
+                    />
+                    <p className="text-[10px] text-slate-500">
+                      Amount charged when customer upgrades a Petrol/CNG vehicle to Diesel.
                     </p>
                   </div>
 
