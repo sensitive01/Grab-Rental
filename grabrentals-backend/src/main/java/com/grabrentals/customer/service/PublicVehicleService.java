@@ -284,12 +284,21 @@ public class PublicVehicleService {
             List<AirportTariff> activeAirportTariffs = airportTariffService.getAllActiveTariffs();
             for (AirportTariff at : activeAirportTariffs) {
                 String cat = (at.getCategory() != null && !at.getCategory().isBlank()) ? at.getCategory().trim() : "Sedan";
-                String model = (at.getModelName() != null && !at.getModelName().isBlank() && !"ALL".equalsIgnoreCase(at.getModelName()))
+                String seats = (at.getSeatingCapacity() != null && !at.getSeatingCapacity().isBlank())
+                        ? at.getSeatingCapacity().trim()
+                        : getDefaultSeatsForCategory(cat);
+                boolean isGenericModel = at.getModelName() == null || at.getModelName().isBlank() || "ALL".equalsIgnoreCase(at.getModelName().trim());
+                if (isGenericModel) {
+                    boolean categorySeatAlreadyPresent = activeConfigs.stream().anyMatch(c ->
+                            c.getCategory() != null && c.getCategory().trim().equalsIgnoreCase(cat)
+                                    && (c.getSeatingCapacity() == null || c.getSeatingCapacity().trim().equalsIgnoreCase(seats)));
+                    if (categorySeatAlreadyPresent) {
+                        continue;
+                    }
+                }
+                String model = !isGenericModel
                         ? at.getModelName().trim()
                         : getDefaultModelNameForCategory(cat);
-                String seats = (at.getSeatingCapacity() != null && !at.getSeatingCapacity().isBlank())
-                            ? at.getSeatingCapacity().trim()
-                            : getDefaultSeatsForCategory(cat);
                 String modelKey = model.trim().toLowerCase() + "_" + cat.trim().toLowerCase() + "_" + seats;
                 if (!existingModelKeys.contains(modelKey)) {
                     existingModelKeys.add(modelKey);
@@ -1412,7 +1421,8 @@ public class PublicVehicleService {
         String c = category.trim().toUpperCase();
         if (c.contains("HATCHBACK")) return "WagonR or equivalent";
         if (c.contains("SEDAN")) return "Dzire or equivalent";
-        if (c.contains("INNOVA")) return "Innova Crysta";
+        if (c.contains("CRYSTA")) return "Innova Crysta";
+        if (c.contains("INNOVA") || c.contains("MUV")) return "Innova";
         if (c.contains("SUV")) return "Ertiga or equivalent";
         return category + " Fleet";
     }

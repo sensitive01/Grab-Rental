@@ -40,6 +40,7 @@ public class AirportTariffSeeder implements CommandLineRunner {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class AirportRateRecord {
         private String category;
+        private String modelName;
         private String seatingCapacity;
         private String tripDirection;
         private Integer minKm;
@@ -148,7 +149,7 @@ public class AirportTariffSeeder implements CommandLineRunner {
                         .tripDirection(r.getTripDirection())
                         .pricingType("REGULAR")
                         .category(r.getCategory())
-                        .modelName("ALL")
+                        .modelName(r.getModelName() != null && !r.getModelName().isBlank() ? r.getModelName().trim() : "ALL")
                         .seatingCapacity(r.getSeatingCapacity())
                         .fuelType("ALL")
                         .minKm(r.getMinKm())

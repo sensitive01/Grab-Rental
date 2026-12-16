@@ -82,10 +82,10 @@ class AirportTariffSeederTest {
         assertEquals(new BigDecimal("1009.00"), crystaOffPeak.get().getCustomerFare());
         assertEquals(new BigDecimal("24.00"), crystaOffPeak.get().getExtraKmRate());
 
-        // Friday 11:00 (off-peak), 0-20 km MUV (Innova 7 + 1) City -> Airport in Bangalore: round(747.5 * 1.30) = 972.00
+        // Friday 11:00 (off-peak), 0-20 km Innova City -> Airport in Bangalore: round(747.5 * 1.30) = 972.00
         Optional<AirportTariff> muvOffPeak = service.findMatchingTariffFromList(
                 seededAirportTariffs,
-                "Bangalore", "Karnataka", "CITY_TO_AIRPORT", "MUV", "Innova 7 + 1", "7",
+                "Bangalore", "Karnataka", "CITY_TO_AIRPORT", "Innova", "Innova", "7",
                 15, LocalDate.of(2026, 12, 11), LocalTime.of(11, 0)
         );
         assertTrue(muvOffPeak.isPresent());
