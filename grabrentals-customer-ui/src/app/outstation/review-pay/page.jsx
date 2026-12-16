@@ -708,8 +708,8 @@ export default function ReviewPayPage() {
     ? Math.round(standardBaseFare * (discountPercentage / 100))
     : 0;
 
-  // Final Discounted Base Fare
-  const baseFare = Math.max(0, standardBaseFare - tariffDiscountAmount);
+  // Final Discounted Base Fare (before folding airport driver allowance)
+  const rawBaseFare = Math.max(0, standardBaseFare - tariffDiscountAmount);
 
   // Dynamic Base Fare label & duration
   const baseFareTitle = isLocal
@@ -753,8 +753,8 @@ export default function ReviewPayPage() {
     ? (car.pricing?.driverAllowanceType === "FLAT" || (!car.pricing?.driverAllowancePercentage || Number(car.pricing?.driverAllowancePercentage) === 0))
     : (driverAllowanceType === "FLAT" && driverAllowanceAmount > 0);
 
-  const driverAllowance = useMemo(() => {
-    if (isLocal || isAirport) return 0;
+  const resolvedDriverAllowance = useMemo(() => {
+    if (isLocal) return 0;
     if (isDriverAllowanceFlat) {
       // Determine per-day flat allowance rate
       let perDay = 0;
@@ -779,8 +779,12 @@ export default function ReviewPayPage() {
     const pct = pricingConfigLoaded
       ? Number(driverAllowancePercentage || 10)
       : (Number(car.pricing?.driverAllowancePercentage) || Number(car.driverAllowancePercentage) || 10);
-    return Math.round(baseFare * (pct / 100));
-  }, [isLocal, isAirport, car.pricing?.driverAllowance, isDriverAllowanceFlat, driverAllowanceAmount, car.driverAllowance, isRoundTripBooking, tripDays, pricingConfigLoaded, driverAllowancePercentage, car.pricing?.driverAllowancePercentage, car.driverAllowancePercentage, baseFare]);
+    return Math.round(rawBaseFare * (pct / 100));
+  }, [isLocal, car.pricing?.driverAllowance, isDriverAllowanceFlat, driverAllowanceAmount, car.driverAllowance, isRoundTripBooking, tripDays, pricingConfigLoaded, driverAllowancePercentage, car.pricing?.driverAllowancePercentage, car.driverAllowancePercentage, rawBaseFare]);
+
+  // For Airport Transfers, fold driver allowance directly into Base Fare and keep driverAllowance = 0 (hidden)
+  const baseFare = isAirport ? rawBaseFare + resolvedDriverAllowance : rawBaseFare;
+  const driverAllowance = isAirport ? 0 : resolvedDriverAllowance;
 
   const driverAllowanceLabel = "Driver Allowance";
 

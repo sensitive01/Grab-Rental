@@ -701,16 +701,13 @@ function SelectVehicleContent() {
         : Math.round(standardRateFare);
 
       // displayFare = Discounted base fare directly deducted by discount%
-      const displayFare = car.pricing?.baseFare
+      const rawDisplayFare = car.pricing?.baseFare
         ? Math.round(Number(car.pricing.baseFare))
         : (car.pricing?.discountedPrice
             ? Math.round(Number(car.pricing.discountedPrice))
             : (discountPercentage > 0
                 ? Math.round(originalFare * (1 - (discountPercentage / 100)))
                 : originalFare));
-
-      const baseFare = displayFare;
-      const tripDiscountedFare = displayFare;
 
       // Check if night pickup (10 PM to 6 AM)
       const isNightTime = isNightPickup(trip.time);
@@ -719,18 +716,24 @@ function SelectVehicleContent() {
       const backendAllowance = car.pricing?.driverAllowance;
       const isDriverFlat = car.pricing?.driverAllowanceType === "FLAT" || (pricingConfig.driverAllowanceType === "FLAT" && pricingConfig.driverAllowanceAmount > 0);
 
-      let driverAllowance = 0;
-      if (!isLocalBooking && !isAirportBooking) {
+      let resolvedAllowance = 0;
+      if (!isLocalBooking) {
         if (backendAllowance != null && !isNaN(Number(backendAllowance))) {
-          driverAllowance = Math.round(Number(backendAllowance));
+          resolvedAllowance = Math.round(Number(backendAllowance));
         } else if (isDriverFlat) {
           const perDay = pricingConfig.driverAllowanceAmount > 0 ? Math.round(pricingConfig.driverAllowanceAmount) : 450;
-          driverAllowance = isRoundTripBooking ? perDay * tripDays : perDay;
+          resolvedAllowance = isRoundTripBooking ? perDay * tripDays : perDay;
         } else {
           const pct = Number(car.pricing?.driverAllowancePercentage || pricingConfig.driverAllowancePercentage || 10);
-          driverAllowance = Math.round(displayFare * (pct / 100));
+          resolvedAllowance = Math.round(rawDisplayFare * (pct / 100));
         }
       }
+
+      // For Airport Transfers, fold driver allowance directly into Base Fare and hide separate Driver Allowance
+      const displayFare = isAirportBooking ? rawDisplayFare + resolvedAllowance : rawDisplayFare;
+      const baseFare = displayFare;
+      const tripDiscountedFare = displayFare;
+      const driverAllowance = isAirportBooking ? 0 : resolvedAllowance;
 
       const driverAllowanceLabel = "Driver Allowance";
 
@@ -800,7 +803,7 @@ function SelectVehicleContent() {
         badge: car.badge || "Verified Fleet",
         distanceKm: effectiveTripKm,
         pricing: {
-          originalPrice: originalFare,
+          originalPrice: isAirportBooking ? originalFare + resolvedAllowance : originalFare,
           discountedPrice: displayFare,
           totalFare: tripTotalFare,
           baseFare: baseFare,
