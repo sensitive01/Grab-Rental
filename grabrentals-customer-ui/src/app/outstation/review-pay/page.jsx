@@ -2210,7 +2210,7 @@ export default function ReviewPayPage() {
                     <div className="flex justify-between items-center">
                       <span>{baseFareTitle}{durationBracket}</span>
                       <span className="text-slate-900 font-bold">
-                        ₹{standardBaseFare.toLocaleString()}
+                        ₹{(isAirport ? standardBaseFare + resolvedDriverAllowance : standardBaseFare).toLocaleString()}
                       </span>
                     </div>
                   )}
