@@ -44,6 +44,7 @@ public class UpiConfigService {
                     .payeeName("Grab Rentals India")
                     .qrNote("Grab Rentals Booking Advance")
                     .active(true)
+                    .paymentGatewayMode("MANUAL_UPI")
                     .build();
         }
         return UpiConfigDto.fromEntity(config);
@@ -62,6 +63,14 @@ public class UpiConfigService {
         config.setQrNote(request.getQrNote() != null ? request.getQrNote().trim() : "Grab Rentals Booking Advance");
         config.setInstructions(request.getInstructions());
         config.setActive(request.getActive() != null ? request.getActive() : true);
+        if (request.getPaymentGatewayMode() != null && !request.getPaymentGatewayMode().isBlank()) {
+            String mode = request.getPaymentGatewayMode().trim().toUpperCase();
+            if ("RAZORPAY".equals(mode) || "MANUAL_UPI".equals(mode)) {
+                config.setPaymentGatewayMode(mode);
+            }
+        } else if (config.getPaymentGatewayMode() == null || config.getPaymentGatewayMode().isBlank()) {
+            config.setPaymentGatewayMode("MANUAL_UPI");
+        }
 
         UpiConfig saved = upiConfigRepository.save(config);
         log.info("Admin updated UPI config: upiId='{}', payee='{}', active={}", saved.getUpiId(), saved.getPayeeName(), saved.getActive());

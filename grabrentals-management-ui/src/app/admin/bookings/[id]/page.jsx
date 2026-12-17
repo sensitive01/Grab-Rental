@@ -196,6 +196,9 @@ export default function AdminBookingDetailPage({ params }) {
   const [vehicleSearch, setVehicleSearch] = useState("");
   const [loadingFleet, setLoadingFleet] = useState(false);
   const [submittingAllocation, setSubmittingAllocation] = useState(false);
+  const [acceptedVehicleSelections, setAcceptedVehicleSelections] = useState({});
+  const [assigningAcceptedVendorId, setAssigningAcceptedVendorId] = useState(null);
+  const [acceptedVendorSearch, setAcceptedVendorSearch] = useState("");
 
   const loadBooking = () => {
     operationsApi.getBookingById(id)
@@ -625,6 +628,156 @@ export default function AdminBookingDetailPage({ params }) {
           </div>
         </div>
       </div>
+
+      {/* Vendor Acceptances (Multi-Vendor Broadcast Bids) */}
+      {Array.isArray(booking.vendorAcceptances) && booking.vendorAcceptances.length > 0 && (() => {
+        const q = acceptedVendorSearch.trim().toLowerCase();
+        const filteredAcceptances = q
+          ? booking.vendorAcceptances.filter((acc) =>
+              (acc.vendorBusinessName || "").toLowerCase().includes(q) ||
+              (acc.vendorName || "").toLowerCase().includes(q) ||
+              (acc.vendorPhone || "").toLowerCase().includes(q) ||
+              (acc.vendorCity || "").toLowerCase().includes(q) ||
+              (acc.matchingVehicles || []).some((v) =>
+                (v.registrationNumber || "").toLowerCase().includes(q) ||
+                (v.model || "").toLowerCase().includes(q)
+              )
+            )
+          : booking.vendorAcceptances;
+
+        return (
+          <div className="bg-white rounded-2xl border border-emerald-200/90 shadow-2xs p-4 sm:p-5 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div>
+                <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
+                  Vendor Acceptances ({booking.vendorAcceptances.length})
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Vendor Payout: {formatINR(vendorPayout)}
+                  </span>
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Earliest responses shown first. Search &amp; select one vendor to assign their vehicle (or use Allocate Fleet Asset above).
+                </p>
+              </div>
+              {booking.vendorAcceptances.length > 2 && (
+                <div className="relative w-full sm:w-64">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={acceptedVendorSearch}
+                    onChange={(e) => setAcceptedVendorSearch(e.target.value)}
+                    placeholder="Search vendor, phone, reg..."
+                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500 font-medium text-slate-900"
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="max-h-96 overflow-y-auto pr-1 space-y-2">
+              {filteredAcceptances.length === 0 ? (
+                <p className="text-xs text-slate-500 py-4 text-center">No matching accepted vendors found.</p>
+              ) : (
+                filteredAcceptances.map((acc) => {
+                  const vehiclesForVendor = Array.isArray(acc.matchingVehicles) ? acc.matchingVehicles : [];
+                  const chosenVehId = acceptedVehicleSelections[acc.vendorId] || acc.vehicleId || (vehiclesForVendor[0]?.id || "");
+                  const canAssign = (booking.status === "PENDING_ALLOCATION" || booking.status === "REASSIGN_REQUIRED") && acc.status === "ACCEPTED";
+                  const isSelected = acc.status === "SELECTED";
+                  const accTime = acc.acceptedAt ? formatDateTime(acc.acceptedAt) : null;
+                  return (
+                    <div
+                      key={acc.id || acc.vendorId}
+                      className={`p-3 rounded-xl border flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${
+                        isSelected
+                          ? "bg-emerald-50/70 border-emerald-300"
+                          : "bg-slate-50/70 border-slate-200"
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="text-xs font-black text-slate-900 truncate">
+                            {acc.vendorBusinessName || acc.vendorName}
+                          </p>
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                            isSelected
+                              ? "bg-emerald-600 text-white border-emerald-600"
+                              : acc.status === "NOT_SELECTED"
+                                ? "bg-slate-100 text-slate-500 border-slate-200"
+                                : "bg-blue-50 text-blue-700 border-blue-200"
+                          }`}>
+                            {acc.status}
+                          </span>
+                          {accTime && (
+                            <span className="text-[10px] text-slate-400 font-medium">
+                              Accepted {accTime.date} {accTime.time}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                          {acc.vendorName} {acc.vendorPhone ? `• ${acc.vendorPhone}` : ""} {acc.vendorCity ? `• ${acc.vendorCity}` : ""}
+                        </p>
+                      </div>
+
+                      {canAssign && (
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 lg:w-[430px]">
+                          {vehiclesForVendor.length === 0 ? (
+                            <p className="text-[11px] text-amber-700 font-semibold">
+                              No active {booking.vehicleCategory || ""} vehicles. Use Manual Assign.
+                            </p>
+                          ) : (
+                            <>
+                              <select
+                                value={chosenVehId}
+                                onChange={(e) => setAcceptedVehicleSelections((prev) => ({ ...prev, [acc.vendorId]: e.target.value }))}
+                                className="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg font-semibold text-slate-900 focus:outline-none focus:border-emerald-500"
+                              >
+                                {vehiclesForVendor.map((v) => (
+                                  <option key={v.id} value={v.id}>
+                                    {v.model} ({v.registrationNumber}) • {v.fuelType || "Diesel"} • {v.status}
+                                  </option>
+                                ))}
+                              </select>
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                icon={CheckCircle2}
+                                disabled={!chosenVehId || assigningAcceptedVendorId === acc.vendorId}
+                                onClick={async () => {
+                                  setAssigningAcceptedVendorId(acc.vendorId);
+                                  try {
+                                    await operationsApi.assignAcceptedVendor(booking.bookingReference || booking.id, {
+                                      vendorId: acc.vendorId,
+                                      vehicleId: chosenVehId,
+                                    });
+                                    setToast({
+                                      type: "success",
+                                      message: `Assigned ${acc.vendorBusinessName || acc.vendorName} & vehicle to #${booking.bookingReference || booking.id}!`,
+                                    });
+                                    loadBooking();
+                                  } catch (err) {
+                                    setToast({
+                                      type: "error",
+                                      message: err?.response?.data?.message || "Failed to assign accepted vendor.",
+                                    });
+                                  } finally {
+                                    setAssigningAcceptedVendorId(null);
+                                  }
+                                }}
+                                className="justify-center bg-emerald-600 hover:bg-emerald-700 text-white font-bold whitespace-nowrap"
+                              >
+                                {assigningAcceptedVendorId === acc.vendorId ? "Assigning..." : "Choose & Assign"}
+                              </Button>
+                            </>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Key Financial & Route Metric Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">

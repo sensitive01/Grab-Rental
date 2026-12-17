@@ -84,6 +84,9 @@ public class BookingResponse {
     private Instant paymentVerifiedAt;
     private String paymentVerifiedBy;
     private String paymentRejectionReason;
+    private String razorpayOrderId;
+    private String razorpayPaymentId;
+    private String razorpaySignature;
     private String couponCode;
     private BigDecimal couponDiscount;
     private Boolean isPetFriendly;
@@ -99,6 +102,11 @@ public class BookingResponse {
     private String rideOtp;
     private String billingOtp;
     private String devBillingOtp;
+
+    // Multi-vendor broadcast & acceptance tracking
+    private String vendorAcceptanceStatus; // OPEN, ACCEPTED, DECLINED, ASSIGNED
+    private Integer acceptedVendorCount;
+    private java.util.List<VendorAcceptanceItem> vendorAcceptances;
 
     private Instant createdAt;
     private Instant updatedAt;
@@ -130,6 +138,40 @@ public class BookingResponse {
     private Integer distanceKm;
     private Integer rentalDays;
     private java.util.List<BookingAddonItem> addons;
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class VendorVehicleOption {
+        private UUID id;
+        private String model;
+        private String vehicleType;
+        private String registrationNumber;
+        private Integer seatingCapacity;
+        private String fuelType;
+        private String status;
+        private String currentLocation;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class VendorAcceptanceItem {
+        private UUID id;
+        private UUID vendorId;
+        private String vendorName;
+        private String vendorBusinessName;
+        private String vendorPhone;
+        private String vendorCity;
+        private UUID vehicleId;
+        private UUID driverId;
+        private String status;
+        private String notes;
+        private Instant acceptedAt;
+        private java.util.List<VendorVehicleOption> matchingVehicles;
+    }
 
     public static BookingResponse fromEntity(Booking b) {
         if (b == null) return null;
@@ -235,6 +277,9 @@ public class BookingResponse {
                 .paymentVerifiedAt(b.getPaymentVerifiedAt())
                 .paymentVerifiedBy(b.getPaymentVerifiedBy())
                 .paymentRejectionReason(b.getPaymentRejectionReason())
+                .razorpayOrderId(b.getRazorpayOrderId())
+                .razorpayPaymentId(b.getRazorpayPaymentId())
+                .razorpaySignature(b.getRazorpaySignature())
                 .couponCode(b.getCouponCode())
                 .couponDiscount(b.getCouponDiscount())
                 .isPetFriendly(b.getIsPetFriendly())

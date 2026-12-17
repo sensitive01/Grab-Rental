@@ -91,6 +91,28 @@ public class OperationsBookingController {
         return ResponseEntity.ok(ApiResponse.success("Vehicle and driver appointed successfully. Booking routed to vendor for acceptance.", response));
     }
 
+    @GetMapping("/bookings/{idOrRef}/acceptances")
+    public ResponseEntity<ApiResponse<List<BookingResponse.VendorAcceptanceItem>>> getBookingAcceptances(
+            @PathVariable String idOrRef
+    ) {
+        List<BookingResponse.VendorAcceptanceItem> list = bookingService.getBookingAcceptances(idOrRef);
+        return ResponseEntity.ok(ApiResponse.success("Vendor acceptances retrieved successfully", list));
+    }
+
+    @PostMapping("/bookings/{idOrRef}/assign-accepted-vendor")
+    public ResponseEntity<ApiResponse<BookingResponse>> assignAcceptedVendor(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable String idOrRef,
+            @Valid @RequestBody BookingAssignRequest request
+    ) {
+        User operationsUser = getUser(userDetails);
+        log.info("[HTTP API] POST /api/operations/bookings/{}/assign-accepted-vendor - Vendor: {}, Vehicle: {}, Driver: {} by {}",
+                idOrRef, request.getVendorId(), request.getVehicleId(), request.getDriverId(), operationsUser.getEmail());
+
+        BookingResponse response = bookingService.assignAcceptedVendor(idOrRef, request, operationsUser);
+        return ResponseEntity.ok(ApiResponse.success("Accepted vendor and vehicle assigned successfully.", response));
+    }
+
     @PatchMapping("/bookings/{idOrRef}/status")
     public ResponseEntity<ApiResponse<BookingResponse>> updateBookingStatus(
             @AuthenticationPrincipal CustomUserDetails userDetails,

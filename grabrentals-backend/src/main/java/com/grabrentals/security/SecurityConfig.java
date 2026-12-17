@@ -78,8 +78,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/vehicles/**").permitAll()
                 // Public dynamic booking invoices and vouchers for WhatsApp and customer download
                 .requestMatchers(HttpMethod.GET, "/api/public/bookings/**").permitAll()
-                // Public banners, promo popup, coupon validation, UPI checkout, customer enquiries, and search history logging
-                .requestMatchers("/api/coupons/**", "/api/promo-popup/**", "/api/banners/**", "/api/upi/**", "/api/enquiries", "/api/enquiries/**", "/api/search-history", "/api/search-history/**").permitAll()
+                // Public banners, promo popup, coupon validation, UPI checkout, public Razorpay links/webhooks, customer enquiries, and search history logging
+                .requestMatchers("/api/coupons/**", "/api/promo-popup/**", "/api/banners/**", "/api/upi/**", "/api/public/payments/**", "/api/enquiries", "/api/enquiries/**", "/api/search-history", "/api/search-history/**").permitAll()
                 // Role-based endpoints
                 .requestMatchers("/api/customer/**").authenticated()
                 .requestMatchers("/api/driver/**").hasAnyRole("DRIVER", "FLEET", "VENDOR", "ADMIN")

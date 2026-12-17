@@ -203,6 +203,26 @@ export const customerApi = {
     const res = await axiosClient.get("/api/banners/hero");
     return res.data;
   },
+
+  async createRazorpayOrder(data) {
+    const res = await axiosClient.post("/api/customer/payments/razorpay/create-order", data);
+    return res.data;
+  },
+
+  async verifyRazorpayPayment(data) {
+    const res = await axiosClient.post("/api/customer/payments/razorpay/verify-payment", data);
+    return res.data;
+  },
+
+  async createPublicRazorpayOrder(data) {
+    const res = await axiosClient.post("/api/public/payments/razorpay/create-order", data);
+    return res.data;
+  },
+
+  async verifyPublicRazorpayPayment(data) {
+    const res = await axiosClient.post("/api/public/payments/razorpay/verify-payment", data);
+    return res.data;
+  },
 };
 
 export default customerApi;

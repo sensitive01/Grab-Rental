@@ -207,28 +207,6 @@ export default function EditVehiclePage({ params }) {
                   </select>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="font-bold text-slate-700">Daily Base Rate (₹)</label>
-                  <input
-                    type="number"
-                    name="dailyRate"
-                    value={formData.dailyRate}
-                    onChange={handleChange}
-                    className="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:outline-hidden focus:border-amber-500"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="font-bold text-slate-700">Extra KM Rate (₹ / KM)</label>
-                  <input
-                    type="number"
-                    name="perKmRate"
-                    value={formData.perKmRate}
-                    onChange={handleChange}
-                    className="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:outline-hidden focus:border-amber-500"
-                  />
-                </div>
-
                 <div className="space-y-1.5 sm:col-span-2">
                   <label className="font-bold text-slate-700">Current Stationed Hub / Location</label>
                   <input
@@ -269,17 +247,6 @@ export default function EditVehiclePage({ params }) {
                   </h3>
                   <div className="mt-1">
                     <NumberPlate number={formData.vehicleNumber} />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 pt-2 text-xs">
-                  <div className="bg-slate-50 rounded-xl p-2.5">
-                    <p className="text-[10px] text-slate-400 font-bold uppercase">Daily Rate</p>
-                    <p className="font-black text-slate-900 mt-0.5">₹{Number(formData.dailyRate || 0).toLocaleString('en-IN')}</p>
-                  </div>
-                  <div className="bg-slate-50 rounded-xl p-2.5">
-                    <p className="text-[10px] text-slate-400 font-bold uppercase">Per KM</p>
-                    <p className="font-black text-slate-900 mt-0.5">₹{formData.perKmRate || 0}/km</p>
                   </div>
                 </div>
 

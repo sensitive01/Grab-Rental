@@ -43,6 +43,14 @@ public class VendorBookingController {
         return ResponseEntity.ok(ApiResponse.success("Pending booking requests retrieved successfully", requests));
     }
 
+    @GetMapping("/my-acceptances")
+    public ResponseEntity<ApiResponse<List<java.util.Map<String, Object>>>> getMyAcceptances(
+            @AuthenticationPrincipal CustomUserDetails userDetails
+    ) {
+        User vendor = getUser(userDetails);
+        return ResponseEntity.ok(ApiResponse.success("Vendor acceptance history retrieved", bookingService.getVendorAcceptanceHistory(vendor)));
+    }
+
     @GetMapping
     public ResponseEntity<ApiResponse<List<BookingResponse>>> getAllBookings(
             @AuthenticationPrincipal CustomUserDetails userDetails,

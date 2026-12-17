@@ -168,9 +168,32 @@ export default function TopNavbar({ onMenuClick }) {
                         className="block p-2.5 rounded-xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100"
                       >
                         <div className="flex items-start gap-2.5">
-                          <div className="w-2 h-2 rounded-full bg-amber-500 mt-1 shrink-0" />
-                          <div className="space-y-0.5">
-                            <p className="text-xs font-bold text-slate-900">{n.title}</p>
+                          <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
+                            n.statusBadge === "Accepted" || n.statusBadge === "Confirmed" ? "bg-emerald-500" :
+                            n.statusBadge === "Assigned" ? "bg-indigo-500" :
+                            n.statusBadge === "Declined" ? "bg-rose-500" :
+                            n.statusBadge === "Not Selected" ? "bg-slate-400" :
+                            "bg-amber-500"
+                          }`} />
+                          <div className="space-y-0.5 min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-xs font-bold text-slate-900 truncate">{n.title}</p>
+                              {n.statusBadge && (
+                                <span className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded-full border shrink-0 ${
+                                  n.statusBadge === "Accepted" || n.statusBadge === "Confirmed"
+                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                    : n.statusBadge === "Assigned"
+                                      ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+                                      : n.statusBadge === "Declined"
+                                        ? "bg-rose-50 text-rose-700 border-rose-200"
+                                        : n.statusBadge === "Not Selected"
+                                          ? "bg-slate-100 text-slate-600 border-slate-200"
+                                          : "bg-blue-50 text-blue-700 border-blue-200"
+                                }`}>
+                                  {n.statusBadge}
+                                </span>
+                              )}
+                            </div>
                             <p className="text-[11px] text-slate-500 line-clamp-2">{n.message}</p>
                             <p className="text-[10px] text-slate-400 font-medium">{n.time}</p>
                           </div>

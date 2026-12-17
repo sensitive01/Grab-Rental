@@ -7,7 +7,11 @@ import com.grabrentals.common.exception.ResourceNotFoundException;
 import com.grabrentals.customer.dto.*;
 import com.grabrentals.customer.entity.Booking;
 import com.grabrentals.customer.entity.BookingStatus;
+import com.grabrentals.customer.entity.BookingVendorAcceptance;
 import com.grabrentals.customer.repository.BookingRepository;
+import com.grabrentals.customer.repository.BookingVendorAcceptanceRepository;
+import com.grabrentals.vendor.entity.VendorProfile;
+import com.grabrentals.vendor.repository.VendorProfileRepository;
 import com.grabrentals.notification.service.NotificationService;
 import com.grabrentals.invoice.service.InvoicePdfGeneratorService;
 import com.grabrentals.vendor.service.CloudinaryService;
@@ -62,6 +66,12 @@ public class CustomerBookingService {
     private final com.grabrentals.coupon.service.CouponService couponService;
     @org.springframework.context.annotation.Lazy
     private final PasswordEncoder passwordEncoder;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private BookingVendorAcceptanceRepository bookingVendorAcceptanceRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private VendorProfileRepository vendorProfileRepository;
 
     @Value("${app.invoice.scenario2-enabled:false}")
     private boolean scenario2Enabled;
@@ -149,6 +159,17 @@ public class CustomerBookingService {
                 .status(initialStatus)
                 .specialInstructions(request.getSpecialInstructions())
                 .build();
+
+        if (request.getVendorPayout() == null) {
+            try {
+                BigDecimal tariffPayout = calculateVendorPayoutForBooking(booking, null);
+                if (tariffPayout != null && tariffPayout.compareTo(BigDecimal.ZERO) > 0) {
+                    booking.setVendorPayout(tariffPayout);
+                }
+            } catch (Exception ex) {
+                log.debug("Could not precompute tariff vendor payout on booking creation: {}", ex.getMessage());
+            }
+        }
 
         Booking saved = bookingRepository.save(booking);
 
@@ -579,6 +600,7 @@ public class CustomerBookingService {
         booking.setVendorDeclineReason(null); // Clear previous decline reasons
 
         Booking updated = bookingRepository.save(booking);
+        markAcceptedVendorSelection(updated.getId(), vendor != null ? vendor.getId() : null, vehicle.getId(), driver != null ? driver.getId() : null);
 
         try {
             String driverText = driver != null ? (" & Driver " + driver.getName()) : " (Chauffeur to be assigned by Fleet Owner)";
@@ -615,19 +637,116 @@ public class CustomerBookingService {
         return BookingResponse.fromEntity(updated);
     }
 
+    @Transactional
+    public BookingResponse assignAcceptedVendor(String idOrRef, BookingAssignRequest request, User operationsUser) {
+        BookingResponse assigned = assignVehicleAndDriver(idOrRef, request, operationsUser);
+        Booking booking = resolveBooking(idOrRef);
+        // Since the chosen vendor already accepted the broadcast request, confirm immediately if driver is provided
+        if (booking.getAssignedDriver() != null) {
+            if (booking.getRideOtp() == null || booking.getRideOtp().isBlank()) {
+                booking.setRideOtp(String.format("%06d", random.nextInt(1000000)));
+            }
+            booking.setStatus(BookingStatus.CONFIRMED);
+            if (booking.getAssignedVehicle() != null) {
+                booking.getAssignedVehicle().setStatus(VehicleStatus.BOOKED);
+                vehicleRepository.save(booking.getAssignedVehicle());
+            }
+            booking.getAssignedDriver().setStatus(DriverStatus.BOOKED);
+            driverRepository.save(booking.getAssignedDriver());
+            Booking confirmed = bookingRepository.save(booking);
+            if (scenario2Enabled) {
+                try {
+                    generateAndStoreInvoicePdf(confirmed, 2);
+                    whatsAppNotificationService.sendScenario2ConfirmedVoucher(confirmed, null);
+                } catch (Exception ex) {
+                    log.warn("Failed to dispatch WhatsApp Scenario 2 confirmed voucher on accepted-vendor assignment: {}", ex.getMessage());
+                }
+            }
+            return enrichAdminBookingResponse(BookingResponse.fromEntity(confirmed), confirmed);
+        }
+        return enrichAdminBookingResponse(assigned, booking);
+    }
+
+    private void markAcceptedVendorSelection(UUID bookingId, UUID selectedVendorId, UUID vehicleId, UUID driverId) {
+        if (bookingVendorAcceptanceRepository == null || bookingId == null) return;
+        List<BookingVendorAcceptance> list = bookingVendorAcceptanceRepository.findByBookingIdOrderByAcceptedAtAsc(bookingId);
+        if (list.isEmpty()) return;
+        for (BookingVendorAcceptance bva : list) {
+            if ("DECLINED".equalsIgnoreCase(bva.getStatus())) continue;
+            if (selectedVendorId != null && bva.getVendor() != null && selectedVendorId.equals(bva.getVendor().getId())) {
+                bva.setStatus("SELECTED");
+                if (vehicleId != null) {
+                    vehicleRepository.findById(vehicleId).ifPresent(bva::setVehicle);
+                }
+                if (driverId != null) {
+                    driverRepository.findById(driverId).ifPresent(bva::setDriver);
+                }
+            } else if ("ACCEPTED".equalsIgnoreCase(bva.getStatus())) {
+                bva.setStatus("NOT_SELECTED");
+            }
+        }
+        bookingVendorAcceptanceRepository.saveAll(list);
+    }
+
     /**
-     * 3. Vendor ACCEPTS the booking -> transitions to CONFIRMED and generates ride OTP
+     * 3. Vendor ACCEPTS the booking -> either records acceptance on open broadcast OR transitions ASSIGNED_TO_VENDOR to CONFIRMED
      */
     @Transactional
     public BookingResponse vendorAcceptBooking(UUID bookingId, UUID driverId, User vendorUser) {
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new ResourceNotFoundException("Booking not found: " + bookingId));
 
-        validateVendorOwnership(booking, vendorUser);
-
-        if (vendorUser.getStatus() != com.grabrentals.user.entity.UserStatus.ACTIVE) {
+        if (vendorUser.getStatus() != UserStatus.ACTIVE) {
             throw new BadRequestException("Your vendor account is pending administrator approval. Bookings cannot be accepted until approved.");
         }
+
+        // Open Broadcast Pool: multiple eligible vendors can accept; Admin picks one & assigns vehicle
+        if (booking.getVendor() == null
+                && (booking.getStatus() == BookingStatus.PENDING_ALLOCATION || booking.getStatus() == BookingStatus.REASSIGN_REQUIRED)) {
+            if (!isVendorEligibleForBooking(vendorUser, booking)) {
+                throw new BadRequestException("This booking does not match your service area or vehicle categories.");
+            }
+            if (bookingVendorAcceptanceRepository == null) {
+                throw new BadRequestException("Vendor acceptance tracking is not available.");
+            }
+            BookingVendorAcceptance acceptance = bookingVendorAcceptanceRepository
+                    .findByBookingIdAndVendorId(booking.getId(), vendorUser.getId())
+                    .orElseGet(() -> BookingVendorAcceptance.builder()
+                            .booking(booking)
+                            .vendor(vendorUser)
+                            .build());
+            acceptance.setStatus("ACCEPTED");
+            if (driverId != null) {
+                driverRepository.findById(driverId).ifPresent(acceptance::setDriver);
+            }
+            bookingVendorAcceptanceRepository.save(acceptance);
+
+            try {
+                notificationService.createNotification(
+                        Role.OPERATIONS,
+                        "Vendor Accepted Open Booking",
+                        "Vendor " + vendorUser.getName() + " accepted booking #" + booking.getBookingReference() + ". Review acceptances to assign a vehicle.",
+                        "MEDIUM",
+                        "VENDOR_ACCEPTED_BROADCAST",
+                        booking.getBookingReference(),
+                        "/admin/bookings/" + booking.getBookingReference()
+                );
+            } catch (Exception ex) {
+                log.warn("Failed to create broadcast accept notification: {}", ex.getMessage());
+            }
+
+            ensureVendorPayoutComputed(booking);
+            BookingResponse resp = BookingResponse.fromEntityForVendor(booking);
+            resp.setVendorAcceptanceStatus("ACCEPTED");
+            return resp;
+        }
+
+        if (booking.getVendor() != null && !booking.getVendor().getId().equals(vendorUser.getId())
+                && (booking.getStatus() == BookingStatus.ASSIGNED_TO_VENDOR || booking.getStatus() == BookingStatus.CONFIRMED)) {
+            throw new BadRequestException("This booking has already been assigned to another partner.");
+        }
+
+        validateVendorOwnership(booking, vendorUser);
 
         if (booking.getStatus() != BookingStatus.ASSIGNED_TO_VENDOR) {
             throw new BadRequestException("Booking cannot be accepted; current status is: " + booking.getStatus());
@@ -763,6 +882,31 @@ public class CustomerBookingService {
     public BookingResponse vendorDeclineBooking(UUID bookingId, VendorDeclineRequest request, User vendorUser) {
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new ResourceNotFoundException("Booking not found: " + bookingId));
+
+        // Open Broadcast Pool: hide from this vendor only without affecting other eligible vendors
+        if (booking.getVendor() == null
+                && (booking.getStatus() == BookingStatus.PENDING_ALLOCATION || booking.getStatus() == BookingStatus.REASSIGN_REQUIRED)) {
+            if (bookingVendorAcceptanceRepository != null) {
+                BookingVendorAcceptance acceptance = bookingVendorAcceptanceRepository
+                        .findByBookingIdAndVendorId(booking.getId(), vendorUser.getId())
+                        .orElseGet(() -> BookingVendorAcceptance.builder()
+                                .booking(booking)
+                                .vendor(vendorUser)
+                                .build());
+                acceptance.setStatus("DECLINED");
+                acceptance.setNotes(request != null ? request.getReason() : null);
+                bookingVendorAcceptanceRepository.save(acceptance);
+            }
+            ensureVendorPayoutComputed(booking);
+            BookingResponse resp = BookingResponse.fromEntityForVendor(booking);
+            resp.setVendorAcceptanceStatus("DECLINED");
+            return resp;
+        }
+
+        if (booking.getVendor() != null && !booking.getVendor().getId().equals(vendorUser.getId())
+                && (booking.getStatus() == BookingStatus.ASSIGNED_TO_VENDOR || booking.getStatus() == BookingStatus.CONFIRMED)) {
+            throw new BadRequestException("This booking has already been assigned to another partner.");
+        }
 
         validateVendorOwnership(booking, vendorUser);
 
@@ -907,8 +1051,22 @@ public class CustomerBookingService {
                 ? bookingRepository.findByStatusOrderByCreatedAtDesc(status)
                 : bookingRepository.findAllByOrderByCreatedAtDesc();
 
+        Map<UUID, Integer> acceptedCounts = new java.util.HashMap<>();
+        if (bookingVendorAcceptanceRepository != null && !bookings.isEmpty()) {
+            List<UUID> ids = bookings.stream().map(Booking::getId).collect(Collectors.toList());
+            for (Object[] row : bookingVendorAcceptanceRepository.countAcceptedByBookingIds(ids)) {
+                if (row != null && row.length >= 2 && row[0] instanceof UUID bid && row[1] instanceof Number cnt) {
+                    acceptedCounts.put(bid, cnt.intValue());
+                }
+            }
+        }
+
         return bookings.stream()
-                .map(BookingResponse::fromEntity)
+                .map(b -> {
+                    BookingResponse resp = BookingResponse.fromEntity(b);
+                    resp.setAcceptedVendorCount(acceptedCounts.getOrDefault(b.getId(), 0));
+                    return resp;
+                })
                 .collect(Collectors.toList());
     }
 
@@ -924,7 +1082,72 @@ public class CustomerBookingService {
             booking = bookingRepository.findByBookingReference(idOrRef)
                     .orElseThrow(() -> new ResourceNotFoundException("Booking not found: " + idOrRef));
         }
-        return BookingResponse.fromEntity(booking);
+        return enrichAdminBookingResponse(BookingResponse.fromEntity(booking), booking);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BookingResponse.VendorAcceptanceItem> getBookingAcceptances(String idOrRef) {
+        Booking booking = resolveBooking(idOrRef);
+        return buildVendorAcceptanceItems(booking);
+    }
+
+    private BookingResponse enrichAdminBookingResponse(BookingResponse resp, Booking booking) {
+        List<BookingResponse.VendorAcceptanceItem> items = buildVendorAcceptanceItems(booking);
+        resp.setVendorAcceptances(items);
+        int acceptedCount = (int) items.stream()
+                .filter(i -> "ACCEPTED".equalsIgnoreCase(i.getStatus()))
+                .count();
+        resp.setAcceptedVendorCount(acceptedCount);
+        return resp;
+    }
+
+    private List<BookingResponse.VendorAcceptanceItem> buildVendorAcceptanceItems(Booking booking) {
+        if (bookingVendorAcceptanceRepository == null || booking == null) return List.of();
+        List<BookingVendorAcceptance> rows = bookingVendorAcceptanceRepository.findByBookingIdOrderByAcceptedAtAsc(booking.getId());
+        if (rows.isEmpty()) return List.of();
+        List<BookingResponse.VendorAcceptanceItem> result = new java.util.ArrayList<>();
+        for (BookingVendorAcceptance bva : rows) {
+            if ("DECLINED".equalsIgnoreCase(bva.getStatus())) continue;
+            User v = bva.getVendor();
+            if (v == null) continue;
+            String businessName = v.getName();
+            if (vendorProfileRepository != null) {
+                businessName = vendorProfileRepository.findByUserId(v.getId())
+                        .map(p -> (p.getCompanyName() != null && !p.getCompanyName().isBlank()) ? p.getCompanyName() : v.getName())
+                        .orElse(v.getName());
+            }
+            List<BookingResponse.VendorVehicleOption> matchingVehicles = vehicleRepository.findByUserIdOrderByCreatedAtDesc(v.getId())
+                    .stream()
+                    .filter(veh -> veh.getStatus() != VehicleStatus.INACTIVE && veh.getStatus() != VehicleStatus.MAINTENANCE)
+                    .filter(veh -> vehicleMatchesCategory(veh, booking.getVehicleCategory()))
+                    .map(veh -> BookingResponse.VendorVehicleOption.builder()
+                            .id(veh.getId())
+                            .model(veh.getModel())
+                            .vehicleType(veh.getVehicleType())
+                            .registrationNumber(veh.getVehicleNumber())
+                            .seatingCapacity(veh.getSeatingCapacity())
+                            .fuelType(veh.getFuelType())
+                            .status(veh.getStatus() != null ? veh.getStatus().name() : "AVAILABLE")
+                            .currentLocation(veh.getCurrentLocation())
+                            .build())
+                    .collect(Collectors.toList());
+
+            result.add(BookingResponse.VendorAcceptanceItem.builder()
+                    .id(bva.getId())
+                    .vendorId(v.getId())
+                    .vendorName(v.getName())
+                    .vendorBusinessName(businessName)
+                    .vendorPhone(v.getPhone())
+                    .vendorCity(v.getCity())
+                    .vehicleId(bva.getVehicle() != null ? bva.getVehicle().getId() : null)
+                    .driverId(bva.getDriver() != null ? bva.getDriver().getId() : null)
+                    .status(bva.getStatus())
+                    .notes(bva.getNotes())
+                    .acceptedAt(bva.getAcceptedAt())
+                    .matchingVehicles(matchingVehicles)
+                    .build());
+        }
+        return result;
     }
 
     @Transactional(readOnly = true)
@@ -939,38 +1162,198 @@ public class CustomerBookingService {
                 ? bookingRepository.findByVendorIdAndStatusOrderByCreatedAtDesc(vendor.getId(), status)
                 : bookingRepository.findByVendorIdOrderByCreatedAtDesc(vendor.getId());
 
-        return list.stream()
+        List<BookingResponse> responses = list.stream()
                 .map(b -> {
-                    if (b.getVendorPayout() == null || b.getVendorPayout().compareTo(BigDecimal.ZERO) <= 0) {
-                        BigDecimal tariffPayout = calculateVendorPayoutForBooking(b, b.getAssignedVehicle());
-                        if (tariffPayout != null && tariffPayout.compareTo(BigDecimal.ZERO) > 0) {
-                            b.setVendorPayout(tariffPayout);
-                        }
-                    }
-                    return BookingResponse.fromEntityForVendor(b);
+                    ensureVendorPayoutComputed(b);
+                    BookingResponse resp = BookingResponse.fromEntityForVendor(b);
+                    resp.setVendorAcceptanceStatus("ASSIGNED");
+                    return resp;
                 })
-                .collect(Collectors.toList());
+                .collect(Collectors.toCollection(java.util.ArrayList::new));
+
+        if (status == BookingStatus.ASSIGNED_TO_VENDOR && vendor.getStatus() == UserStatus.ACTIVE) {
+            Map<UUID, String> vendorDecisions = new java.util.HashMap<>();
+            if (bookingVendorAcceptanceRepository != null) {
+                for (BookingVendorAcceptance bva : bookingVendorAcceptanceRepository.findByVendorId(vendor.getId())) {
+                    if (bva.getBooking() != null) {
+                        vendorDecisions.put(bva.getBooking().getId(), bva.getStatus());
+                    }
+                }
+            }
+
+            List<Booking> openPool = bookingRepository.findByStatusInOrderByCreatedAtDesc(
+                    List.of(BookingStatus.PENDING_ALLOCATION, BookingStatus.REASSIGN_REQUIRED)
+            );
+            for (Booking b : openPool) {
+                if (b.getVendor() != null) continue;
+                String decision = vendorDecisions.get(b.getId());
+                if ("DECLINED".equalsIgnoreCase(decision) || "NOT_SELECTED".equalsIgnoreCase(decision)) continue;
+                if (!isVendorEligibleForBooking(vendor, b)) continue;
+                ensureVendorPayoutComputed(b);
+                BookingResponse resp = BookingResponse.fromEntityForVendor(b);
+                resp.setVendorAcceptanceStatus("ACCEPTED".equalsIgnoreCase(decision) ? "ACCEPTED" : "OPEN");
+                responses.add(resp);
+            }
+            responses.sort((a, b) -> {
+                Instant t1 = a.getCreatedAt() != null ? a.getCreatedAt() : Instant.EPOCH;
+                Instant t2 = b.getCreatedAt() != null ? b.getCreatedAt() : Instant.EPOCH;
+                return t2.compareTo(t1);
+            });
+        }
+
+        return responses;
     }
 
     @Transactional(readOnly = true)
     public BookingResponse getVendorBookingByIdOrRef(String idOrRef, User vendor) {
-        Booking booking = null;
-        try {
-            UUID id = UUID.fromString(idOrRef);
-            booking = bookingRepository.findById(id).orElse(null);
-        } catch (IllegalArgumentException ignored) {}
+        Booking booking = resolveBooking(idOrRef);
+        boolean isOpenEligible = booking.getVendor() == null
+                && (booking.getStatus() == BookingStatus.PENDING_ALLOCATION || booking.getStatus() == BookingStatus.REASSIGN_REQUIRED)
+                && isVendorEligibleForBooking(vendor, booking);
+        if (!isOpenEligible) {
+            validateVendorOwnership(booking, vendor);
+        }
+        ensureVendorPayoutComputed(booking);
+        BookingResponse resp = BookingResponse.fromEntityForVendor(booking);
+        if (isOpenEligible && bookingVendorAcceptanceRepository != null) {
+            String st = bookingVendorAcceptanceRepository.findByBookingIdAndVendorId(booking.getId(), vendor.getId())
+                    .map(BookingVendorAcceptance::getStatus)
+                    .orElse("OPEN");
+            resp.setVendorAcceptanceStatus(st);
+        }
+        return resp;
+    }
 
-        if (booking == null) {
-            booking = bookingRepository.findByBookingReference(idOrRef)
-                    .orElseThrow(() -> new ResourceNotFoundException("Booking not found: " + idOrRef));
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getVendorAcceptanceHistory(User vendor) {
+        if (bookingVendorAcceptanceRepository == null || vendor == null) {
+            return List.of();
+        }
+        return bookingVendorAcceptanceRepository.findByVendorId(vendor.getId()).stream()
+                .filter(bva -> bva.getBooking() != null)
+                .sorted((a, b) -> {
+                    Instant t1 = a.getUpdatedAt() != null ? a.getUpdatedAt() : (a.getAcceptedAt() != null ? a.getAcceptedAt() : Instant.EPOCH);
+                    Instant t2 = b.getUpdatedAt() != null ? b.getUpdatedAt() : (b.getAcceptedAt() != null ? b.getAcceptedAt() : Instant.EPOCH);
+                    return t2.compareTo(t1);
+                })
+                .limit(15)
+                .map(bva -> {
+                    Booking b = bva.getBooking();
+                    ensureVendorPayoutComputed(b);
+                    Map<String, Object> item = new java.util.LinkedHashMap<>();
+                    item.put("id", bva.getId());
+                    item.put("bookingReference", b.getBookingReference());
+                    item.put("pickupCity", b.getPickupCity());
+                    item.put("dropCity", b.getDropCity());
+                    item.put("vendorPayout", b.getVendorPayout());
+                    item.put("status", bva.getStatus());
+                    item.put("updatedAt", bva.getUpdatedAt() != null ? bva.getUpdatedAt() : bva.getAcceptedAt());
+                    return item;
+                })
+                .collect(Collectors.toList());
+    }
+
+    private void ensureVendorPayoutComputed(Booking b) {
+        if (b.getVendorPayout() == null || b.getVendorPayout().compareTo(BigDecimal.ZERO) <= 0) {
+            BigDecimal tariffPayout = calculateVendorPayoutForBooking(b, b.getAssignedVehicle());
+            if (tariffPayout != null && tariffPayout.compareTo(BigDecimal.ZERO) > 0) {
+                b.setVendorPayout(tariffPayout);
+            }
+        }
+    }
+
+    public boolean isVendorEligibleForBooking(User vendor, Booking booking) {
+        if (vendor == null || booking == null || vendor.getStatus() != UserStatus.ACTIVE) {
+            return false;
+        }
+        List<Vehicle> vendorVehicles = vehicleRepository.findByUserIdOrderByCreatedAtDesc(vendor.getId());
+        List<Vehicle> matchingCatVehicles = vendorVehicles.stream()
+                .filter(v -> v.getStatus() != VehicleStatus.INACTIVE && v.getStatus() != VehicleStatus.MAINTENANCE)
+                .filter(v -> vehicleMatchesCategory(v, booking.getVehicleCategory()))
+                .collect(Collectors.toList());
+        if (matchingCatVehicles.isEmpty()) {
+            return false;
         }
 
-        validateVendorOwnership(booking, vendor);
-        BigDecimal tariffPayout = calculateVendorPayoutForBooking(booking, booking.getAssignedVehicle());
-        if (tariffPayout != null && tariffPayout.compareTo(BigDecimal.ZERO) > 0) {
-            booking.setVendorPayout(tariffPayout);
+        String pickupCity = booking.getPickupCity();
+        if (pickupCity == null || pickupCity.isBlank()) {
+            return true;
         }
-        return BookingResponse.fromEntityForVendor(booking);
+
+        String profileAddr = null;
+        if (vendorProfileRepository != null) {
+            profileAddr = vendorProfileRepository.findByUserId(vendor.getId())
+                    .map(VendorProfile::getAddress)
+                    .orElse(null);
+        }
+
+        if (cityListMatchesPickup(vendor.getCity(), pickupCity) || cityListMatchesPickup(profileAddr, pickupCity)) {
+            return true;
+        }
+
+        for (Vehicle v : matchingCatVehicles) {
+            if (cityListMatchesPickup(v.getCurrentLocation(), pickupCity)
+                    || cityListMatchesPickup(v.getParkingLocation(), pickupCity)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean vehicleMatchesCategory(Vehicle v, String bookingCategory) {
+        if (bookingCategory == null || bookingCategory.isBlank()) return true;
+        if (v == null || v.getVehicleType() == null || v.getVehicleType().isBlank()) return false;
+        String vType = normalizeCategoryToken(v.getVehicleType());
+        String bCat = normalizeCategoryToken(bookingCategory);
+        return vType.equals(bCat) || vType.contains(bCat) || bCat.contains(vType);
+    }
+
+    private String normalizeCategoryToken(String raw) {
+        String s = raw.trim().toLowerCase().replaceAll("[^a-z0-9]", "");
+        if (s.contains("crysta")) return "innovacrysta";
+        if (s.contains("hycross")) return "innovahycross";
+        if (s.equals("muv") || s.equals("innova")) return "innova";
+        if (s.contains("urbania")) return "urbania";
+        if (s.contains("tempo")) return "tempo";
+        return s;
+    }
+
+    private boolean cityListMatchesPickup(String cityListStr, String pickupCity) {
+        if (cityListStr == null || cityListStr.isBlank() || pickupCity == null || pickupCity.isBlank()) {
+            return false;
+        }
+        String normalizedPickup = normalizeCityToken(pickupCity);
+        if (normalizedPickup.isBlank()) return false;
+
+        String[] tokens = cityListStr.split("[,|;/\\n]+");
+        for (String tok : tokens) {
+            String normTok = normalizeCityToken(tok);
+            if (normTok.isBlank()) continue;
+            if (normTok.equals(normalizedPickup) || normTok.contains(normalizedPickup) || normalizedPickup.contains(normTok)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private String normalizeCityToken(String raw) {
+        if (raw == null) return "";
+        String firstPart = raw.split(",")[0].trim().toLowerCase()
+                .replaceAll("\\s+", " ");
+        return switch (firstPart) {
+            case "bengaluru" -> "bangalore";
+            case "bombay" -> "mumbai";
+            case "madras" -> "chennai";
+            case "calcutta" -> "kolkata";
+            case "mysuru" -> "mysore";
+            case "cochin" -> "kochi";
+            case "trivandrum" -> "thiruvananthapuram";
+            case "trichy" -> "tiruchirappalli";
+            case "tuticorin" -> "thoothukudi";
+            case "pondicherry" -> "puducherry";
+            case "mangaluru" -> "mangalore";
+            default -> firstPart;
+        };
     }
 
     @Transactional

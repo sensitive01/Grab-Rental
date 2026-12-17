@@ -65,10 +65,15 @@ export default function VendorBookingRequestsPage() {
 
     try {
       if (actionType === "accept") {
-        await vendorApi.acceptBooking(targetId, selectedDriverId || null);
-        const assignedDriver = drivers.find((d) => d.id === selectedDriverId);
-        const driverName = assignedDriver ? assignedDriver.name : "Assigned";
-        setToastMessage(`Booking #${selectedRequest.bookingReference || selectedRequest.id} accepted! Chauffeur (${driverName}) assigned & customer notified.`);
+        const isOpenBroadcast = selectedRequest.vendorAcceptanceStatus === "OPEN";
+        await vendorApi.acceptBooking(targetId, isOpenBroadcast ? null : (selectedDriverId || null));
+        if (isOpenBroadcast) {
+          setToastMessage(`Accepted #${selectedRequest.bookingReference || selectedRequest.id}! Sent to Admin for vehicle assignment.`);
+        } else {
+          const assignedDriver = drivers.find((d) => d.id === selectedDriverId);
+          const driverName = assignedDriver ? assignedDriver.name : "Assigned";
+          setToastMessage(`Booking #${selectedRequest.bookingReference || selectedRequest.id} accepted! Chauffeur (${driverName}) assigned & customer notified.`);
+        }
       } else {
         await vendorApi.declineBooking(targetId, "Vendor vehicle unavailable or schedule conflict");
         setToastMessage(`Booking #${selectedRequest.bookingReference || selectedRequest.id} declined and returned to dispatch queue.`);
@@ -77,6 +82,7 @@ export default function VendorBookingRequestsPage() {
     } catch (err) {
       console.error("Action error:", err);
       setToastMessage(err.response?.data?.message || `Failed to ${actionType} booking.`);
+      await fetchRequests();
     } finally {
       setActionLoading(false);
       setSelectedRequest(null);
@@ -95,9 +101,19 @@ export default function VendorBookingRequestsPage() {
             <span className="text-xs font-black px-2.5 py-0.5 rounded-md bg-amber-500 text-slate-950 font-mono">
               #{req.bookingReference || req.id}
             </span>
-            <span className="text-[10px] font-extrabold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200 inline-flex items-center gap-1">
-              <Clock className="w-3 h-3" /> Action Required
-            </span>
+            {req.vendorAcceptanceStatus === "ACCEPTED" ? (
+              <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 inline-flex items-center gap-1">
+                <CheckCircle2 className="w-3 h-3" /> Accepted — Awaiting Admin
+              </span>
+            ) : req.vendorAcceptanceStatus === "OPEN" ? (
+              <span className="text-[10px] font-extrabold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200 inline-flex items-center gap-1">
+                <Sparkles className="w-3 h-3" /> Open Request
+              </span>
+            ) : (
+              <span className="text-[10px] font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200 inline-flex items-center gap-1">
+                <UserCheck className="w-3 h-3" /> Assigned to You
+              </span>
+            )}
           </div>
           <p className="text-xs font-bold text-slate-800 flex items-center gap-1">
             <Car className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -163,12 +179,6 @@ export default function VendorBookingRequestsPage() {
           <p className="text-base font-black text-slate-900">
             {formatINR(req.vendorNet || req.totalFare)}
           </p>
-          <p className="text-[11px] text-slate-400">
-            Gross: {formatINR(req.totalFare || req.estimatedAmount)}
-          </p>
-          <span className="inline-block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 mt-0.5">
-            100% Guaranteed
-          </span>
         </div>
       )
     },
@@ -177,7 +187,13 @@ export default function VendorBookingRequestsPage() {
       label: "Actions",
       align: "right",
       sortable: false,
-      render: (req) => (
+      render: (req) => req.vendorAcceptanceStatus === "ACCEPTED" ? (
+        <div className="flex items-center justify-end whitespace-nowrap">
+          <span className="py-1.5 px-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1.5">
+            <CheckCircle2 className="w-3.5 h-3.5" /> Accepted (Awaiting Admin)
+          </span>
+        </div>
+      ) : (
         <div className="flex items-center justify-end gap-2 whitespace-nowrap">
           <button
             type="button"
@@ -198,7 +214,7 @@ export default function VendorBookingRequestsPage() {
             className="py-1.5 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider transition-all shadow-sm hover:shadow-md active:scale-98 cursor-pointer flex items-center gap-1.5"
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Accept & Dispatch</span>
+            <span>{req.vendorAcceptanceStatus === "OPEN" ? "Accept" : "Assign Chauffeur"}</span>
           </button>
         </div>
       )
@@ -214,10 +230,22 @@ export default function VendorBookingRequestsPage() {
           </span>
           <span className="text-[11px] font-bold text-slate-500">{req.vehicleType}</span>
         </div>
-        <span className="text-[10px] font-extrabold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-100 flex items-center gap-1">
-          <Clock className="w-3 h-3" />
-          Action Required
-        </span>
+        {req.vendorAcceptanceStatus === "ACCEPTED" ? (
+          <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
+            <CheckCircle2 className="w-3 h-3" />
+            Accepted — Awaiting Admin
+          </span>
+        ) : req.vendorAcceptanceStatus === "OPEN" ? (
+          <span className="text-[10px] font-extrabold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200 flex items-center gap-1">
+            <Sparkles className="w-3 h-3" />
+            Open Request
+          </span>
+        ) : (
+          <span className="text-[10px] font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200 flex items-center gap-1">
+            <UserCheck className="w-3 h-3" />
+            Assigned to You
+          </span>
+        )}
       </div>
 
       <div className="space-y-2">
@@ -242,34 +270,38 @@ export default function VendorBookingRequestsPage() {
           <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800">Net Vendor Payout</span>
           <p className="text-lg font-black text-slate-900">{formatINR(req.vendorNet || req.totalFare)}</p>
         </div>
-        <div className="text-right text-[11px] text-slate-500">
-          <p>Gross: {formatINR(req.totalFare || req.estimatedAmount)}</p>
-          <p className="text-emerald-700 font-semibold text-[10px]">100% Guaranteed</p>
-        </div>
       </div>
 
-      <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
-        <button
-          type="button"
-          onClick={() => {
-            setSelectedRequest(req);
-            setActionType("reject");
-          }}
-          className="flex-1 py-2.5 px-3 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold transition-colors cursor-pointer"
-        >
-          Decline
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setSelectedRequest(req);
-            setActionType("accept");
-          }}
-          className="flex-2 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider transition-all shadow-sm active:scale-98 cursor-pointer flex items-center justify-center gap-1.5"
-        >
-          <CheckCircle2 className="w-4 h-4" /> Accept & Dispatch
-        </button>
-      </div>
+      {req.vendorAcceptanceStatus === "ACCEPTED" ? (
+        <div className="pt-2 border-t border-slate-100">
+          <div className="w-full py-2.5 px-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center justify-center gap-1.5">
+            <CheckCircle2 className="w-4 h-4" /> Accepted — Awaiting Admin Vehicle Assignment
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedRequest(req);
+              setActionType("reject");
+            }}
+            className="flex-1 py-2.5 px-3 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold transition-colors cursor-pointer"
+          >
+            Decline
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedRequest(req);
+              setActionType("accept");
+            }}
+            className="flex-2 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider transition-all shadow-sm active:scale-98 cursor-pointer flex items-center justify-center gap-1.5"
+          >
+            <CheckCircle2 className="w-4 h-4" /> {req.vendorAcceptanceStatus === "OPEN" ? "Accept" : "Assign Chauffeur"}
+          </button>
+        </div>
+      )}
     </div>
   );
 
@@ -290,16 +322,22 @@ export default function VendorBookingRequestsPage() {
           }
         }}
         onConfirm={handleConfirmAction}
-        title={actionType === "accept" ? "Accept Booking & Assign Chauffeur" : "Decline Booking Request?"}
+        title={
+          actionType === "accept"
+            ? (selectedRequest?.vendorAcceptanceStatus === "OPEN" ? "Accept Open Booking Request" : "Accept Booking & Assign Chauffeur")
+            : "Decline Booking Request?"
+        }
         message={
           actionType === "accept"
-            ? `Confirm accepting #${selectedRequest?.bookingReference || selectedRequest?.id} for ₹${(selectedRequest?.totalFare || selectedRequest?.estimatedAmount || 0).toLocaleString("en-IN")}? Your net earnings will be ₹${(selectedRequest?.vendorNet || 0).toLocaleString("en-IN")}.`
-            : `Are you sure you want to decline #${selectedRequest?.bookingReference || selectedRequest?.id}? It will be returned to operations.`
+            ? (selectedRequest?.vendorAcceptanceStatus === "OPEN"
+                ? `Confirm accepting #${selectedRequest?.bookingReference || selectedRequest?.id}? Your Vendor Payout will be ₹${(selectedRequest?.vendorNet || 0).toLocaleString("en-IN")}. Admin will review all vendor acceptances and assign a vehicle.`
+                : `Confirm accepting #${selectedRequest?.bookingReference || selectedRequest?.id}? Your Vendor Payout will be ₹${(selectedRequest?.vendorNet || 0).toLocaleString("en-IN")}.`)
+            : `Are you sure you want to decline #${selectedRequest?.bookingReference || selectedRequest?.id}?`
         }
-        confirmText={actionLoading ? "Processing..." : (actionType === "accept" ? "Assign Chauffeur & Dispatch" : "Decline Request")}
+        confirmText={actionLoading ? "Processing..." : (actionType === "accept" ? (selectedRequest?.vendorAcceptanceStatus === "OPEN" ? "Confirm Accept" : "Assign Chauffeur & Dispatch") : "Decline Request")}
         type={actionType === "accept" ? "success" : "danger"}
       >
-        {actionType === "accept" && (
+        {actionType === "accept" && selectedRequest?.vendorAcceptanceStatus !== "OPEN" && (
           <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-2 text-left">
             <label className="block text-xs font-bold text-slate-800">
               Assign Your Chauffeur <span className="text-emerald-600">(Fleet Owner Action)</span>

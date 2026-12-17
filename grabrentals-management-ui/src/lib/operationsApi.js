@@ -305,6 +305,15 @@ export const operationsApi = {
     return createApiResponse(null, "Booking not found");
   },
 
+  async assignAcceptedVendor(bookingId, { vendorId, vehicleId, driverId = null }) {
+    const res = await axiosClient.post(`/api/operations/bookings/${bookingId}/assign-accepted-vendor`, {
+      vendorId,
+      vehicleId,
+      driverId,
+    });
+    return res.data;
+  },
+
   async assignVehicleAndDriver(bookingId, vehicleId, driverId) {
     try {
       const targetId = bookingId;

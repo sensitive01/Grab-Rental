@@ -35,6 +35,7 @@ export default function AdminUpiSettingsPage() {
     instructions:
       "1. Scan QR code using GPay, PhonePe, Paytm, or BHIM.\n2. Verify Payee Name shows 'Grab Rentals'.\n3. Complete the advance payment.\n4. Take a screenshot of the payment receipt and upload below along with the 12-digit UTR number.",
     active: true,
+    paymentGatewayMode: "MANUAL_UPI",
   });
 
   const [loading, setLoading] = useState(true);
@@ -52,7 +53,10 @@ export default function AdminUpiSettingsPage() {
     try {
       const res = await adminApi.getUpiConfig();
       if (res?.success && res?.data) {
-        setConfig(res.data);
+        setConfig({
+          ...res.data,
+          paymentGatewayMode: res.data.paymentGatewayMode || "MANUAL_UPI",
+        });
       }
     } catch (err) {
       console.warn("Could not load UPI config, using defaults:", err);
@@ -90,6 +94,32 @@ export default function AdminUpiSettingsPage() {
     navigator.clipboard.writeText(text);
     setCopiedField(fieldName);
     setTimeout(() => setCopiedField(null), 2000);
+  }
+
+  async function handleTogglePaymentMode(nextMode) {
+    const updated = { ...config, paymentGatewayMode: nextMode };
+    setConfig(updated);
+    setSaving(true);
+    try {
+      const res = await adminApi.updateUpiConfig(updated);
+      if (res?.success && res?.data) {
+        setConfig({
+          ...res.data,
+          paymentGatewayMode: res.data.paymentGatewayMode || nextMode,
+        });
+        setToast({
+          type: "success",
+          message:
+            nextMode === "RAZORPAY"
+              ? "Switched to New Payment Method (Razorpay Gateway)!"
+              : "Switched to Old Payment Method (Manual UPI QR & UTR)!",
+        });
+      }
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Failed to switch payment mode." });
+    } finally {
+      setSaving(false);
+    }
   }
 
   // Construct standard UPI payment deep-link URI
@@ -143,6 +173,59 @@ export default function AdminUpiSettingsPage() {
           </Button>
         </div>
       </div>
+
+      {/* Payment Gateway Mode Toggle (Old vs New) */}
+      <Card className="p-5 border-slate-200 bg-gradient-to-r from-slate-50 to-blue-50/40">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <CreditCard className="w-4 h-4 text-blue-600" />
+              <h2 className="text-sm font-black text-slate-900">
+                Active Checkout Payment Method (Old vs New)
+              </h2>
+              <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${
+                config.paymentGatewayMode === "RAZORPAY"
+                  ? "bg-blue-600 text-white border-blue-600"
+                  : "bg-amber-100 text-amber-900 border-amber-300"
+              }`}>
+                {config.paymentGatewayMode === "RAZORPAY" ? "NEW: RAZORPAY GATEWAY" : "OLD: MANUAL UPI QR"}
+              </span>
+            </div>
+            <p className="text-xs text-slate-500">
+              Switch live between the old Manual UPI QR / UTR upload flow and the new automated Razorpay Checkout gateway (Book at Zero stays active in both).
+            </p>
+          </div>
+
+          <div className="inline-flex rounded-xl bg-white p-1 border border-slate-200 shadow-2xs shrink-0">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => handleTogglePaymentMode("MANUAL_UPI")}
+              className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                config.paymentGatewayMode !== "RAZORPAY"
+                  ? "bg-amber-500 text-slate-950 shadow-xs"
+                  : "text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              <QrCode className="w-3.5 h-3.5" />
+              Old: Manual UPI QR
+            </button>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => handleTogglePaymentMode("RAZORPAY")}
+              className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                config.paymentGatewayMode === "RAZORPAY"
+                  ? "bg-blue-600 text-white shadow-xs"
+                  : "text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              New: Razorpay
+            </button>
+          </div>
+        </div>
+      </Card>
 
       {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

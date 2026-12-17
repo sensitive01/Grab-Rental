@@ -167,8 +167,23 @@ export default function VendorNotificationsPage() {
                   {getCategoryIcon(n.category)}
                 </div>
                 <div className="space-y-1 text-xs">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="font-black text-slate-900">{n.title}</h3>
+                    {n.statusBadge && (
+                      <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${
+                        n.statusBadge === "Accepted" || n.statusBadge === "Confirmed"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : n.statusBadge === "Assigned"
+                            ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+                            : n.statusBadge === "Declined"
+                              ? "bg-rose-50 text-rose-700 border-rose-200"
+                              : n.statusBadge === "Not Selected"
+                                ? "bg-slate-100 text-slate-600 border-slate-200"
+                                : "bg-blue-50 text-blue-700 border-blue-200"
+                      }`}>
+                        {n.statusBadge}
+                      </span>
+                    )}
                     {!n.read && (
                       <span className="w-2 h-2 rounded-full bg-amber-500"></span>
                     )}

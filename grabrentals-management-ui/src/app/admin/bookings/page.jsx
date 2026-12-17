@@ -709,9 +709,16 @@ export default function AdminMasterBookingsPage() {
                                 )}
                               </>
                             ) : (
-                              <span className="text-xs text-amber-600 font-medium italic block">
-                                Unallocated
-                              </span>
+                              <div className="space-y-1">
+                                <span className="text-xs text-amber-600 font-medium italic block">
+                                  Unallocated
+                                </span>
+                                {Number(b.acceptedVendorCount || 0) > 0 && (
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    {b.acceptedVendorCount} Vendor{b.acceptedVendorCount > 1 ? "s" : ""} Accepted
+                                  </span>
+                                )}
+                              </div>
                             )}
                           </div>
                         );

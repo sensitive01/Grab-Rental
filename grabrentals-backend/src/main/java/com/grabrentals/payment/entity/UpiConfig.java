@@ -45,6 +45,10 @@ public class UpiConfig {
     @Builder.Default
     private Boolean active = true;
 
+    @Column(name = "payment_gateway_mode", length = 30, columnDefinition = "varchar(30) default 'MANUAL_UPI'")
+    @Builder.Default
+    private String paymentGatewayMode = "MANUAL_UPI";
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

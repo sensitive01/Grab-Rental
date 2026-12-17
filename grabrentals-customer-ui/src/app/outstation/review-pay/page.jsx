@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { loadRazorpayScript } from "@/lib/razorpay";
 import {
   ShieldCheck,
   MapPin,
@@ -1081,9 +1082,11 @@ export default function ReviewPayPage() {
         }
       }
 
-      // If zero advance, create booking immediately; otherwise open UPI payment flow
+      // If zero advance, create booking immediately; otherwise open active payment gateway flow
       if (paymentPlan === "zero") {
         await executeBooking();
+      } else if (upiConfig?.paymentGatewayMode === "RAZORPAY") {
+        await openRazorpayPaymentFlow();
       } else {
         openUpiPaymentFlow();
       }
@@ -1121,6 +1124,188 @@ export default function ReviewPayPage() {
       window.location.href = deepLink;
     } else {
       setShowUpiModal(true);
+    }
+  };
+
+  const openRazorpayPaymentFlow = async () => {
+    if (submitting) return;
+    setSubmitting(true);
+    setErrorMsg(null);
+    try {
+      const loaded = await loadRazorpayScript();
+      if (!loaded || typeof window === "undefined" || !window.Razorpay) {
+        throw new Error("Could not load Razorpay checkout. Please check your internet connection.");
+      }
+
+      const padZero = (n) => String(n).padStart(2, "0");
+      let pickupIso = null;
+      if (bookingConfig?.trip?.date) {
+        const dateParts = String(bookingConfig.trip.date).split("-");
+        let yyyy, mm, dd;
+        if (dateParts[0].length === 4) {
+          [yyyy, mm, dd] = dateParts;
+        } else {
+          [dd, mm, yyyy] = dateParts;
+        }
+        const timeParts = (bookingConfig.trip.time || "08:00").split(":");
+        pickupIso = `${String(yyyy).padStart(4, "0")}-${padZero(Number(mm))}-${padZero(Number(dd))}T${padZero(Number(timeParts[0] || 8))}:${padZero(Number(timeParts[1] || 0))}:00`;
+      }
+      if (!pickupIso) {
+        // eslint-disable-next-line react-hooks/purity
+        pickupIso = `${formatLocalDateTime(new Date(Date.now() + 86400000))}:00`;
+      }
+
+      let returnIso = null;
+      const rawDropDate = bookingConfig?.trip?.dropDate || bookingConfig?.trip?.returnDate;
+      if (isRoundTrip && rawDropDate) {
+        const dateParts = String(rawDropDate).split("-");
+        let yyyy, mm, dd;
+        if (dateParts[0].length === 4) {
+          [yyyy, mm, dd] = dateParts;
+        } else {
+          [dd, mm, yyyy] = dateParts;
+        }
+        returnIso = `${String(yyyy).padStart(4, "0")}-${padZero(Number(mm))}-${padZero(Number(dd))}T23:59:00`;
+      }
+
+      const rawStops = bookingConfig?.trip?.stops || bookingConfig?.stops || null;
+      const stopsVal = rawStops
+        ? (Array.isArray(rawStops) ? rawStops.filter(Boolean).join("|") : String(rawStops).trim())
+        : null;
+      const addrParts = [
+        pickupDoorNo ? pickupDoorNo.trim() : "",
+        pickupStreet ? pickupStreet.trim() : "",
+        pickupLandmark ? `Near ${pickupLandmark.trim()}` : "",
+        pickupArea ? pickupArea.trim() : "",
+        pickupCityName ? pickupCityName.trim() : "",
+        pickupStateName ? pickupStateName.trim() : "",
+        pickupPincode ? `- ${pickupPincode.trim()}` : ""
+      ].filter(Boolean);
+      const computedPickupAddress = addrParts.length > 0 ? addrParts.join(", ") : (pickupAddress || bookingConfig?.trip?.from || "Pickup Point");
+
+      const bookingPayload = {
+        tripType: isLocal ? "HOURLY_PACKAGE" : isAirport ? (bookingConfig?.trip?.tripType || "AIRPORT_TRANSFER") : ((bookingConfig?.trip?.tripType || "One way").toLowerCase().includes("round") ? "ROUND_TRIP" : "ONE_WAY"),
+        serviceType: isLocal ? "LOCAL" : isAirport ? "AIRPORT" : (bookingConfig?.trip?.serviceType || "OUTSTATION"),
+        pickupCity: pickupCityName || bookingConfig?.trip?.from || "Bangalore",
+        dropCity: isLocal ? (bookingConfig?.trip?.from?.split(",")[0]?.trim() || "Bangalore") : (bookingConfig?.trip?.to || "Coimbatore"),
+        stops: (isLocal || isAirport) ? "" : stopsVal,
+        pickupAddress: computedPickupAddress,
+        pickupLat: pickupCoords?.lat != null ? Number(pickupCoords.lat) : null,
+        pickupLng: pickupCoords?.lng != null ? Number(pickupCoords.lng) : null,
+        pickupDoorNo: pickupDoorNo.trim() || null,
+        pickupStreet: pickupStreet.trim() || null,
+        pickupArea: pickupArea.trim() || null,
+        pickupLandmark: pickupLandmark.trim() || null,
+        pickupPincode: pickupPincode.trim() || null,
+        dropAddress: dropAddress.trim() || (isLocal ? "Within City Limits / Local Disposal" : `${bookingConfig?.trip?.to || "Destination"} Center`),
+        pickupDateTime: pickupIso,
+        returnDateTime: returnIso,
+        vehicleCategory: bookingConfig?.car?.category || "SEDAN",
+        passengerCount: 2,
+        passengerName: passengerName.trim(),
+        passengerPhone: passengerPhone.trim(),
+        totalFare: totalAmount,
+        advancePaid: 0,
+        paymentStatus: "PENDING",
+        paymentMethod: "RAZORPAY",
+        couponCode: appliedCouponData?.code || null,
+        couponDiscount: couponDiscount > 0 ? couponDiscount : null,
+        isPetFriendly,
+        petType: isPetFriendly ? petType : null,
+        petCount: isPetFriendly ? petCount : null,
+        petCharge: isPetFriendly ? petCharge : 0,
+        vendorPetPayout: isPetFriendly ? vendorPetPayout : 0,
+        specialInstructions: `${specialInstructions ? specialInstructions.trim() + " | " : ""}${isPetFriendly ? `🐾 Pet Friendly Cab (${petType} × ${petCount}, Pet Fee: ₹${petCharge}) | ` : ""}${isLocal ? "Package: " + packageLabel + " | " : ""}${stopsVal ? "Intermediate Stops: " + stopsVal.replace(/\|/g, ", ") + " | " : ""}Vehicle: ${bookingConfig?.car?.title || "Fleet"} | Image: ${bookingConfig?.car?.image || ""} | Fuel: ${bookingConfig?.car?.fuel || "CNG"} | Distance: ${distanceKm} km${tollPrice > 0 ? " | FASTag Toll: ₹" + tollPrice : ""}${duration ? " | Est. Duration: " + duration : ""} | Rate: ₹${perKmRate}/km | ExtraKM: ₹${extraKmRate}/km${tariffDiscountAmount > 0 ? ` | Standard Rate: ₹${standardBaseFare} | Route Discount: ₹${tariffDiscountAmount} (${discountPercentage}% OFF)` : ""} | BaseFare: ₹${baseFare}${!isAirport ? ` | DriverAllowance: ₹${driverAllowance} (${driverAllowanceLabel})` : ""} | Taxes: ₹${taxes} (${gstLabel})${selectedAddons.expressway ? ` | Expressway Fastag Included (₹${expresswayFee})` : ""}${selectedAddons.languageChauffeur ? ` | Language Chauffeur (${chauffeurLanguage}) (₹${languageChauffeurFee})` : ""}${selectedAddons.luggageCarrier ? ` | Luggage Carrier Added (₹${luggageCarrierFee})` : ""}${selectedAddons.lessThan3Years ? ` | Less than 3 years Old Vehicle (₹${lessThan3YearsFee})` : ""}${isPetrolOrCng && selectedAddons.dieselVehicle ? ` | Diesel Vehicle (₹${dieselVehicleFee})` : ""}${appliedCouponData ? ` | Coupon Applied: ${appliedCouponData.code} (Saved ₹${couponDiscount})` : ""}`,
+      };
+
+      const orderRes = await customerApi.createRazorpayOrder({
+        bookingPayload,
+        paymentType: paymentPlan === "advance" ? "ADVANCE" : "FULL",
+      });
+      const orderData = orderRes?.data;
+      if (!orderData?.orderId) {
+        throw new Error(orderRes?.message || "Failed to initialize Razorpay order.");
+      }
+
+      const rzp = new window.Razorpay({
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || orderData.keyId,
+        amount: orderData.amount,
+        currency: orderData.currency || "INR",
+        name: "Grab Rentals",
+        description: `Cab Booking (${orderData.bookingReference})`,
+        image: "/images/brand-logo.png",
+        order_id: orderData.orderId,
+        prefill: {
+          name: passengerName.trim(),
+          contact: passengerPhone.trim(),
+        },
+        theme: { color: "#0082fe" },
+        handler: async function (response) {
+          try {
+            const verifyRes = await customerApi.verifyRazorpayPayment({
+              razorpayOrderId: response.razorpay_order_id,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpaySignature: response.razorpay_signature,
+              bookingReference: orderData.bookingReference,
+            });
+            const confirmed = verifyRes?.data || {};
+            sessionStorage.removeItem("grab_review_pay_draft");
+            sessionStorage.setItem("grab_confirmed_booking", JSON.stringify({
+              ...confirmed,
+              bookingReference: confirmed.bookingReference || orderData.bookingReference,
+              carTitle: bookingConfig?.car?.title || "Fleet",
+              carImage: bookingConfig?.car?.image || "",
+              carFuel: bookingConfig?.car?.fuel || "CNG",
+              carSeating: bookingConfig?.car?.seating || 4,
+              distanceKm,
+              duration,
+              perKmRate,
+              standardBaseFare,
+              tariffDiscountAmount,
+              discountPercentage,
+              baseFare,
+              driverAllowance,
+              driverAllowanceLabel,
+              taxes,
+              gstLabel,
+              tollPrice,
+              addonsTotal,
+              selectedAddons: {
+                ...selectedAddons,
+                dieselVehicle: isPetrolOrCng && selectedAddons.dieselVehicle,
+              },
+              chauffeurLanguage,
+              lessThan3YearsFee,
+              luggageCarrierFee,
+              languageChauffeurFee,
+              expresswayFee,
+              dieselVehicleFee,
+              couponCode: appliedCouponData?.code || null,
+              couponDiscount,
+              paymentPlan,
+              paymentMethod: "RAZORPAY",
+              passengerName: passengerName.trim(),
+              passengerPhone: passengerPhone.trim(),
+              pickupAddress: pickupAddress.trim(),
+              dropAddress: dropAddress.trim(),
+              userSpecialInstructions: specialInstructions.trim(),
+            }));
+            router.push(`/booking/confirmation?id=${encodeURIComponent(orderData.bookingReference)}`);
+          } catch (verifyErr) {
+            setErrorMsg(verifyErr?.response?.data?.message || verifyErr.message || "Payment verification failed.");
+            setSubmitting(false);
+          }
+        },
+        modal: {
+          ondismiss: function () {
+            setSubmitting(false);
+          },
+        },
+      });
+      rzp.open();
+    } catch (err) {
+      setErrorMsg(err?.response?.data?.message || err.message || "Failed to launch Razorpay payment.");
+      setSubmitting(false);
     }
   };
 
@@ -1447,6 +1632,11 @@ export default function ReviewPayPage() {
 
     if (paymentPlan === "zero") {
       await executeBooking();
+      return;
+    }
+
+    if (upiConfig?.paymentGatewayMode === "RAZORPAY") {
+      await openRazorpayPaymentFlow();
       return;
     }
 

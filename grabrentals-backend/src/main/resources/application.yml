@@ -84,4 +84,8 @@ app:
     campaign-completion: ${SMS_CAMPAIGN_COMPLETION:}
     template-confirmation-id: ${SMS_TEMPLATE_CONFIRMATION_ID:}
     campaign-confirmation: ${SMS_CAMPAIGN_CONFIRMATION:}
+  razorpay:
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:grab_rzp_webhook_secret_2026}
 

@@ -27,6 +27,7 @@ public class UpiConfigDto {
     private String qrNote;
     private String instructions;
     private Boolean active;
+    private String paymentGatewayMode;
     private LocalDateTime updatedAt;
 
     public static UpiConfigDto fromEntity(UpiConfig entity) {
@@ -41,6 +42,7 @@ public class UpiConfigDto {
                 .qrNote(entity.getQrNote())
                 .instructions(entity.getInstructions())
                 .active(entity.getActive())
+                .paymentGatewayMode(entity.getPaymentGatewayMode() != null && !entity.getPaymentGatewayMode().isBlank() ? entity.getPaymentGatewayMode() : "MANUAL_UPI")
                 .updatedAt(entity.getUpdatedAt())
                 .build();
     }

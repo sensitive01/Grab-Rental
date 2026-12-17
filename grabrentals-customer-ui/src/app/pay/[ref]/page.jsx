@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { customerApi } from "@/lib/customerApi";
+import { loadRazorpayScript } from "@/lib/razorpay";
 
 export default function PublicBookingPaymentPage() {
   const params = useParams();
@@ -45,6 +46,8 @@ export default function PublicBookingPaymentPage() {
 
   // Copy helpers
   const [copiedUpi, setCopiedUpi] = useState(false);
+  const [razorpayLoading, setRazorpayLoading] = useState(false);
+  const [razorpayError, setRazorpayError] = useState("");
   const [copiedBank, setCopiedBank] = useState(false);
 
   useEffect(() => {
@@ -131,6 +134,61 @@ export default function PublicBookingPaymentPage() {
       setProofSubmitted(true);
     } finally {
       setSubmittingProof(false);
+    }
+  };
+
+  const handleRazorpayPay = async () => {
+    if (razorpayLoading) return;
+    setRazorpayLoading(true);
+    setRazorpayError("");
+    try {
+      const loaded = await loadRazorpayScript();
+      if (!loaded || typeof window === "undefined" || !window.Razorpay) {
+        throw new Error("Could not load Razorpay checkout. Please try again.");
+      }
+      const orderRes = await customerApi.createPublicRazorpayOrder({
+        bookingReference: booking.bookingReference || bookingRef,
+        paymentType: Number(booking.advancePaid || 0) > 0 ? "BALANCE" : "FULL",
+      });
+      const orderData = orderRes?.data;
+      if (!orderData?.orderId) {
+        throw new Error(orderRes?.message || "Failed to initiate Razorpay order.");
+      }
+      const rzp = new window.Razorpay({
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || orderData.keyId,
+        amount: orderData.amount,
+        currency: orderData.currency || "INR",
+        name: "Grab Rentals",
+        description: `Cab Booking (${orderData.bookingReference})`,
+        order_id: orderData.orderId,
+        prefill: {
+          name: booking.passengerName || "",
+          contact: booking.passengerPhone || "",
+        },
+        theme: { color: "#0082fe" },
+        handler: async function (response) {
+          try {
+            await customerApi.verifyPublicRazorpayPayment({
+              razorpayOrderId: response.razorpay_order_id,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpaySignature: response.razorpay_signature,
+              bookingReference: orderData.bookingReference,
+            });
+            setSubmitSuccess(true);
+          } catch (err) {
+            setRazorpayError(err?.response?.data?.message || err.message || "Payment verification failed.");
+          } finally {
+            setRazorpayLoading(false);
+          }
+        },
+        modal: {
+          ondismiss: () => setRazorpayLoading(false),
+        },
+      });
+      rzp.open();
+    } catch (err) {
+      setRazorpayError(err?.response?.data?.message || err.message || "Failed to start payment.");
+      setRazorpayLoading(false);
     }
   };
 
@@ -338,6 +396,38 @@ export default function PublicBookingPaymentPage() {
                 <p className="text-xs text-emerald-700">
                   This reservation has been fully verified and paid. Chauffeur and vehicle details will be shared on your mobile number.
                 </p>
+              </div>
+            ) : upiConfig?.paymentGatewayMode === "RAZORPAY" ? (
+              <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs space-y-4 text-center">
+                <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#0082fe] flex items-center justify-center mx-auto">
+                  <ShieldCheck className="w-6 h-6" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-base font-black text-slate-900">Pay Online via Razorpay</h3>
+                  <p className="text-xs text-slate-500">
+                    Instant confirmation via UPI, Cards, NetBanking &amp; Wallets
+                  </p>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                  <p className="text-[11px] text-slate-500 font-semibold">Amount Payable Now</p>
+                  <p className="text-2xl font-black text-slate-900 font-mono">
+                    ₹{payableAmount.toLocaleString("en-IN")}.00
+                  </p>
+                </div>
+                {razorpayError && (
+                  <p className="text-xs text-rose-600 font-semibold bg-rose-50 p-2.5 rounded-xl border border-rose-200">
+                    {razorpayError}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  disabled={razorpayLoading}
+                  onClick={handleRazorpayPay}
+                  className="w-full py-3.5 px-5 rounded-2xl bg-[#0082fe] hover:bg-[#006ed6] disabled:opacity-60 text-white font-black text-sm shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
+                >
+                  {razorpayLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
+                  {razorpayLoading ? "Opening Razorpay..." : `Pay ₹${payableAmount.toLocaleString("en-IN")} Online`}
+                </button>
               </div>
             ) : (
               <>

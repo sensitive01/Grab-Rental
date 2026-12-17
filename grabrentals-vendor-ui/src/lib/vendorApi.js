@@ -201,6 +201,7 @@ export function normalizeBooking(b) {
     platformFee: platformFee,
     vendorNet: vendorNet,
     vendorPayout: vendorNet,
+    vendorAcceptanceStatus: b.vendorAcceptanceStatus || null,
     status: uiStatus,
     rawStatus: st,
     paymentStatus: b.paymentStatus || (advance > 0 ? "Prepaid Advance" : "Pending"),
@@ -474,6 +475,16 @@ export const vendorApi = {
     }
   },
 
+  getMyAcceptances: async () => {
+    try {
+      const res = await axiosClient.get("/api/vendor/bookings/my-acceptances");
+      return Array.isArray(res.data?.data) ? res.data.data : [];
+    } catch (err) {
+      logApiError("vendorApi.getMyAcceptances error:", err);
+      return [];
+    }
+  },
+
   syncStartProof: async (idOrRef, proofUrl, startKm, status) => {
     if (!proofUrl) return;
     try {
@@ -720,23 +731,100 @@ export const vendorApi = {
   // --- Dynamic Notifications Generator ---
   getNotifications: async () => {
     try {
-      const [requests, bookings] = await Promise.all([
+      const [requests, bookings, acceptances] = await Promise.all([
         vendorApi.getBookingRequests(),
-        vendorApi.getBookings()
+        vendorApi.getBookings(),
+        vendorApi.getMyAcceptances(),
       ]);
 
       const notifs = [];
+      const seenRefs = new Set();
 
       requests.forEach((req, idx) => {
-        notifs.push({
-          id: `NOTIF-REQ-${req.id || idx}`,
-          title: `New Booking Request: ${req.pickupCity || "Pickup"} ➔ ${req.dropCity || "Destination"}`,
-          message: `Booking #${req.bookingReference} for ₹${req.totalFare?.toLocaleString("en-IN")} requires your confirmation.`,
-          category: "booking",
-          time: "Just now",
-          read: false,
-          actionUrl: "/vendor/bookings/requests"
-        });
+        const ref = req.bookingReference || req.id;
+        if (ref) seenRefs.add(ref);
+        const payoutStr = `₹${Number(req.vendorNet || req.vendorPayout || 0).toLocaleString("en-IN")}`;
+        const route = `${req.pickupCity || "Pickup"} ➔ ${req.dropCity || "Destination"}`;
+
+        if (req.vendorAcceptanceStatus === "ACCEPTED") {
+          notifs.push({
+            id: `NOTIF-REQ-${req.id || idx}`,
+            title: `Accepted: ${route}`,
+            message: `Booking #${ref} (Payout: ${payoutStr}) accepted — awaiting Admin vehicle assignment.`,
+            statusBadge: "Accepted",
+            category: "booking",
+            time: "Awaiting Admin",
+            read: true,
+            actionUrl: "/vendor/bookings/requests",
+          });
+        } else if (req.vendorAcceptanceStatus === "ASSIGNED") {
+          notifs.push({
+            id: `NOTIF-REQ-${req.id || idx}`,
+            title: `Assigned to You: ${route}`,
+            message: `Booking #${ref} (Payout: ${payoutStr}) is assigned to you. Please appoint a chauffeur.`,
+            statusBadge: "Assigned",
+            category: "booking",
+            time: "Action needed",
+            read: false,
+            actionUrl: "/vendor/bookings/requests",
+          });
+        } else {
+          notifs.push({
+            id: `NOTIF-REQ-${req.id || idx}`,
+            title: `New Booking Request: ${route}`,
+            message: `Booking #${ref} • Vendor Payout: ${payoutStr}.`,
+            statusBadge: "Open",
+            category: "booking",
+            time: "Just now",
+            read: false,
+            actionUrl: "/vendor/bookings/requests",
+          });
+        }
+      });
+
+      acceptances.forEach((acc, idx) => {
+        const ref = acc.bookingReference;
+        if (!ref || seenRefs.has(ref)) return;
+        const st = String(acc.status || "").toUpperCase();
+        if (!["DECLINED", "NOT_SELECTED", "ACCEPTED", "SELECTED"].includes(st)) return;
+        seenRefs.add(ref);
+        const route = `${acc.pickupCity || "Pickup"} ➔ ${acc.dropCity || "Destination"}`;
+        const payoutStr = `₹${Number(acc.vendorPayout || 0).toLocaleString("en-IN")}`;
+
+        if (st === "DECLINED") {
+          notifs.push({
+            id: `NOTIF-ACC-${acc.id || idx}`,
+            title: `Declined: ${route}`,
+            message: `You declined booking #${ref} (Payout: ${payoutStr}).`,
+            statusBadge: "Declined",
+            category: "booking",
+            time: "Declined",
+            read: true,
+            actionUrl: "/vendor/bookings/requests",
+          });
+        } else if (st === "NOT_SELECTED") {
+          notifs.push({
+            id: `NOTIF-ACC-${acc.id || idx}`,
+            title: `Not Selected: ${route}`,
+            message: `Booking #${ref} was assigned to another partner.`,
+            statusBadge: "Not Selected",
+            category: "booking",
+            time: "Closed",
+            read: true,
+            actionUrl: "/vendor/bookings",
+          });
+        } else if (st === "SELECTED") {
+          notifs.push({
+            id: `NOTIF-ACC-${acc.id || idx}`,
+            title: `Selected & Assigned: ${route}`,
+            message: `You were selected for booking #${ref} (Payout: ${payoutStr}).`,
+            statusBadge: "Assigned",
+            category: "booking",
+            time: "Assigned",
+            read: false,
+            actionUrl: "/vendor/bookings/assigned",
+          });
+        }
       });
 
       bookings.slice(0, 3).forEach((b, idx) => {
@@ -745,20 +833,22 @@ export const vendorApi = {
             id: `NOTIF-ACT-${b.id || idx}`,
             title: `Trip Active: ${b.pickupCity} ➔ ${b.dropCity}`,
             message: `Chauffeur ${b.driverName} is on trip #${b.bookingReference} aboard ${b.vehicleNumber}.`,
+            statusBadge: "Active",
             category: "trip",
             time: "In progress",
             read: true,
-            actionUrl: "/vendor/trips/active"
+            actionUrl: "/vendor/trips/active",
           });
         } else if (b.status === "Confirmed") {
           notifs.push({
             id: `NOTIF-CNF-${b.id || idx}`,
             title: `Confirmed Booking #${b.bookingReference}`,
             message: `Scheduled pickup on ${b.pickupDate}. OTP: ${b.rideOtp || "Pending dispatch"}.`,
+            statusBadge: "Confirmed",
             category: "booking",
             time: "Today",
             read: false,
-            actionUrl: `/vendor/bookings/${b.id}`
+            actionUrl: `/vendor/bookings/${b.id}`,
           });
         }
       });
