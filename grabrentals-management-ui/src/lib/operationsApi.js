@@ -314,6 +314,13 @@ export const operationsApi = {
     return res.data;
   },
 
+  async updateVendorPayout(bookingId, vendorPayout) {
+    const res = await axiosClient.patch(`/api/operations/bookings/${bookingId}/vendor-payout`, {
+      vendorPayout: Number(vendorPayout),
+    });
+    return res.data;
+  },
+
   async assignVehicleAndDriver(bookingId, vehicleId, driverId) {
     try {
       const targetId = bookingId;

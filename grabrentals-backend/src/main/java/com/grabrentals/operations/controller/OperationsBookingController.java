@@ -113,6 +113,21 @@ public class OperationsBookingController {
         return ResponseEntity.ok(ApiResponse.success("Accepted vendor and vehicle assigned successfully.", response));
     }
 
+    @PatchMapping("/bookings/{idOrRef}/vendor-payout")
+    public ResponseEntity<ApiResponse<BookingResponse>> updateVendorPayout(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable String idOrRef,
+            @RequestBody java.util.Map<String, Object> body
+    ) {
+        User operationsUser = getUser(userDetails);
+        java.math.BigDecimal payout = null;
+        if (body != null && body.get("vendorPayout") != null) {
+            payout = new java.math.BigDecimal(body.get("vendorPayout").toString());
+        }
+        BookingResponse response = bookingService.updateVendorPayout(idOrRef, payout, operationsUser);
+        return ResponseEntity.ok(ApiResponse.success("Vendor payout updated successfully.", response));
+    }
+
     @PatchMapping("/bookings/{idOrRef}/status")
     public ResponseEntity<ApiResponse<BookingResponse>> updateBookingStatus(
             @AuthenticationPrincipal CustomUserDetails userDetails,

@@ -26,6 +26,7 @@ import {
   ShieldCheck,
   CheckCircle2,
   AlertCircle,
+  AlertTriangle,
   ArrowRight,
   CreditCard,
   Receipt,
@@ -199,6 +200,10 @@ export default function AdminBookingDetailPage({ params }) {
   const [acceptedVehicleSelections, setAcceptedVehicleSelections] = useState({});
   const [assigningAcceptedVendorId, setAssigningAcceptedVendorId] = useState(null);
   const [acceptedVendorSearch, setAcceptedVendorSearch] = useState("");
+  const [editingPayout, setEditingPayout] = useState(false);
+  const [payoutPercentInput, setPayoutPercentInput] = useState("");
+  const [payoutAmountInput, setPayoutAmountInput] = useState("");
+  const [savingPayout, setSavingPayout] = useState(false);
 
   const loadBooking = () => {
     operationsApi.getBookingById(id)
@@ -779,6 +784,31 @@ export default function AdminBookingDetailPage({ params }) {
         );
       })()}
 
+      {/* Vendor Cancellation / Reassign Required Banner */}
+      {(booking.vendorDeclineReason || String(booking.status || "").toUpperCase() === "REASSIGN_REQUIRED") && (
+        <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 shadow-2xs">
+          <div className="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+            <AlertTriangle className="w-5 h-5" />
+          </div>
+          <div className="space-y-1 flex-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-black uppercase tracking-wider text-rose-800">
+                Vendor Cancelled — Re-broadcasted to Fleet
+              </span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200">
+                REASSIGN REQUIRED
+              </span>
+            </div>
+            <p className="text-sm text-rose-900 font-semibold break-words">
+              {booking.vendorDeclineReason || "Assigned vendor withdrew from this booking."}
+            </p>
+            <p className="text-xs text-rose-700">
+              This booking has been automatically re-opened for other eligible vendors. New vendor acceptances will appear below.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Key Financial & Route Metric Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs space-y-1">
@@ -814,17 +844,124 @@ export default function AdminBookingDetailPage({ params }) {
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs space-y-1">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs space-y-1.5">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span className="font-semibold uppercase tracking-wider text-[10px]">Vendor Payout</span>
-            <TrendingUp className="w-4 h-4 text-slate-400" />
+            <div className="flex items-center gap-1.5">
+              {!editingPayout && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const amt = Math.round(vendorPayout);
+                    const pct = fare > 0 ? ((amt / fare) * 100).toFixed(1) : "0";
+                    setPayoutAmountInput(String(amt));
+                    setPayoutPercentInput(String(pct));
+                    setEditingPayout(true);
+                  }}
+                  className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 transition-colors cursor-pointer"
+                >
+                  Edit
+                </button>
+              )}
+              <TrendingUp className="w-4 h-4 text-slate-400" />
+            </div>
           </div>
-          <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-            {formatINR(vendorPayout)}
-          </div>
-          <div className="text-[11px] text-slate-500">
-            Platform Margin: <strong className="text-slate-800">{formatINR(platformMargin)}</strong>
-          </div>
+
+          {!editingPayout ? (
+            <>
+              <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                {formatINR(vendorPayout)}
+              </div>
+              <div className="text-[11px] text-slate-500">
+                Platform Margin: <strong className="text-slate-800">{formatINR(platformMargin)}</strong>
+                {fare > 0 && (
+                  <span className="ml-1.5 text-[10px] font-bold text-slate-400">
+                    ({((vendorPayout / fare) * 100).toFixed(1)}%)
+                  </span>
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="space-y-2 pt-0.5">
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 mb-0.5">Percent (%)</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="100"
+                    value={payoutPercentInput}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setPayoutPercentInput(val);
+                      const num = parseFloat(val);
+                      if (!isNaN(num) && fare > 0) {
+                        setPayoutAmountInput(String(Math.round((fare * num) / 100)));
+                      }
+                    }}
+                    className="w-full px-2 py-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 mb-0.5">Amount (₹)</label>
+                  <input
+                    type="number"
+                    step="1"
+                    min="0"
+                    value={payoutAmountInput}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setPayoutAmountInput(val);
+                      const num = parseFloat(val);
+                      if (!isNaN(num) && fare > 0) {
+                        setPayoutPercentInput(((num / fare) * 100).toFixed(1));
+                      }
+                    }}
+                    className="w-full px-2 py-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-900"
+                  />
+                </div>
+              </div>
+              <div className="text-[10px] text-slate-500">
+                Margin: <strong className="text-slate-800">{formatINR(Math.max(0, fare - (parseFloat(payoutAmountInput) || 0)))}</strong>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={savingPayout}
+                  onClick={async () => {
+                    const numAmt = parseFloat(payoutAmountInput);
+                    if (isNaN(numAmt) || numAmt < 0) {
+                      setToast({ type: "error", message: "Enter a valid payout amount." });
+                      return;
+                    }
+                    setSavingPayout(true);
+                    try {
+                      await operationsApi.updateVendorPayout(booking.bookingReference || booking.id, numAmt);
+                      setToast({ type: "success", message: `Vendor payout updated to ${formatINR(numAmt)}!` });
+                      setEditingPayout(false);
+                      loadBooking();
+                    } catch (err) {
+                      setToast({ type: "error", message: err?.response?.data?.message || "Failed to update vendor payout." });
+                    } finally {
+                      setSavingPayout(false);
+                    }
+                  }}
+                  className="flex-1 py-1 px-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-[11px] font-bold cursor-pointer"
+                >
+                  {savingPayout ? "Saving..." : "Save"}
+                </button>
+                <button
+                  type="button"
+                  disabled={savingPayout}
+                  onClick={() => setEditingPayout(false)}
+                  className="py-1 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs space-y-1">

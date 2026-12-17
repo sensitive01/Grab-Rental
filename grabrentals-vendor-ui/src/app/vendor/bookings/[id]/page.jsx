@@ -2,6 +2,7 @@
 
 import { use, useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { 
   ArrowLeft, 
   MapPin, 
@@ -26,11 +27,16 @@ import {
   ExternalLink,
   Banknote,
   HelpCircle,
-  Gauge
+  Gauge,
+  Navigation,
+  XCircle
 } from "lucide-react";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import StatusBadge from "@/components/ui/StatusBadge";
 import NumberPlate from "@/components/ui/NumberPlate";
+import ConfirmationModal from "@/components/ui/ConfirmationModal";
+import StartRideModal from "@/components/trips/StartRideModal";
+import Toast from "@/components/ui/Toast";
 import { vendorApi } from "@/lib/vendorApi";
 import AssignDriverModal from "@/components/trips/AssignDriverModal";
 import { formatINR } from "@/lib/utils";
@@ -39,11 +45,17 @@ export default function BookingDetailsPage({ params }) {
   const unwrappedParams = use(params);
   const bookingId = unwrappedParams?.id;
 
+  const router = useRouter();
   const [booking, setBooking] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [previewImage, setPreviewImage] = useState(null); // { url, title }
   const [assigningDriver, setAssigningDriver] = useState(false);
+  const [cancelModalOpen, setCancelModalOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelling, setCancelling] = useState(false);
+  const [startingTripOpen, setStartingTripOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState(null);
 
   useEffect(() => {
     if (!bookingId) return;
@@ -96,6 +108,41 @@ export default function BookingDetailsPage({ params }) {
   const isTripCompleted = String(booking.status || "").toUpperCase() === "COMPLETED" || 
     booking.tripCompletedAt != null || 
     booking.endKm != null;
+
+  const canCancelBooking = ["assigned", "confirmed", "assigned_to_vendor"].includes(
+    String(booking.status || "").toLowerCase()
+  );
+
+  const rawBookingStatus = String(booking.rawStatus || booking.status || "").toUpperCase();
+  const hasAssignedVehicle = Boolean(
+    booking.vehicleNumber &&
+    booking.vehicleNumber !== "Unassigned" &&
+    booking.vehicleNumber !== "Assigned" &&
+    booking.vehicleNumber !== "Assigned by Fleet"
+  );
+  const hasAssignedDriver = Boolean(booking.driverName && booking.driverName !== "Pending");
+  const canStartTrip =
+    (rawBookingStatus === "CONFIRMED" || rawBookingStatus === "ASSIGNED" || rawBookingStatus === "ASSIGNED_TO_VENDOR") &&
+    hasAssignedVehicle &&
+    hasAssignedDriver;
+
+  const handleConfirmCancelBooking = async () => {
+    const trimmedReason = cancelReason.trim();
+    if (!trimmedReason) return;
+    setCancelling(true);
+    try {
+      await vendorApi.declineBooking(booking.rawId || booking.id, trimmedReason);
+      setToastMessage("Booking cancelled and re-broadcasted to other vendors.");
+      setTimeout(() => router.push("/vendor/bookings/assigned"), 900);
+    } catch (err) {
+      console.error("Failed to cancel booking:", err);
+      setToastMessage(err?.response?.data?.message || "Failed to cancel booking.");
+    } finally {
+      setCancelling(false);
+      setCancelModalOpen(false);
+      setCancelReason("");
+    }
+  };
 
   const totalExtraCharges = (Number(booking.extraKmCharge) || 0) +
     (Number(booking.tollCharges) || 0) +
@@ -175,6 +222,15 @@ export default function BookingDetailsPage({ params }) {
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+          {canStartTrip && (
+            <button
+              type="button"
+              onClick={() => setStartingTripOpen(true)}
+              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer"
+            >
+              <Navigation className="w-4 h-4 fill-white" /> Start Trip
+            </button>
+          )}
           {isTripCompleted && (
             <Link
               href={`/vendor/trips/${booking.bookingReference || booking.id}/invoice`}
@@ -182,6 +238,18 @@ export default function BookingDetailsPage({ params }) {
             >
               <Receipt className="w-4 h-4 text-amber-400" /> View Tax Invoice
             </Link>
+          )}
+          {canCancelBooking && (
+            <button
+              type="button"
+              onClick={() => {
+                setCancelReason("");
+                setCancelModalOpen(true);
+              }}
+              className="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <XCircle className="w-4 h-4" /> Cancel / Withdraw Booking
+            </button>
           )}
           <Link
             href="/vendor/bookings"
@@ -191,6 +259,78 @@ export default function BookingDetailsPage({ params }) {
           </Link>
         </div>
       </div>
+
+      <ConfirmationModal
+        isOpen={cancelModalOpen}
+        onClose={() => {
+          if (!cancelling) {
+            setCancelModalOpen(false);
+            setCancelReason("");
+          }
+        }}
+        onConfirm={handleConfirmCancelBooking}
+        confirmDisabled={cancelling || !cancelReason.trim()}
+        title="Cancel Assigned Booking?"
+        message={`Cancelling #${booking.bookingReference || booking.id} will release your vehicle & chauffeur and re-broadcast this trip to other eligible vendors.`}
+        confirmText={cancelling ? "Cancelling..." : "Confirm Cancel"}
+        type="danger"
+      >
+        <div className="bg-rose-50/60 p-3.5 rounded-xl border border-rose-200/80 space-y-2.5 text-left">
+          <label className="block text-xs font-bold text-slate-800">
+            Cancellation Reason <span className="text-rose-600">*</span>
+          </label>
+          <div className="flex flex-wrap gap-1.5">
+            {[
+              "Vehicle breakdown / maintenance",
+              "Driver unavailable / emergency",
+              "Schedule conflict",
+              "Unable to reach pickup on time",
+            ].map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => setCancelReason(preset)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                  cancelReason === preset
+                    ? "bg-rose-600 text-white border-rose-600"
+                    : "bg-white text-slate-600 border-slate-200 hover:border-rose-300"
+                }`}
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
+          <textarea
+            rows={3}
+            value={cancelReason}
+            onChange={(e) => setCancelReason(e.target.value)}
+            placeholder="Explain why you are cancelling (shown to Admin)..."
+            className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 text-slate-900"
+          />
+        </div>
+      </ConfirmationModal>
+
+      {startingTripOpen && (
+        <StartRideModal
+          isOpen={startingTripOpen}
+          onClose={() => setStartingTripOpen(false)}
+          trip={booking}
+          onRideStarted={(updated) => {
+            setStartingTripOpen(false);
+            setBooking((prev) => ({
+              ...prev,
+              ...(updated || {}),
+              status: "Active",
+              rawStatus: "IN_TRANSIT",
+            }));
+            setToastMessage("Trip started successfully!");
+          }}
+        />
+      )}
+
+      {toastMessage && (
+        <Toast message={toastMessage} onClose={() => setToastMessage(null)} />
+      )}
 
       {/* Booking Details Hero Banner Photo */}
       <div className="relative h-44 rounded-3xl overflow-hidden border border-slate-200/80 shadow-xs">

@@ -588,11 +588,11 @@ public class CustomerBookingService {
         booking.setVendor(vendor);
         if (request.getVendorPayout() != null) {
             booking.setVendorPayout(request.getVendorPayout());
-        } else {
+        } else if (booking.getVendorPayout() == null || booking.getVendorPayout().compareTo(BigDecimal.ZERO) <= 0) {
             BigDecimal tariffPayout = calculateVendorPayoutForBooking(booking, vehicle);
             if (tariffPayout != null && tariffPayout.compareTo(BigDecimal.ZERO) > 0) {
                 booking.setVendorPayout(tariffPayout);
-            } else if (booking.getVendorPayout() == null && booking.getTotalFare() != null) {
+            } else if (booking.getTotalFare() != null) {
                 booking.setVendorPayout(booking.getTotalFare().multiply(new BigDecimal("0.70")).setScale(2, RoundingMode.HALF_UP));
             }
         }
@@ -638,9 +638,56 @@ public class CustomerBookingService {
     }
 
     @Transactional
+    public BookingResponse updateVendorPayout(String idOrRef, BigDecimal vendorPayout, User operationsUser) {
+        if (vendorPayout == null || vendorPayout.compareTo(BigDecimal.ZERO) < 0) {
+            throw new BadRequestException("Vendor payout must be zero or greater.");
+        }
+        Booking booking = resolveBooking(idOrRef);
+        BigDecimal oldPayout = booking.getVendorPayout();
+        BigDecimal newPayout = vendorPayout.setScale(2, RoundingMode.HALF_UP);
+        booking.setVendorPayout(newPayout);
+        Booking saved = bookingRepository.save(booking);
+
+        try {
+            if (auditLogService != null && operationsUser != null) {
+                auditLogService.logEvent(CreateAuditLogRequest.builder()
+                        .category("FINANCE")
+                        .event("VENDOR_PAYOUT_UPDATED")
+                        .userId(operationsUser.getId().toString())
+                        .userName(operationsUser.getName())
+                        .userRole(operationsUser.getRole().name())
+                        .module("OPERATIONS_DISPATCH")
+                        .targetEntity("Booking: " + booking.getBookingReference())
+                        .details("Updated vendor payout for " + booking.getBookingReference() + " from " + oldPayout + " to " + newPayout)
+                        .status("SUCCESS")
+                        .build());
+            }
+        } catch (Exception ex) {
+            log.warn("Failed to log vendor payout update audit event: {}", ex.getMessage());
+        }
+
+        return enrichAdminBookingResponse(BookingResponse.fromEntity(saved), saved);
+    }
+
+    @Transactional
     public BookingResponse assignAcceptedVendor(String idOrRef, BookingAssignRequest request, User operationsUser) {
         BookingResponse assigned = assignVehicleAndDriver(idOrRef, request, operationsUser);
         Booking booking = resolveBooking(idOrRef);
+
+        // Auto-assign the sole driver for single-fleet (owner-driver) vendor accounts
+        if (booking.getAssignedDriver() == null && booking.getVendor() != null
+                && driverRepository != null && vehicleRepository != null) {
+            UUID vendorId = booking.getVendor().getId();
+            List<Vehicle> vendorVehicles = vehicleRepository.findByUserIdOrderByCreatedAtDesc(vendorId);
+            List<Driver> vendorDrivers = driverRepository.findByUserIdOrderByCreatedAtDesc(vendorId);
+            if (vendorVehicles.size() <= 1 && vendorDrivers.size() == 1) {
+                Driver soleDriver = vendorDrivers.get(0);
+                booking.setAssignedDriver(soleDriver);
+                UUID vehicleId = booking.getAssignedVehicle() != null ? booking.getAssignedVehicle().getId() : null;
+                markAcceptedVendorSelection(booking.getId(), vendorId, vehicleId, soleDriver.getId());
+            }
+        }
+
         // Since the chosen vendor already accepted the broadcast request, confirm immediately if driver is provided
         if (booking.getAssignedDriver() != null) {
             if (booking.getRideOtp() == null || booking.getRideOtp().isBlank()) {
@@ -910,14 +957,74 @@ public class CustomerBookingService {
 
         validateVendorOwnership(booking, vendorUser);
 
-        if (booking.getStatus() != BookingStatus.ASSIGNED_TO_VENDOR) {
-            throw new BadRequestException("Booking cannot be declined; current status is: " + booking.getStatus());
+        if (booking.getStatus() != BookingStatus.ASSIGNED_TO_VENDOR && booking.getStatus() != BookingStatus.CONFIRMED) {
+            throw new BadRequestException("Booking cannot be cancelled; current status is: " + booking.getStatus());
         }
 
+        // Release assigned vehicle & driver back to AVAILABLE if they were locked for this trip
+        if (booking.getAssignedVehicle() != null) {
+            if (booking.getAssignedVehicle().getStatus() == VehicleStatus.BOOKED) {
+                booking.getAssignedVehicle().setStatus(VehicleStatus.AVAILABLE);
+                vehicleRepository.save(booking.getAssignedVehicle());
+            }
+        }
+        if (booking.getAssignedDriver() != null) {
+            if (booking.getAssignedDriver().getStatus() == DriverStatus.BOOKED) {
+                booking.getAssignedDriver().setStatus(DriverStatus.AVAILABLE);
+                driverRepository.save(booking.getAssignedDriver());
+            }
+        }
+
+        String rawReason = (request != null && request.getReason() != null && !request.getReason().isBlank())
+                ? request.getReason().trim()
+                : "Cancelled by partner";
+        String vendorLabel = (vendorUser.getName() != null && !vendorUser.getName().isBlank())
+                ? vendorUser.getName().trim()
+                : "Partner";
+
+        // Clear vendor/vehicle/driver so booking re-enters open broadcast pool for all other eligible vendors
+        booking.setVendor(null);
+        booking.setAssignedVehicle(null);
+        booking.setAssignedDriver(null);
+        booking.setRideOtp(null);
         booking.setStatus(BookingStatus.REASSIGN_REQUIRED);
-        booking.setVendorDeclineReason(request.getReason());
+        booking.setVendorDeclineReason(vendorLabel + ": " + rawReason);
 
         Booking saved = bookingRepository.save(booking);
+
+        if (bookingVendorAcceptanceRepository != null) {
+            List<BookingVendorAcceptance> existingAcceptances = bookingVendorAcceptanceRepository.findByBookingIdOrderByAcceptedAtAsc(booking.getId());
+            boolean foundCancellingVendor = false;
+            List<BookingVendorAcceptance> toDelete = new java.util.ArrayList<>();
+            List<BookingVendorAcceptance> toSave = new java.util.ArrayList<>();
+            for (BookingVendorAcceptance bva : existingAcceptances) {
+                if (bva.getVendor() != null && bva.getVendor().getId().equals(vendorUser.getId())) {
+                    bva.setStatus("DECLINED");
+                    bva.setNotes(rawReason);
+                    bva.setVehicle(null);
+                    bva.setDriver(null);
+                    toSave.add(bva);
+                    foundCancellingVendor = true;
+                } else if (!"DECLINED".equalsIgnoreCase(bva.getStatus())) {
+                    // Reset previous SELECTED / NOT_SELECTED / ACCEPTED so other eligible vendors can accept again
+                    toDelete.add(bva);
+                }
+            }
+            if (!toDelete.isEmpty()) {
+                bookingVendorAcceptanceRepository.deleteAll(toDelete);
+            }
+            if (!foundCancellingVendor) {
+                toSave.add(BookingVendorAcceptance.builder()
+                        .booking(booking)
+                        .vendor(vendorUser)
+                        .status("DECLINED")
+                        .notes(rawReason)
+                        .build());
+            }
+            if (!toSave.isEmpty()) {
+                bookingVendorAcceptanceRepository.saveAll(toSave);
+            }
+        }
 
         try {
             auditLogService.logEvent(CreateAuditLogRequest.builder()

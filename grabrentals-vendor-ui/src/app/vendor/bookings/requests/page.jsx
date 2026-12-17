@@ -32,6 +32,7 @@ export default function VendorBookingRequestsPage() {
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [actionType, setActionType] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
+  const [declineReason, setDeclineReason] = useState("");
   const [toastMessage, setToastMessage] = useState(null);
 
   const fetchRequests = async () => {
@@ -75,7 +76,13 @@ export default function VendorBookingRequestsPage() {
           setToastMessage(`Booking #${selectedRequest.bookingReference || selectedRequest.id} accepted! Chauffeur (${driverName}) assigned & customer notified.`);
         }
       } else {
-        await vendorApi.declineBooking(targetId, "Vendor vehicle unavailable or schedule conflict");
+        const trimmedReason = declineReason.trim();
+        if (!trimmedReason) {
+          setToastMessage("Please enter a reason before declining.");
+          setActionLoading(false);
+          return;
+        }
+        await vendorApi.declineBooking(targetId, trimmedReason);
         setToastMessage(`Booking #${selectedRequest.bookingReference || selectedRequest.id} declined and returned to dispatch queue.`);
       }
       await fetchRequests();
@@ -87,6 +94,7 @@ export default function VendorBookingRequestsPage() {
       setActionLoading(false);
       setSelectedRequest(null);
       setActionType(null);
+      setDeclineReason("");
     }
   };
 
@@ -319,9 +327,11 @@ export default function VendorBookingRequestsPage() {
           if (!actionLoading) {
             setSelectedRequest(null);
             setActionType(null);
+            setDeclineReason("");
           }
         }}
         onConfirm={handleConfirmAction}
+        confirmDisabled={actionLoading || (actionType === "reject" && !declineReason.trim())}
         title={
           actionType === "accept"
             ? (selectedRequest?.vendorAcceptanceStatus === "OPEN" ? "Accept Open Booking Request" : "Accept Booking & Assign Chauffeur")
@@ -363,6 +373,41 @@ export default function VendorBookingRequestsPage() {
                 ))}
               </select>
             )}
+          </div>
+        )}
+        {actionType === "reject" && (
+          <div className="bg-rose-50/60 p-3.5 rounded-xl border border-rose-200/80 space-y-2.5 text-left">
+            <label className="block text-xs font-bold text-slate-800">
+              Reason for Declining <span className="text-rose-600">*</span>
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                "Vehicle unavailable",
+                "Driver unavailable",
+                "Schedule conflict",
+                "Vehicle breakdown / maintenance",
+              ].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setDeclineReason(preset)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                    declineReason === preset
+                      ? "bg-rose-600 text-white border-rose-600"
+                      : "bg-white text-slate-600 border-slate-200 hover:border-rose-300"
+                  }`}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+            <textarea
+              rows={3}
+              value={declineReason}
+              onChange={(e) => setDeclineReason(e.target.value)}
+              placeholder="Enter reason (shown to Admin)..."
+              className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 text-slate-900"
+            />
           </div>
         )}
       </ConfirmationModal>
