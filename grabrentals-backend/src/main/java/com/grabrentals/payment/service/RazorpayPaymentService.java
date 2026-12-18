@@ -301,28 +301,34 @@ public class RazorpayPaymentService {
             throw new ResourceNotFoundException("Payment order not found: " + (resolvedOrderId != null ? resolvedOrderId : bookingReference));
         }
 
-        if (razorpaySignature != null && !razorpaySignature.isBlank() && resolvedOrderId != null) {
-            if (!verifyCheckoutSignature(resolvedOrderId, razorpayPaymentId, razorpaySignature, keySecret)) {
-                throw new BadRequestException("Invalid Razorpay payment signature.");
-            }
-        } else {
+        boolean signatureValid = razorpaySignature != null && !razorpaySignature.isBlank()
+                && resolvedOrderId != null
+                && verifyCheckoutSignature(resolvedOrderId, razorpayPaymentId, razorpaySignature, keySecret);
+
+        if (!signatureValid) {
             if (razorpayClient == null) {
-                throw new BadRequestException("Missing Razorpay payment verification parameters.");
+                throw new BadRequestException("Invalid Razorpay payment signature.");
             }
             try {
                 Payment fetched = razorpayClient.payments.fetch(razorpayPaymentId.trim());
-                String fetchedStatus = String.valueOf(fetched.get("status"));
-                Object rawOrderId = fetched.has("order_id") ? fetched.get("order_id") : null;
+                Object rawStatus = fetched.get("status");
+                String fetchedStatus = rawStatus != null ? String.valueOf(rawStatus) : "";
+                Object rawOrderId = fetched.has("order_id") ? fetched.<Object>get("order_id") : null;
                 String fetchedOrderId = rawOrderId != null ? String.valueOf(rawOrderId) : null;
+                Object rawInvoiceId = fetched.has("invoice_id") ? fetched.<Object>get("invoice_id") : null;
+                String fetchedInvoiceId = rawInvoiceId != null ? String.valueOf(rawInvoiceId) : null;
+
                 if (!"captured".equalsIgnoreCase(fetchedStatus) && !"authorized".equalsIgnoreCase(fetchedStatus)) {
                     throw new BadRequestException("Razorpay payment is not captured (status: " + fetchedStatus + ").");
                 }
-                if (fetchedOrderId != null && !fetchedOrderId.equals(tx.getRazorpayOrderId())) {
-                    throw new BadRequestException("Razorpay payment order mismatch.");
+                boolean orderMatches = fetchedOrderId != null && fetchedOrderId.equals(tx.getRazorpayOrderId());
+                boolean invoiceMatches = fetchedInvoiceId != null && fetchedInvoiceId.equals(tx.getRazorpayInvoiceId());
+                if (!orderMatches && !invoiceMatches) {
+                    throw new BadRequestException("Invalid Razorpay payment signature.");
                 }
             } catch (RazorpayException ex) {
                 log.error("Failed to verify payment {} with Razorpay API: {}", razorpayPaymentId, ex.getMessage());
-                throw new BadRequestException("Could not verify Razorpay payment: " + ex.getMessage());
+                throw new BadRequestException("Invalid Razorpay payment signature.");
             }
         }
 
