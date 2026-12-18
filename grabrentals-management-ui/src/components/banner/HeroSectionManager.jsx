@@ -419,7 +419,7 @@ export default function HeroSectionManager() {
               Refresh
             </button>
             <a
-              href={`http://localhost:3000${currentMeta.route}`}
+              href={`${(process.env.NEXT_PUBLIC_CUSTOMER_URL || "https://grabrentals.in").replace(/\/$/, "")}${currentMeta.route}`}
               target="_blank"
               rel="noreferrer"
               className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-600/30 flex items-center gap-1.5 transition-all cursor-pointer"

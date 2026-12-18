@@ -431,6 +431,9 @@ public class RazorpayPaymentService {
     public static BigDecimal computeExpectedPayable(BigDecimal totalFare, BigDecimal alreadyPaid, String paymentType) {
         if (totalFare == null) return BigDecimal.ZERO;
         if ("ADVANCE".equalsIgnoreCase(paymentType)) {
+            if (totalFare.compareTo(BigDecimal.ONE) <= 0) {
+                return BigDecimal.ONE;
+            }
             return totalFare.multiply(new BigDecimal("0.25")).setScale(0, RoundingMode.HALF_UP);
         }
         if ("BALANCE".equalsIgnoreCase(paymentType)) {

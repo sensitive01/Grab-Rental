@@ -121,9 +121,9 @@ public class DatabaseSchemaFixer implements CommandLineRunner {
         executeSafe("UPDATE vehicle_tariffs SET hourly_customer_weekend_fare = hourly_customer_fare WHERE service_type = 'LOCAL' AND (hourly_customer_weekend_fare IS NULL OR hourly_customer_weekend_fare < 100) AND hourly_customer_fare >= 100");
         executeSafe("UPDATE vehicle_tariffs SET hourly_vendor_weekend_fare = hourly_vendor_fare WHERE service_type = 'LOCAL' AND (hourly_vendor_weekend_fare IS NULL OR hourly_vendor_weekend_fare < 100) AND hourly_vendor_fare >= 100");
 
-        // Ensure bookings status check constraint includes PENDING_PAYMENT_VERIFICATION and columns allow text
+        // Ensure bookings status check constraint includes PENDING_PAYMENT, PENDING_PAYMENT_VERIFICATION, EXPIRED and columns allow text
         executeSafe("ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_status_check");
-        executeSafe("ALTER TABLE bookings ADD CONSTRAINT bookings_status_check CHECK (status::text = ANY (ARRAY['PENDING_PAYMENT_VERIFICATION'::character varying, 'PENDING_ALLOCATION'::character varying, 'ASSIGNED_TO_VENDOR'::character varying, 'CONFIRMED'::character varying, 'REASSIGN_REQUIRED'::character varying, 'ON_THE_WAY'::character varying, 'IN_TRANSIT'::character varying, 'COMPLETED'::character varying, 'CANCELLED'::character varying]::text[]))");
+        executeSafe("ALTER TABLE bookings ADD CONSTRAINT bookings_status_check CHECK (status::text = ANY (ARRAY['PENDING_PAYMENT'::character varying, 'PENDING_PAYMENT_VERIFICATION'::character varying, 'PENDING_ALLOCATION'::character varying, 'ASSIGNED_TO_VENDOR'::character varying, 'CONFIRMED'::character varying, 'REASSIGN_REQUIRED'::character varying, 'ON_THE_WAY'::character varying, 'IN_TRANSIT'::character varying, 'COMPLETED'::character varying, 'CANCELLED'::character varying, 'EXPIRED'::character varying]::text[]))");
         executeSafe("ALTER TABLE bookings ALTER COLUMN special_instructions TYPE TEXT");
         executeSafe("ALTER TABLE bookings ALTER COLUMN drop_address TYPE TEXT");
         executeSafe("ALTER TABLE bookings ALTER COLUMN pickup_address TYPE TEXT");

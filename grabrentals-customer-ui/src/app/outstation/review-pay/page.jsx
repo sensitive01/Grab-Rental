@@ -901,11 +901,15 @@ export default function ReviewPayPage() {
         : (distanceKm > 0 ? Math.round(distanceKm * 1.35) : 0)));
   const duration = customDuration || (isLocal ? null : (bookingConfig?.duration || null));
 
-  const couponDiscount = appliedCouponData?.discountAmount ? Math.round(Number(appliedCouponData.discountAmount)) : 0;
-  const totalAmount = Math.max(0, baseFare + driverAllowance + taxes + addonsTotal + tollPrice + petCharge - couponDiscount);
+  const grossBeforeCoupon = baseFare + driverAllowance + taxes + addonsTotal + tollPrice + petCharge;
+  const isOneRupeeTestCoupon = appliedCouponData?.code?.toUpperCase() === "RAZORPAY1";
+  const couponDiscount = isOneRupeeTestCoupon
+    ? Math.max(0, grossBeforeCoupon - 1)
+    : (appliedCouponData?.discountAmount ? Math.round(Number(appliedCouponData.discountAmount)) : 0);
+  const totalAmount = isOneRupeeTestCoupon ? 1 : Math.max(0, grossBeforeCoupon - couponDiscount);
 
   // Advance Part Pay = 25%, Full Pay = 100%, Book at Zero = 0
-  const advanceAmount = Math.round(totalAmount * 0.25);
+  const advanceAmount = isOneRupeeTestCoupon ? 1 : Math.round(totalAmount * 0.25);
   const driverLaterAmount = totalAmount - (paymentPlan === "zero" ? 0 : (paymentPlan === "advance" ? advanceAmount : totalAmount));
 
   const handleApplyCoupon = async () => {
