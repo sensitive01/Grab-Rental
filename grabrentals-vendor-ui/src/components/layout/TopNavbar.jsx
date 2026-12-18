@@ -48,9 +48,21 @@ export default function TopNavbar({ onMenuClick }) {
       })
       .catch(() => {});
 
-    vendorApi.getNotifications()
-      .then(res => setNotifications(res))
-      .catch(() => {});
+    let active = true;
+    const loadNotifications = () => {
+      vendorApi.getNotifications()
+        .then(res => {
+          if (active) setNotifications(res);
+        })
+        .catch(() => {});
+    };
+
+    loadNotifications();
+    const intervalId = setInterval(loadNotifications, 30000);
+    return () => {
+      active = false;
+      clearInterval(intervalId);
+    };
   }, []);
 
   const displayName = currentUser?.name || "Vendor Partner";

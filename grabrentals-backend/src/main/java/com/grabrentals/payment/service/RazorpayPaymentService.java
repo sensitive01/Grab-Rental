@@ -14,12 +14,14 @@ import com.grabrentals.notification.service.WhatsAppNotificationService;
 import com.grabrentals.payment.entity.PaymentTransaction;
 import com.grabrentals.payment.repository.PaymentTransactionRepository;
 import com.grabrentals.user.entity.User;
+import com.razorpay.Invoice;
 import com.razorpay.Order;
 import com.razorpay.RazorpayClient;
 import com.razorpay.RazorpayException;
 import com.razorpay.Refund;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -187,25 +189,64 @@ public class RazorpayPaymentService {
                 .findFirst();
 
         String orderId;
+        String invoiceId = null;
         if (reusable.isPresent()) {
             orderId = reusable.get().getRazorpayOrderId();
+            invoiceId = reusable.get().getRazorpayInvoiceId();
         } else {
             try {
-                JSONObject orderRequest = new JSONObject();
-                orderRequest.put("amount", amountInPaise);
-                orderRequest.put("currency", "INR");
-                orderRequest.put("receipt", booking.getBookingReference());
                 JSONObject notes = new JSONObject();
                 notes.put("bookingRef", booking.getBookingReference());
                 notes.put("type", transactionType);
-                orderRequest.put("notes", notes);
 
-                Order rzpOrder = razorpayClient.orders.create(orderRequest);
-                orderId = rzpOrder.get("id");
+                try {
+                    JSONObject invoiceRequest = new JSONObject();
+                    invoiceRequest.put("type", "invoice");
+                    invoiceRequest.put("currency", "INR");
+                    invoiceRequest.put("sms_notify", 0);
+                    invoiceRequest.put("email_notify", 0);
+                    invoiceRequest.put("receipt", booking.getBookingReference() + "-" + transactionType);
+
+                    JSONObject customerObj = new JSONObject();
+                    String custName = booking.getPassengerName() != null && !booking.getPassengerName().isBlank()
+                            ? booking.getPassengerName().trim() : "Grab Rentals Customer";
+                    customerObj.put("name", custName);
+                    if (booking.getPassengerPhone() != null && !booking.getPassengerPhone().isBlank()) {
+                        customerObj.put("contact", booking.getPassengerPhone().trim());
+                    }
+                    if (booking.getCustomer() != null && booking.getCustomer().getEmail() != null
+                            && !booking.getCustomer().getEmail().isBlank()) {
+                        customerObj.put("email", booking.getCustomer().getEmail().trim());
+                    }
+                    invoiceRequest.put("customer", customerObj);
+
+                    JSONObject item = new JSONObject();
+                    item.put("name", "Grab Rentals Booking #" + booking.getBookingReference() + " (" + transactionType + ")");
+                    item.put("amount", amountInPaise);
+                    item.put("currency", "INR");
+                    item.put("quantity", 1);
+                    invoiceRequest.put("line_items", new JSONArray().put(item));
+                    invoiceRequest.put("notes", notes);
+
+                    Invoice rzpInvoice = razorpayClient.invoices.create(invoiceRequest);
+                    invoiceId = rzpInvoice.get("id");
+                    orderId = rzpInvoice.get("order_id");
+                } catch (Exception invEx) {
+                    log.warn("Razorpay invoice creation fallback to direct order for {}: {}", booking.getBookingReference(), invEx.getMessage());
+                    JSONObject orderRequest = new JSONObject();
+                    orderRequest.put("amount", amountInPaise);
+                    orderRequest.put("currency", "INR");
+                    orderRequest.put("receipt", booking.getBookingReference());
+                    orderRequest.put("notes", notes);
+
+                    Order rzpOrder = razorpayClient.orders.create(orderRequest);
+                    orderId = rzpOrder.get("id");
+                }
 
                 PaymentTransaction tx = PaymentTransaction.builder()
                         .bookingReference(booking.getBookingReference())
                         .razorpayOrderId(orderId)
+                        .razorpayInvoiceId(invoiceId)
                         .transactionType(transactionType)
                         .amount(amountInr.setScale(2, RoundingMode.HALF_UP))
                         .currency("INR")
@@ -223,6 +264,9 @@ public class RazorpayPaymentService {
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("orderId", orderId);
+        if (invoiceId != null) {
+            result.put("invoiceId", invoiceId);
+        }
         result.put("amount", amountInPaise);
         result.put("amountInr", amountInr.setScale(2, RoundingMode.HALF_UP));
         result.put("currency", "INR");

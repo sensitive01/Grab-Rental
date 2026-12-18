@@ -162,18 +162,21 @@ class VendorBroadcastBookingTest {
         ReflectionTestUtils.setField(service, "bookingVendorAcceptanceRepository", bvaRepo);
         ReflectionTestUtils.setField(service, "vendorProfileRepository", profileRepo);
 
-        // 1. Both Bangalore Sedan vendors see the booking with vendorPayout; Chennai & SUV vendors do not
+        // 1. All ACTIVE vendors receive the open booking regardless of city or vehicle category; PENDING vendors do not
+        User pendingVendor = User.builder().id(UUID.randomUUID()).name("Pending Vendor").email("pending@test.com").role(Role.VENDOR).status(UserStatus.PENDING).city("Bangalore").build();
         List<BookingResponse> v1Reqs = service.getVendorBookings(vendor1, BookingStatus.ASSIGNED_TO_VENDOR);
         List<BookingResponse> v2Reqs = service.getVendorBookings(vendor2, BookingStatus.ASSIGNED_TO_VENDOR);
         List<BookingResponse> chennaiReqs = service.getVendorBookings(vendorOtherCity, BookingStatus.ASSIGNED_TO_VENDOR);
         List<BookingResponse> suvReqs = service.getVendorBookings(vendorOtherCat, BookingStatus.ASSIGNED_TO_VENDOR);
+        List<BookingResponse> pendingReqs = service.getVendorBookings(pendingVendor, BookingStatus.ASSIGNED_TO_VENDOR);
 
         assertEquals(1, v1Reqs.size());
         assertEquals(new BigDecimal("2800.00"), v1Reqs.get(0).getVendorPayout());
         assertEquals("OPEN", v1Reqs.get(0).getVendorAcceptanceStatus());
         assertEquals(1, v2Reqs.size());
-        assertEquals(0, chennaiReqs.size());
-        assertEquals(0, suvReqs.size());
+        assertEquals(1, chennaiReqs.size());
+        assertEquals(1, suvReqs.size());
+        assertEquals(0, pendingReqs.size());
 
         // 2. Both vendors accept without locking out the other
         BookingResponse acc1 = service.vendorAcceptBooking(bookingId, null, vendor1);

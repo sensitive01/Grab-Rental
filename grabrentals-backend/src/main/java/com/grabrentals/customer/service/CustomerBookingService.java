@@ -1226,7 +1226,7 @@ public class CustomerBookingService {
             List<BookingResponse.VendorVehicleOption> matchingVehicles = vehicleRepository.findByUserIdOrderByCreatedAtDesc(v.getId())
                     .stream()
                     .filter(veh -> veh.getStatus() != VehicleStatus.INACTIVE && veh.getStatus() != VehicleStatus.MAINTENANCE)
-                    .filter(veh -> vehicleMatchesCategory(veh, booking.getVehicleCategory()))
+                    .sorted(java.util.Comparator.comparing((Vehicle veh) -> !vehicleMatchesCategory(veh, booking.getVehicleCategory())))
                     .map(veh -> BookingResponse.VendorVehicleOption.builder()
                             .id(veh.getId())
                             .model(veh.getModel())
@@ -1370,41 +1370,7 @@ public class CustomerBookingService {
     }
 
     public boolean isVendorEligibleForBooking(User vendor, Booking booking) {
-        if (vendor == null || booking == null || vendor.getStatus() != UserStatus.ACTIVE) {
-            return false;
-        }
-        List<Vehicle> vendorVehicles = vehicleRepository.findByUserIdOrderByCreatedAtDesc(vendor.getId());
-        List<Vehicle> matchingCatVehicles = vendorVehicles.stream()
-                .filter(v -> v.getStatus() != VehicleStatus.INACTIVE && v.getStatus() != VehicleStatus.MAINTENANCE)
-                .filter(v -> vehicleMatchesCategory(v, booking.getVehicleCategory()))
-                .collect(Collectors.toList());
-        if (matchingCatVehicles.isEmpty()) {
-            return false;
-        }
-
-        String pickupCity = booking.getPickupCity();
-        if (pickupCity == null || pickupCity.isBlank()) {
-            return true;
-        }
-
-        String profileAddr = null;
-        if (vendorProfileRepository != null) {
-            profileAddr = vendorProfileRepository.findByUserId(vendor.getId())
-                    .map(VendorProfile::getAddress)
-                    .orElse(null);
-        }
-
-        if (cityListMatchesPickup(vendor.getCity(), pickupCity) || cityListMatchesPickup(profileAddr, pickupCity)) {
-            return true;
-        }
-
-        for (Vehicle v : matchingCatVehicles) {
-            if (cityListMatchesPickup(v.getCurrentLocation(), pickupCity)
-                    || cityListMatchesPickup(v.getParkingLocation(), pickupCity)) {
-                return true;
-            }
-        }
-        return false;
+        return vendor != null && booking != null && vendor.getStatus() == UserStatus.ACTIVE;
     }
 
     private boolean vehicleMatchesCategory(Vehicle v, String bookingCategory) {

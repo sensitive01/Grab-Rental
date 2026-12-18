@@ -32,6 +32,9 @@ public class PaymentTransaction {
     @Column(name = "razorpay_order_id", nullable = false, length = 100)
     private String razorpayOrderId;
 
+    @Column(name = "razorpay_invoice_id", length = 100)
+    private String razorpayInvoiceId;
+
     @Column(name = "razorpay_payment_id", length = 100)
     private String razorpayPaymentId;
 
