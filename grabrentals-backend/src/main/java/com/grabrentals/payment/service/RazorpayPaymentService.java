@@ -16,6 +16,7 @@ import com.grabrentals.payment.repository.PaymentTransactionRepository;
 import com.grabrentals.user.entity.User;
 import com.razorpay.Invoice;
 import com.razorpay.Order;
+import com.razorpay.Payment;
 import com.razorpay.RazorpayClient;
 import com.razorpay.RazorpayException;
 import com.razorpay.Refund;
@@ -277,15 +278,53 @@ public class RazorpayPaymentService {
 
     @Transactional
     public BookingResponse verifyPayment(String razorpayOrderId, String razorpayPaymentId, String razorpaySignature, String bookingReference) {
-        if (razorpayOrderId == null || razorpayPaymentId == null || razorpaySignature == null) {
-            throw new BadRequestException("Missing Razorpay payment verification parameters.");
-        }
-        if (!verifyCheckoutSignature(razorpayOrderId, razorpayPaymentId, razorpaySignature, keySecret)) {
-            throw new BadRequestException("Invalid Razorpay payment signature.");
+        if (razorpayPaymentId == null || razorpayPaymentId.isBlank()) {
+            throw new BadRequestException("Missing Razorpay payment ID.");
         }
 
-        PaymentTransaction tx = paymentTransactionRepository.findByRazorpayOrderId(razorpayOrderId)
-                .orElseThrow(() -> new ResourceNotFoundException("Payment order not found: " + razorpayOrderId));
+        String resolvedOrderId = (razorpayOrderId != null && !razorpayOrderId.isBlank()) ? razorpayOrderId.trim() : null;
+        PaymentTransaction tx = null;
+        if (resolvedOrderId != null) {
+            tx = paymentTransactionRepository.findByRazorpayOrderId(resolvedOrderId).orElse(null);
+        }
+        if (tx == null && bookingReference != null && !bookingReference.isBlank()) {
+            tx = paymentTransactionRepository.findByBookingReferenceOrderByCreatedAtDesc(bookingReference.trim())
+                    .stream()
+                    .filter(t -> "PENDING".equalsIgnoreCase(t.getStatus()))
+                    .findFirst()
+                    .orElse(null);
+            if (tx != null && resolvedOrderId == null) {
+                resolvedOrderId = tx.getRazorpayOrderId();
+            }
+        }
+        if (tx == null) {
+            throw new ResourceNotFoundException("Payment order not found: " + (resolvedOrderId != null ? resolvedOrderId : bookingReference));
+        }
+
+        if (razorpaySignature != null && !razorpaySignature.isBlank() && resolvedOrderId != null) {
+            if (!verifyCheckoutSignature(resolvedOrderId, razorpayPaymentId, razorpaySignature, keySecret)) {
+                throw new BadRequestException("Invalid Razorpay payment signature.");
+            }
+        } else {
+            if (razorpayClient == null) {
+                throw new BadRequestException("Missing Razorpay payment verification parameters.");
+            }
+            try {
+                Payment fetched = razorpayClient.payments.fetch(razorpayPaymentId.trim());
+                String fetchedStatus = String.valueOf(fetched.get("status"));
+                Object rawOrderId = fetched.has("order_id") ? fetched.get("order_id") : null;
+                String fetchedOrderId = rawOrderId != null ? String.valueOf(rawOrderId) : null;
+                if (!"captured".equalsIgnoreCase(fetchedStatus) && !"authorized".equalsIgnoreCase(fetchedStatus)) {
+                    throw new BadRequestException("Razorpay payment is not captured (status: " + fetchedStatus + ").");
+                }
+                if (fetchedOrderId != null && !fetchedOrderId.equals(tx.getRazorpayOrderId())) {
+                    throw new BadRequestException("Razorpay payment order mismatch.");
+                }
+            } catch (RazorpayException ex) {
+                log.error("Failed to verify payment {} with Razorpay API: {}", razorpayPaymentId, ex.getMessage());
+                throw new BadRequestException("Could not verify Razorpay payment: " + ex.getMessage());
+            }
+        }
 
         Booking booking = bookingRepository.findByBookingReference(
                 bookingReference != null && !bookingReference.isBlank() ? bookingReference : tx.getBookingReference()

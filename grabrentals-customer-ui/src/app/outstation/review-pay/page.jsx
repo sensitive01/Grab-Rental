@@ -1247,9 +1247,9 @@ export default function ReviewPayPage() {
         handler: async function (response) {
           try {
             const verifyRes = await customerApi.verifyRazorpayPayment({
-              razorpayOrderId: response.razorpay_order_id,
+              razorpayOrderId: response.razorpay_order_id || orderData.orderId,
               razorpayPaymentId: response.razorpay_payment_id,
-              razorpaySignature: response.razorpay_signature,
+              razorpaySignature: response.razorpay_signature || null,
               bookingReference: orderData.bookingReference,
             });
             const confirmed = verifyRes?.data || {};

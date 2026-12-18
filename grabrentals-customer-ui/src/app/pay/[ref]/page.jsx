@@ -169,9 +169,9 @@ export default function PublicBookingPaymentPage() {
         handler: async function (response) {
           try {
             await customerApi.verifyPublicRazorpayPayment({
-              razorpayOrderId: response.razorpay_order_id,
+              razorpayOrderId: response.razorpay_order_id || orderData.orderId,
               razorpayPaymentId: response.razorpay_payment_id,
-              razorpaySignature: response.razorpay_signature,
+              razorpaySignature: response.razorpay_signature || null,
               bookingReference: orderData.bookingReference,
             });
             setSubmitSuccess(true);
