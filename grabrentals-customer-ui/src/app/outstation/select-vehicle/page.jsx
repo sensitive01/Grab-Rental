@@ -12,22 +12,22 @@ import { useLanguage } from "@/context/LanguageContext";
 import { getDefaultPickupDateTime } from "@/lib/dateTimeUtils";
 import { formatVehicleSavaariTitle } from "@/lib/vehicleUtils";
 import { formatPackageLabel, parsePackageKm } from "@/lib/packageUtils";
-import { 
-  Search, 
-  RotateCcw, 
-  Car, 
-  Fuel, 
-  Settings2, 
-  Users, 
-  Calendar, 
-  MapPin, 
-  User, 
-  LayoutGrid, 
-  List as ListIcon, 
-  ChevronLeft, 
-  ChevronRight, 
-  ShieldCheck, 
-  Check, 
+import {
+  Search,
+  RotateCcw,
+  Car,
+  Fuel,
+  Settings2,
+  Users,
+  Calendar,
+  MapPin,
+  User,
+  LayoutGrid,
+  List as ListIcon,
+  ChevronLeft,
+  ChevronRight,
+  ShieldCheck,
+  Check,
   ArrowRight,
   CheckCircle2,
   SlidersHorizontal,
@@ -220,7 +220,7 @@ function cleanCityName(fullString, cityHint = "") {
   if (lower.includes("mumbai") || lower.includes("bombay")) return "Mumbai";
   if (lower.includes("pune")) return "Pune";
   if (lower.includes("delhi") || lower.includes("new delhi")) return "Delhi";
-  
+
   const parts = fullString.split(",").map((p) => p.trim()).filter(Boolean);
   if (parts.length > 1) {
     for (let i = parts.length - 1; i >= 0; i--) {
@@ -284,7 +284,7 @@ function SelectVehicleContent() {
   const [isModifyOpen, setIsModifyOpen] = useState(false);
   const [selectedVehicleForDetail, setSelectedVehicleForDetail] = useState(null);
   const [viewMode, setViewMode] = useState("grid"); // "grid" | "list"
-  const [sortBy, setSortBy] = useState("newest");
+  const [sortBy, setSortBy] = useState("price_asc");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8;
 
@@ -365,6 +365,7 @@ function SelectVehicleContent() {
   });
   const [selectedTypes, setSelectedTypes] = useState([]);
   const [selectedFuels, setSelectedFuels] = useState([]);
+  const [selectedFuelByCar, setSelectedFuelByCar] = useState({});
   const [selectedTransmissions, setSelectedTransmissions] = useState([]);
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
@@ -439,14 +440,14 @@ function SelectVehicleContent() {
     const urlServiceType = (searchParams.get("serviceType") || "OUTSTATION").toUpperCase();
     const urlTripType =
       urlServiceType === "LOCAL" ||
-      rawUrlTripType.toLowerCase().includes("local") ||
-      rawUrlTripType.toLowerCase().includes("hourly")
+        rawUrlTripType.toLowerCase().includes("local") ||
+        rawUrlTripType.toLowerCase().includes("hourly")
         ? "Hourly Package"
         : urlServiceType === "AIRPORT" || rawUrlTripType.toLowerCase().includes("airport")
-        ? rawUrlTripType
-        : rawUrlTripType.toLowerCase().includes("round")
-        ? "Round trip"
-        : "One way";
+          ? rawUrlTripType
+          : rawUrlTripType.toLowerCase().includes("round")
+            ? "Round trip"
+            : "One way";
     const defaultDT = getDefaultPickupDateTime();
     const urlDate = searchParams.get("pickupDate") || searchParams.get("date") || defaultDT.date;
     const urlTime = searchParams.get("pickupTime") || searchParams.get("time") || defaultDT.time;
@@ -529,8 +530,8 @@ function SelectVehicleContent() {
     return estimateRouteDistance(trip.from, trip.to, trip.stops, trip.tripType);
   }, [isLocalBooking, trip.from, trip.to, trip.stops, trip.tripType]);
 
-  const activeDistance = isLocalBooking 
-    ? parsePackageKm(trip.to) 
+  const activeDistance = isLocalBooking
+    ? parsePackageKm(trip.to)
     : (googleRouteDetails?.distanceKm || backendDistance || fallbackDistance || 0);
 
   const isRoundTripBooking = !isLocalBooking && !isAirportBooking && (trip.tripType || "").toLowerCase().includes("round");
@@ -547,7 +548,7 @@ function SelectVehicleContent() {
           const diffDays = Math.round(diffTime / (1000 * 3600 * 24));
           return Math.max(1, diffDays + 1);
         }
-      } catch {}
+      } catch { }
     }
     return 1;
   }, [isRoundTripBooking, trip.date, trip.dropDate, trip.returnDate]);
@@ -639,7 +640,7 @@ function SelectVehicleContent() {
       return true;
     });
 
-    return uniqueVehicles.map((car) => {
+    const pricedList = uniqueVehicles.map((car) => {
       // Determine vehicle type
       let type = car.vehicleType;
       if (!type) {
@@ -689,8 +690,8 @@ function SelectVehicleContent() {
       const standardRateFare = (isLocalBooking || isAirportBooking)
         ? (car.pricing?.originalPrice || car.dailyPrice || car.baseFare || 2000)
         : (effectiveTripKm > 0 && perKmRate > 0
-            ? Math.round(effectiveTripKm * perKmRate)
-            : (car.pricing?.originalPrice || car.baseFare || car.fare || 0));
+          ? Math.round(effectiveTripKm * perKmRate)
+          : (car.pricing?.originalPrice || car.baseFare || car.fare || 0));
 
       const discountPercentage = parseFloat(car.pricing?.discountPercentage || car.discountPercentage || 0);
 
@@ -704,10 +705,10 @@ function SelectVehicleContent() {
       const rawDisplayFare = car.pricing?.baseFare
         ? Math.round(Number(car.pricing.baseFare))
         : (car.pricing?.discountedPrice
-            ? Math.round(Number(car.pricing.discountedPrice))
-            : (discountPercentage > 0
-                ? Math.round(originalFare * (1 - (discountPercentage / 100)))
-                : originalFare));
+          ? Math.round(Number(car.pricing.discountedPrice))
+          : (discountPercentage > 0
+            ? Math.round(originalFare * (1 - (discountPercentage / 100)))
+            : originalFare));
 
       // Check if night pickup (10 PM to 6 AM)
       const isNightTime = isNightPickup(trip.time);
@@ -741,15 +742,15 @@ function SelectVehicleContent() {
       const taxes = isAirportBooking
         ? (car.pricing?.chargesAndTaxes ? Math.round(Number(car.pricing.chargesAndTaxes)) : 0)
         : ((pricingConfig.gstType === "FLAT" && pricingConfig.gstAmount > 0)
-            ? Math.round(pricingConfig.gstAmount)
-            : Math.round((displayFare + driverAllowance) * (pricingConfig.gstPercentage / 100)));
+          ? Math.round(pricingConfig.gstAmount)
+          : Math.round((displayFare + driverAllowance) * (pricingConfig.gstPercentage / 100)));
 
       // Toll price (0 for local, 0 for airport, 0 for round trips, dynamic FASTag toll for outstation one-way)
       const tollPrice = (isLocalBooking || isAirportBooking || isRoundTripBooking)
         ? 0
         : (googleRouteDetails?.tollPrice > 0
-            ? Math.round(googleRouteDetails.tollPrice)
-            : (activeDistance > 20 ? Math.round(activeDistance * 1.35) : 0));
+          ? Math.round(googleRouteDetails.tollPrice)
+          : (activeDistance > 20 ? Math.round(activeDistance * 1.35) : 0));
 
       // Total Charges & Taxes (GST + driver allowance + toll)
       const chargesAndTaxesTotal = Math.round(driverAllowance + taxes + tollPrice);
@@ -772,9 +773,9 @@ function SelectVehicleContent() {
         ...(isNightTime
           ? ["Driver Allowance (Night travel 10:00 PM – 6:00 AM: excluded from package, payable to driver)"]
           : ["Driver Night Allowance (Between 10:00 PM – 6:00 AM)"]),
-        ...baseExclusions.filter(exc => 
-          !exc.toLowerCase().includes("state entry") && 
-          !exc.toLowerCase().includes("toll") && 
+        ...baseExclusions.filter(exc =>
+          !exc.toLowerCase().includes("state entry") &&
+          !exc.toLowerCase().includes("toll") &&
           !exc.toLowerCase().includes("night") &&
           !(isNightTime && exc.toLowerCase().includes("driver"))
         )
@@ -823,6 +824,26 @@ function SelectVehicleContent() {
         exclusions: resolvedExclusions
       };
     });
+
+    // Group priced vehicles by model + category + seating so each model shows only its priced fuel options
+    const grouped = new Map();
+    pricedList.forEach((item) => {
+      const modelKey = `${(item.title || "").trim().toLowerCase()}_${(item.category || "").trim().toLowerCase()}_${item.seatingCapacity || 4}`;
+      if (!grouped.has(modelKey)) {
+        grouped.set(modelKey, {
+          ...item,
+          availableFuels: [item.fuelType],
+          fuelVariants: { [item.fuelType]: item },
+        });
+      } else {
+        const existing = grouped.get(modelKey);
+        if (!existing.fuelVariants[item.fuelType]) {
+          existing.fuelVariants[item.fuelType] = item;
+          existing.availableFuels.push(item.fuelType);
+        }
+      }
+    });
+    return Array.from(grouped.values());
   }, [backendVehicles, activeDistance, effectiveTripDistance, isRoundTripBooking, isAirportBooking, tripDays, trip.from, trip.tripType, isLocalBooking, pricingConfig, googleRouteDetails]);
 
   // Dynamic Filter Counts based on live vehicles
@@ -835,7 +856,10 @@ function SelectVehicleContent() {
 
     fleetWithPricing.forEach((car) => {
       if (c.types[car.vehicleType] !== undefined) c.types[car.vehicleType]++;
-      if (c.fuels[car.fuelType] !== undefined) c.fuels[car.fuelType]++;
+      const fuels = car.availableFuels || [car.fuelType];
+      fuels.forEach((f) => {
+        if (c.fuels[f] !== undefined) c.fuels[f]++;
+      });
       if (c.transmissions[car.transmission] !== undefined) c.transmissions[car.transmission]++;
     });
 
@@ -868,7 +892,8 @@ function SelectVehicleContent() {
 
       // Fuel Type Filter
       if (selectedFuels.length > 0) {
-        if (!selectedFuels.includes(car.fuelType)) return false;
+        const fuels = car.availableFuels || [car.fuelType];
+        if (!fuels.some((f) => selectedFuels.includes(f))) return false;
       }
 
       // Transmission Filter
@@ -904,15 +929,15 @@ function SelectVehicleContent() {
 
     return result;
   }, [
-    fleetWithPricing, 
-    searchQuery, 
+    fleetWithPricing,
+    searchQuery,
     activeCabFilter,
-    selectedTypes, 
-    selectedFuels, 
-    selectedTransmissions, 
-    minPrice, 
-    maxPrice, 
-    seatingCapacity, 
+    selectedTypes,
+    selectedFuels,
+    selectedTransmissions,
+    minPrice,
+    maxPrice,
+    seatingCapacity,
     sortBy
   ]);
 
@@ -968,7 +993,7 @@ function SelectVehicleContent() {
     setMinPrice("");
     setMaxPrice("");
     setSeatingCapacity("all");
-    setSortBy("newest");
+    setSortBy("price_asc");
     setCurrentPage(1);
   };
 
@@ -1266,7 +1291,7 @@ function SelectVehicleContent() {
   return (
     <main className="min-h-screen bg-slate-50 pt-0 sm:pt-5 pb-8 px-2 sm:px-6 lg:px-8 font-sans">
       <div className="max-w-7xl mx-auto space-y-2 sm:space-y-4">
-        
+
         {/* Dynamic Route Header */}
         <VehicleTripHeader
           from={cleanCityName(trip.from, trip.fromCity || trip.pickupDetails?.city)}
@@ -1285,7 +1310,7 @@ function SelectVehicleContent() {
 
         {/* Layout: Vehicle Catalog (Filter sidebar commented out) */}
         <div className="w-full pt-0 sm:pt-2">
-          
+
           {/* ===================== LEFT SIDEBAR: SEARCH & FILTERS (COMMENTED OUT) ===================== */}
           {/*
           <aside className="hidden lg:block lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-6">
@@ -1330,7 +1355,7 @@ function SelectVehicleContent() {
 
           {/* ===================== VEHICLE CATALOG ===================== */}
           <section className="w-full space-y-4">
-            
+
             {/* Catalog Toolbar */}
             <div className="bg-white p-3.5 px-4 sm:px-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3 sm:space-y-0">
               <div className="flex items-center justify-between sm:justify-end gap-3">
@@ -1360,8 +1385,8 @@ function SelectVehicleContent() {
                       onChange={(e) => setSortBy(e.target.value)}
                       className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#0082fe] cursor-pointer"
                     >
-                      <option value="newest">Newest Added</option>
                       <option value="price_asc">Price: Low to High</option>
+                      <option value="newest">Newest Added</option>
                       <option value="price_desc">Price: High to Low</option>
                       <option value="seats_desc">Seating Capacity</option>
                       <option value="rating">Top Rated</option>
@@ -1447,23 +1472,20 @@ function SelectVehicleContent() {
 
             {/* Dedicated Active Cab Type Banner */}
             {activeCabFilter && (
-              <div className={`rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 text-xs shadow-2xs ${
-                activeCabFilter === "ev" || activeCabFilter === "ev-cabs" || activeCabFilter === "electric"
-                  ? "bg-gradient-to-r from-emerald-500/15 via-lime-50 to-emerald-50 border border-emerald-300"
-                  : "bg-gradient-to-r from-amber-500/10 via-amber-50 to-orange-50 border border-amber-300"
-              }`}>
+              <div className={`rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 text-xs shadow-2xs ${activeCabFilter === "ev" || activeCabFilter === "ev-cabs" || activeCabFilter === "electric"
+                ? "bg-gradient-to-r from-emerald-500/15 via-lime-50 to-emerald-50 border border-emerald-300"
+                : "bg-gradient-to-r from-amber-500/10 via-amber-50 to-orange-50 border border-amber-300"
+                }`}>
                 <div className="flex items-center gap-2.5">
-                  <div className={`w-2.5 h-2.5 rounded-full animate-pulse shrink-0 ${
-                    activeCabFilter === "ev" || activeCabFilter === "ev-cabs" || activeCabFilter === "electric"
-                      ? "bg-emerald-500"
-                      : "bg-amber-500"
-                  }`}></div>
+                  <div className={`w-2.5 h-2.5 rounded-full animate-pulse shrink-0 ${activeCabFilter === "ev" || activeCabFilter === "ev-cabs" || activeCabFilter === "electric"
+                    ? "bg-emerald-500"
+                    : "bg-amber-500"
+                    }`}></div>
                   <span className="text-slate-800 font-bold">
-                    Showing exclusive <strong className={`font-black uppercase tracking-wide px-2 py-0.5 rounded-md border ${
-                      activeCabFilter === "ev" || activeCabFilter === "ev-cabs" || activeCabFilter === "electric"
-                        ? "text-emerald-950 bg-emerald-100 border-emerald-300"
-                        : "text-amber-900 bg-amber-100 border-amber-300/80"
-                    }`}>
+                    Showing exclusive <strong className={`font-black uppercase tracking-wide px-2 py-0.5 rounded-md border ${activeCabFilter === "ev" || activeCabFilter === "ev-cabs" || activeCabFilter === "electric"
+                      ? "text-emerald-950 bg-emerald-100 border-emerald-300"
+                      : "text-amber-900 bg-amber-100 border-amber-300/80"
+                      }`}>
                       {activeCabFilter === "ev" || activeCabFilter === "ev-cabs" || activeCabFilter === "electric"
                         ? "⚡ 100% Electric EV Cabs"
                         : (activeCabFilter === "vans" || activeCabFilter === "van" || activeCabFilter === "urbania_tempo"
@@ -1483,11 +1505,10 @@ function SelectVehicleContent() {
                 <button
                   type="button"
                   onClick={() => setActiveCabFilter(null)}
-                  className={`px-3 py-1 rounded-xl bg-white hover:bg-slate-900 hover:text-white font-bold transition-all shadow-2xs cursor-pointer text-[11px] border ${
-                    activeCabFilter === "ev" || activeCabFilter === "ev-cabs" || activeCabFilter === "electric"
-                      ? "border-emerald-300 text-emerald-950"
-                      : "border-amber-300 text-amber-950"
-                  }`}
+                  className={`px-3 py-1 rounded-xl bg-white hover:bg-slate-900 hover:text-white font-bold transition-all shadow-2xs cursor-pointer text-[11px] border ${activeCabFilter === "ev" || activeCabFilter === "ev-cabs" || activeCabFilter === "electric"
+                    ? "border-emerald-300 text-emerald-950"
+                    : "border-amber-300 text-amber-950"
+                    }`}
                 >
                   Show All Cabs & Vehicles
                 </button>
@@ -1581,8 +1602,8 @@ function SelectVehicleContent() {
                   <Car className="w-7 h-7" />
                 </div>
                 <h4 className="text-base font-bold text-slate-800">
-                  {backendVehicles.length === 0 
-                    ? "No vehicles currently available for this route" 
+                  {backendVehicles.length === 0
+                    ? "No vehicles currently available for this route"
                     : "No vehicles match your selected filters"}
                 </h4>
                 <p className="text-xs text-slate-500 max-w-sm mx-auto">
@@ -1592,7 +1613,7 @@ function SelectVehicleContent() {
                 </p>
                 {backendVehicles.length === 0 ? (
                   <button
-                      onClick={() => setIsModifyOpen(true)}
+                    onClick={() => setIsModifyOpen(true)}
                     className="px-4 py-2 bg-[#0082fe] hover:bg-[#006ed6] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
                   >
                     Modify Route
@@ -1608,7 +1629,11 @@ function SelectVehicleContent() {
               </div>
             ) : viewMode === "grid" ? (
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                {paginatedVehicles.map((car, idx) => (
+                {paginatedVehicles.map((car, idx) => {
+                  const fuels = car.availableFuels?.length ? car.availableFuels : [car.fuelType];
+                  const activeFuel = selectedFuelByCar[car.id] || (selectedFuels.length === 1 && fuels.includes(selectedFuels[0]) ? selectedFuels[0] : car.fuelType);
+                  const activeCar = car.fuelVariants?.[activeFuel] || car;
+                  return (
                   <div
                     key={car.id}
                     style={{ animationDelay: `${Math.min(idx * 40, 400)}ms` }}
@@ -1616,17 +1641,17 @@ function SelectVehicleContent() {
                   >
                     {/* Top Row: Left Image + Right Info */}
                     <div className="flex gap-4 items-start">
-                      
+
                       {/* Vehicle Image */}
-                      <div 
-                        onClick={() => setSelectedVehicleForDetail(car)}
+                      <div
+                        onClick={() => setSelectedVehicleForDetail(activeCar)}
                         className="relative w-44 sm:w-48 h-32 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 flex-shrink-0 cursor-pointer"
                       >
                         <Image
-                          src={car.image}
-                          alt={car.title}
+                          src={activeCar.image}
+                          alt={activeCar.title}
                           fill
-                          unoptimized={typeof car.image === "string" && car.image.startsWith("http")}
+                          unoptimized={typeof activeCar.image === "string" && activeCar.image.startsWith("http")}
                           className="object-contain p-1 group-hover:scale-105 transition-transform duration-300"
                           sizes="(max-width: 640px) 176px, 192px"
                         />
@@ -1634,49 +1659,71 @@ function SelectVehicleContent() {
 
                       {/* Right Details */}
                       <div className="flex-1 min-w-0 space-y-1">
-                        
+
                         {/* Title - Clickable to View */}
                         <div>
-                          <h4 
-                            onClick={() => setSelectedVehicleForDetail(car)}
+                          <h4
+                            onClick={() => setSelectedVehicleForDetail(activeCar)}
                             className="font-bold text-[#0082fe] text-sm sm:text-base leading-tight line-clamp-2 hover:underline cursor-pointer"
                           >
-                            {car.title}
+                            {activeCar.title}
                           </h4>
                         </div>
 
                         {/* Vehicle Type Subtitle */}
                         <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                          {car.vehicleType || "Hatchback"}
+                          {activeCar.vehicleType || "Hatchback"}
                         </p>
 
-                        {/* Specs: Fuel • Capacity */}
+                        {/* Specs: Capacity */}
                         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-semibold text-slate-600 pt-0.5">
                           <span className="flex items-center gap-1">
-                            <Fuel className="w-3.5 h-3.5 text-slate-400" />
-                            {car.fuelType}
-                          </span>
-                          <span className="text-slate-300">•</span>
-                          <span className="flex items-center gap-1">
                             <Users className="w-3.5 h-3.5 text-slate-400" />
-                            {car.seatingCapacity} Seater AC Cab
+                            {activeCar.seatingCapacity} Seater AC Cab
                           </span>
+                        </div>
+
+                        {/* Fuel Type Selection Pill Buttons */}
+                        <div className="pt-1 space-y-1">
+                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                            Select Fuel Type
+                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {fuels.map((f) => {
+                              const isSelected = activeFuel === f;
+                              return (
+                                <button
+                                  key={f}
+                                  type="button"
+                                  onClick={() => setSelectedFuelByCar((prev) => ({ ...prev, [car.id]: f }))}
+                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all inline-flex items-center gap-1 cursor-pointer ${
+                                    isSelected
+                                      ? "bg-[#0082fe] text-white border-[#0082fe] shadow-xs"
+                                      : "bg-slate-50 text-slate-700 border-slate-200 hover:border-[#0082fe]/60 hover:text-[#0082fe]"
+                                  }`}
+                                >
+                                  <Fuel className={`w-3 h-3 ${isSelected ? "text-white" : "text-slate-400"}`} />
+                                  {f}
+                                </button>
+                              );
+                            })}
+                          </div>
                         </div>
 
                         {/* Price Block (Moved up next to car image) */}
                         <div className="pt-1.5 notranslate" translate="no">
-                          {car.pricing?.discountPercentage > 0 && (
+                          {activeCar.pricing?.discountPercentage > 0 && (
                             <div className="flex items-center gap-1.5 mb-1 flex-wrap">
                               <span className="text-[10px] sm:text-[11px] font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded-md tracking-tight">
-                                {car.pricing.discountPercentage}% OFF
+                                {activeCar.pricing.discountPercentage}% OFF
                               </span>
                               <span className="text-xs sm:text-sm text-slate-400 line-through font-semibold">
-                                ₹{(car.pricing?.originalPrice || Math.round((car.pricing?.displayFare || 4000) * 1.1)).toLocaleString()}
+                                ₹{(activeCar.pricing?.originalPrice || Math.round((activeCar.pricing?.displayFare || 4000) * 1.1)).toLocaleString()}
                               </span>
                             </div>
                           )}
                           <div className="text-lg sm:text-2xl font-black text-[#0082fe] leading-tight">
-                            ₹{(car.pricing?.displayFare || car.pricing?.baseFare || car.dailyPrice).toLocaleString()}
+                            ₹{(activeCar.pricing?.displayFare || activeCar.pricing?.baseFare || activeCar.dailyPrice).toLocaleString()}
                           </div>
                           {isAirportBooking ? (
                             <div className="text-[10px] sm:text-[11px] font-bold text-emerald-600 mt-0.5">
@@ -1684,20 +1731,20 @@ function SelectVehicleContent() {
                             </div>
                           ) : (
                             <div className="text-[10px] sm:text-[11px] font-bold text-slate-500 mt-0.5">
-                              + ₹{(car.pricing?.chargesAndTaxesTotal || 0).toLocaleString()} Charges &amp; Taxes
+                              + ₹{(activeCar.pricing?.chargesAndTaxesTotal || 0).toLocaleString()} Charges &amp; Taxes
                             </div>
                           )}
                           {isLocalBooking ? (
                             <p className="text-[10px] sm:text-[11px] font-bold text-slate-700 leading-tight mt-0.5">
-                              Included: <strong className="text-[#0082fe]">{packageLabel}</strong> • Extra: ₹{parseFloat(car.extraKmRate || car.perKmRate || 14).toFixed(0)}/km
+                              Included: <strong className="text-[#0082fe]">{packageLabel}</strong> • Extra: ₹{parseFloat(activeCar.extraKmRate || activeCar.perKmRate || 14).toFixed(0)}/km
                             </p>
                           ) : isAirportBooking ? (
                             <p className="text-[10px] sm:text-[11px] font-medium text-slate-600 leading-tight mt-0.5">
-                              {car.includedKms || 35} KM Included | Additional Rs.{Math.round(car.extraKmRate || car.perKmRate || 14)} / KM
+                              {activeCar.includedKms || 35} KM Included | Additional Rs.{Math.round(activeCar.extraKmRate || activeCar.perKmRate || 14)} / KM
                             </p>
                           ) : (isRoundTripBooking ? effectiveTripDistance : activeDistance) > 0 ? (
                             <p className="text-[10px] sm:text-[11px] font-medium text-slate-600 leading-tight mt-0.5">
-                              {car.includedKms || car.distanceKm || (isRoundTripBooking ? effectiveTripDistance : activeDistance)} KM Included | Additional Rs.{Math.round(car.extraKmRate || car.perKmRate || 10)} / KM
+                              {activeCar.includedKms || activeCar.distanceKm || (isRoundTripBooking ? effectiveTripDistance : activeDistance)} KM Included | Additional Rs.{Math.round(activeCar.extraKmRate || activeCar.perKmRate || 10)} / KM
                             </p>
                           ) : null}
                         </div>
@@ -1709,7 +1756,7 @@ function SelectVehicleContent() {
                     {/* Bottom Area: Actions */}
                     <div className="pt-2.5 mt-2.5 border-t border-slate-100 flex items-center justify-end">
                       <button
-                        onClick={() => handleCarSelect(car)}
+                        onClick={() => handleCarSelect(activeCar)}
                         className="w-full sm:w-auto px-5 py-2 text-xs sm:text-sm font-bold text-white bg-[#0082fe] hover:bg-[#006ed6] rounded-xl shadow-2xs transition flex items-center justify-center gap-1 cursor-pointer"
                       >
                         {t("book_now") || "Book Now"}
@@ -1717,27 +1764,32 @@ function SelectVehicleContent() {
                     </div>
 
                   </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               /* List View Mode */
               <div className="space-y-3">
-                {paginatedVehicles.map((car, idx) => (
+                {paginatedVehicles.map((car, idx) => {
+                  const fuels = car.availableFuels?.length ? car.availableFuels : [car.fuelType];
+                  const activeFuel = selectedFuelByCar[car.id] || (selectedFuels.length === 1 && fuels.includes(selectedFuels[0]) ? selectedFuels[0] : car.fuelType);
+                  const activeCar = car.fuelVariants?.[activeFuel] || car;
+                  return (
                   <div
                     key={car.id}
                     style={{ animationDelay: `${Math.min(idx * 40, 400)}ms` }}
                     className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 hover:border-[#0082fe] hover:shadow-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-5 group animate-vehicle-card"
                   >
                     <div className="flex items-center gap-4 flex-1">
-                      <div 
-                        onClick={() => setSelectedVehicleForDetail(car)}
+                      <div
+                        onClick={() => setSelectedVehicleForDetail(activeCar)}
                         className="relative w-40 h-28 rounded-xl bg-slate-50 border border-slate-100 overflow-hidden shrink-0 cursor-pointer"
                       >
                         <Image
-                          src={car.image}
-                          alt={car.title}
+                          src={activeCar.image}
+                          alt={activeCar.title}
                           fill
-                          unoptimized={typeof car.image === "string" && car.image.startsWith("http")}
+                          unoptimized={typeof activeCar.image === "string" && activeCar.image.startsWith("http")}
                           className="object-contain p-1 group-hover:scale-105 transition-transform"
                           sizes="160px"
                         />
@@ -1745,48 +1797,65 @@ function SelectVehicleContent() {
 
                       <div className="space-y-1.5 min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h4 
-                            onClick={() => setSelectedVehicleForDetail(car)}
+                          <h4
+                            onClick={() => setSelectedVehicleForDetail(activeCar)}
                             className="font-bold text-[#0082fe] text-base hover:underline cursor-pointer"
                           >
-                            {car.title}
+                            {activeCar.title}
                           </h4>
                           <span className="text-[11px] font-bold text-slate-500 uppercase">
-                            ({car.vehicleType || "Hatchback"})
+                            ({activeCar.vehicleType || "Hatchback"})
                           </span>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600">
-                          <span className="flex items-center gap-1"><Fuel className="w-3.5 h-3.5 text-slate-400" /> {car.fuelType}</span>
-                          <span>•</span>
-                          <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5 text-slate-400" /> {car.seatingCapacity} Seater AC Cab</span>
+                          <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5 text-slate-400" /> {activeCar.seatingCapacity} Seater AC Cab</span>
                         </div>
 
-                        {/* Location and Chauffeur
-                        <div className="flex items-center gap-3 text-xs text-slate-500 font-medium">
-                          <span>📍 {car.location}</span>
-                          <span>•</span>
-                          <span>👤 Chauffeur: {car.chauffeur}</span>
+                        {/* Fuel Type Selection Pill Buttons */}
+                        <div className="pt-0.5 flex flex-wrap items-center gap-2">
+                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                            Fuel Type:
+                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {fuels.map((f) => {
+                              const isSelected = activeFuel === f;
+                              return (
+                                <button
+                                  key={f}
+                                  type="button"
+                                  onClick={() => setSelectedFuelByCar((prev) => ({ ...prev, [car.id]: f }))}
+                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all inline-flex items-center gap-1 cursor-pointer ${
+                                    isSelected
+                                      ? "bg-[#0082fe] text-white border-[#0082fe] shadow-xs"
+                                      : "bg-slate-50 text-slate-700 border-slate-200 hover:border-[#0082fe]/60 hover:text-[#0082fe]"
+                                  }`}
+                                >
+                                  <Fuel className={`w-3 h-3 ${isSelected ? "text-white" : "text-slate-400"}`} />
+                                  {f}
+                                </button>
+                              );
+                            })}
+                          </div>
                         </div>
-                        */}
                       </div>
                     </div>
 
                     {/* Price & Action */}
                     <div className="flex md:flex-col items-center md:items-end justify-between md:justify-center border-t md:border-t-0 pt-3 md:pt-0 border-slate-100 gap-2 shrink-0">
                       <div className="text-left md:text-right notranslate" translate="no">
-                        {car.pricing?.discountPercentage > 0 && (
+                        {activeCar.pricing?.discountPercentage > 0 && (
                           <div className="flex items-center gap-1.5 mb-1 justify-start md:justify-end flex-wrap">
                             <span className="text-[10px] sm:text-[11px] font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded-md tracking-tight">
-                              {car.pricing.discountPercentage}% OFF
+                              {activeCar.pricing.discountPercentage}% OFF
                             </span>
                             <span className="text-xs sm:text-sm text-slate-400 line-through font-semibold">
-                              ₹{(car.pricing?.originalPrice || Math.round((car.pricing?.displayFare || 4000) * 1.1)).toLocaleString()}
+                              ₹{(activeCar.pricing?.originalPrice || Math.round((activeCar.pricing?.displayFare || 4000) * 1.1)).toLocaleString()}
                             </span>
                           </div>
                         )}
                         <div className="text-2xl sm:text-3xl font-black text-[#0082fe] leading-tight">
-                          ₹{(car.pricing?.displayFare || car.pricing?.baseFare || car.dailyPrice).toLocaleString()}
+                          ₹{(activeCar.pricing?.displayFare || activeCar.pricing?.baseFare || activeCar.dailyPrice).toLocaleString()}
                         </div>
                         {isAirportBooking ? (
                           <div className="text-[11px] font-bold text-emerald-600 md:text-right mt-0.5">
@@ -1794,27 +1863,27 @@ function SelectVehicleContent() {
                           </div>
                         ) : (
                           <div className="text-[11px] font-bold text-slate-500 md:text-right mt-0.5">
-                            + ₹{(car.pricing?.chargesAndTaxesTotal || 0).toLocaleString()} Charges &amp; Taxes
+                            + ₹{(activeCar.pricing?.chargesAndTaxesTotal || 0).toLocaleString()} Charges &amp; Taxes
                           </div>
                         )}
                         {isLocalBooking ? (
                           <p className="text-[11px] font-bold text-slate-700">
-                            Included: <strong className="text-[#0082fe]">{packageLabel}</strong> • Extra: ₹{parseFloat(car.extraKmRate || car.perKmRate || 14).toFixed(0)}/km
+                            Included: <strong className="text-[#0082fe]">{packageLabel}</strong> • Extra: ₹{parseFloat(activeCar.extraKmRate || activeCar.perKmRate || 14).toFixed(0)}/km
                           </p>
                         ) : isAirportBooking ? (
                           <p className="text-[11px] font-medium text-slate-600">
-                            {car.includedKms || 35} KM Included | Additional Rs.{Math.round(car.extraKmRate || car.perKmRate || 14)} / KM
+                            {activeCar.includedKms || 35} KM Included | Additional Rs.{Math.round(activeCar.extraKmRate || activeCar.perKmRate || 14)} / KM
                           </p>
                         ) : (isRoundTripBooking ? effectiveTripDistance : activeDistance) > 0 ? (
                           <p className="text-[11px] font-medium text-slate-600">
-                            {car.includedKms || car.distanceKm || (isRoundTripBooking ? effectiveTripDistance : activeDistance)} KM Included | Additional Rs.{Math.round(car.extraKmRate || car.perKmRate || 10)} / KM
+                            {activeCar.includedKms || activeCar.distanceKm || (isRoundTripBooking ? effectiveTripDistance : activeDistance)} KM Included | Additional Rs.{Math.round(activeCar.extraKmRate || activeCar.perKmRate || 10)} / KM
                           </p>
                         ) : null}
                       </div>
 
                       <div className="flex items-center gap-2">
                         <button
-                          onClick={() => handleCarSelect(car)}
+                          onClick={() => handleCarSelect(activeCar)}
                           className="px-5 py-2 text-xs font-bold text-white bg-[#0082fe] hover:bg-[#006ed6] rounded-lg shadow-2xs transition cursor-pointer"
                         >
                           {t("book_now") || "Book Now"}
@@ -1823,7 +1892,8 @@ function SelectVehicleContent() {
                     </div>
 
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
 

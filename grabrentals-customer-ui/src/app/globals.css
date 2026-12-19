@@ -236,24 +236,21 @@ html[lang="ml"] .hero-subtitle {
   max-width: 52rem !important;
 }
 
-/* Ensure Razorpay Checkout modal/iframe is centered and full-viewport on mobile */
+/* Ensure Razorpay Checkout modal/iframe extends flush to bottom on iOS/mobile */
 .razorpay-container {
   position: fixed !important;
   inset: 0 !important;
-  width: 100vw !important;
-  height: 100dvh !important;
-  max-width: 100vw !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
   z-index: 2147483647 !important;
 }
 
 .razorpay-checkout-frame {
   width: 100% !important;
   height: 100% !important;
-  max-width: 100vw !important;
-  max-height: 100dvh !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
   margin: 0 auto !important;
   display: block !important;
 }
