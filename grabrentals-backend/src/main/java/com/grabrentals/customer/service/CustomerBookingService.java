@@ -73,6 +73,9 @@ public class CustomerBookingService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private VendorProfileRepository vendorProfileRepository;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private FareVerificationService fareVerificationService;
+
     @Value("${app.invoice.scenario2-enabled:false}")
     private boolean scenario2Enabled;
 
@@ -89,6 +92,9 @@ public class CustomerBookingService {
      */
     @Transactional
     public BookingResponse createBooking(BookingCreateRequest request, User customer) {
+        if (fareVerificationService != null) {
+            fareVerificationService.verifyOrReject(request, customer);
+        }
         String ref = generateBookingReference();
 
         BigDecimal advance = request.getAdvancePaid() != null ? request.getAdvancePaid() : BigDecimal.ZERO;

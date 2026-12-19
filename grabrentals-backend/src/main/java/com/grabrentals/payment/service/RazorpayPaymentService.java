@@ -56,6 +56,9 @@ public class RazorpayPaymentService {
     private CustomerBookingService customerBookingService;
 
     @Autowired(required = false)
+    private com.grabrentals.customer.service.FareVerificationService fareVerificationService;
+
+    @Autowired(required = false)
     private InvoicePdfGeneratorService invoicePdfGeneratorService;
 
     @Autowired(required = false)
@@ -83,6 +86,9 @@ public class RazorpayPaymentService {
         String normalizedType = normalizePaymentType(paymentType);
         if (req.getTotalFare() == null || req.getTotalFare().compareTo(BigDecimal.ZERO) <= 0) {
             throw new BadRequestException("Total fare must be greater than zero.");
+        }
+        if (fareVerificationService != null) {
+            fareVerificationService.verifyOrReject(req, customer);
         }
 
         String ref = generateBookingReference();

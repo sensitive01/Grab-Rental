@@ -316,24 +316,28 @@ function SelectVehicleContent() {
       const stored = sessionStorage.getItem("grab_pending_trip");
       if (stored) {
         const pendingTrip = JSON.parse(stored);
+        const urlFrom = searchParams.get("from");
+        const urlTo = searchParams.get("to");
+        const sameFrom = !urlFrom || pendingTrip.from === urlFrom;
+        const sameTo = !urlTo || pendingTrip.to === urlTo;
         setTrip((prev) => ({
           ...prev,
-          from: searchParams.get("from") || pendingTrip.from || prev.from,
-          to: searchParams.get("to") || pendingTrip.to || prev.to,
+          from: urlFrom || pendingTrip.from || prev.from,
+          to: urlTo || pendingTrip.to || prev.to,
           stops: searchParams.get("stops") || pendingTrip.stops || prev.stops,
           tripType: searchParams.get("tripType") || pendingTrip.tripType || prev.tripType,
           date: searchParams.get("pickupDate") || searchParams.get("date") || pendingTrip.date || prev.date,
           time: searchParams.get("pickupTime") || searchParams.get("time") || pendingTrip.time || prev.time,
           dropDate: searchParams.get("dropDate") || searchParams.get("returnDate") || pendingTrip.dropDate || pendingTrip.returnDate || prev.dropDate,
           serviceType: searchParams.get("serviceType") || pendingTrip.serviceType || prev.serviceType,
-          pickupCoords: pendingTrip.pickupCoords || prev.pickupCoords,
-          dropCoords: pendingTrip.dropCoords || prev.dropCoords,
+          pickupCoords: sameFrom ? (pendingTrip.pickupCoords || prev.pickupCoords) : prev.pickupCoords,
+          dropCoords: sameTo ? (pendingTrip.dropCoords || prev.dropCoords) : prev.dropCoords,
           stopsCoords: pendingTrip.stopsCoords || prev.stopsCoords,
-          pickupDetails: pendingTrip.pickupDetails || prev.pickupDetails,
-          dropDetails: pendingTrip.dropDetails || prev.dropDetails,
-          fromCity: searchParams.get("fromCity") || pendingTrip.fromCity || prev.fromCity,
-          fromState: searchParams.get("fromState") || pendingTrip.fromState || prev.fromState,
-          toCity: searchParams.get("toCity") || pendingTrip.toCity || prev.toCity,
+          pickupDetails: sameFrom ? (pendingTrip.pickupDetails || prev.pickupDetails) : prev.pickupDetails,
+          dropDetails: sameTo ? (pendingTrip.dropDetails || prev.dropDetails) : prev.dropDetails,
+          fromCity: searchParams.get("fromCity") || (sameFrom ? pendingTrip.fromCity : "") || prev.fromCity,
+          fromState: searchParams.get("fromState") || (sameFrom ? pendingTrip.fromState : "") || prev.fromState,
+          toCity: searchParams.get("toCity") || (sameTo ? pendingTrip.toCity : "") || prev.toCity,
         }));
         if (pendingTrip.distanceKm > 0 && !searchParams.get("distanceKm")) {
           setBackendDistance(pendingTrip.distanceKm);
@@ -738,12 +742,10 @@ function SelectVehicleContent() {
 
       const driverAllowanceLabel = "Driver Allowance";
 
-      // GST / Taxes
-      const taxes = isAirportBooking
-        ? (car.pricing?.chargesAndTaxes ? Math.round(Number(car.pricing.chargesAndTaxes)) : 0)
-        : ((pricingConfig.gstType === "FLAT" && pricingConfig.gstAmount > 0)
-          ? Math.round(pricingConfig.gstAmount)
-          : Math.round((displayFare + driverAllowance) * (pricingConfig.gstPercentage / 100)));
+      // GST / Taxes (applied consistently across Outstation, Local, and Airport)
+      const taxes = (pricingConfig.gstType === "FLAT" && pricingConfig.gstAmount > 0)
+        ? Math.round(pricingConfig.gstAmount)
+        : Math.round((displayFare + driverAllowance) * (pricingConfig.gstPercentage / 100));
 
       // Toll price (0 for local, 0 for airport, 0 for round trips, dynamic FASTag toll for outstation one-way)
       const tollPrice = (isLocalBooking || isAirportBooking || isRoundTripBooking)
@@ -1036,6 +1038,7 @@ function SelectVehicleContent() {
           seating: vehicle.seatingCapacity,
           perKmRate: vehicle.perKmRate ?? 0,
           extraKmRate: vehicle.extraKmRate ?? vehicle.perKmRate ?? 0,
+          includedKms: vehicle.includedKms || (isAirportBooking ? 35 : undefined),
           discountPercentage: vehicle.pricing?.discountPercentage ?? vehicle.discountPercentage ?? 0,
           originalPrice: vehicle.pricing?.originalPrice ?? (chosenDistance > 0 ? Math.round(chosenDistance * (vehicle.perKmRate || 12)) : (vehicle.fare || 0)),
           fare: vehicle.pricing?.displayFare ?? vehicle.pricing?.baseFare ?? vehicle.pricing?.discountedPrice ?? (vehicle.dailyPrice * 1.2),
@@ -1044,8 +1047,8 @@ function SelectVehicleContent() {
           vendorPetCharge: vehicle.pricing?.vendorPetCharge != null ? Number(vehicle.pricing.vendorPetCharge) : 0,
           driverAllowance: (isNightPickup(trip.time) || isLocalBooking || isAirportBooking) ? 0 : (vehicle.pricing?.driverAllowance ?? 0),
           driverAllowanceLabel: vehicle.pricing?.driverAllowanceLabel,
-          taxes: isAirportBooking ? 0 : (vehicle.pricing?.chargesAndTaxes ?? 0),
-          gstPercentage: isAirportBooking ? 0 : (vehicle.pricing?.gstPercentage ?? 5),
+          taxes: vehicle.pricing?.chargesAndTaxes ?? 0,
+          gstPercentage: vehicle.pricing?.gstPercentage ?? 5,
           driverAllowancePercentage: isAirportBooking ? 0 : (vehicle.pricing?.driverAllowancePercentage ?? 10),
           totalFare: vehicle.pricing?.totalFare ?? ((vehicle.pricing?.baseFare || 0) + (vehicle.pricing?.chargesAndTaxesTotal || 0)),
           advancePaid: vehicle.pricing?.advanceAmount ?? Math.round((vehicle.pricing?.totalFare ?? ((vehicle.pricing?.baseFare || 0) + (vehicle.pricing?.chargesAndTaxesTotal || 0))) * 0.25),
@@ -1294,8 +1297,14 @@ function SelectVehicleContent() {
 
         {/* Dynamic Route Header */}
         <VehicleTripHeader
-          from={cleanCityName(trip.from, trip.fromCity || trip.pickupDetails?.city)}
-          to={isLocalBooking ? trip.to : cleanCityName(trip.to, trip.toCity || trip.dropDetails?.city)}
+          from={isAirportBooking && (trip.from || "").toLowerCase().includes("airport")
+            ? trip.from.split(",")[0].trim()
+            : cleanCityName(trip.from, trip.fromCity || trip.pickupDetails?.city)}
+          to={isLocalBooking
+            ? trip.to
+            : isAirportBooking && (trip.to || "").toLowerCase().includes("airport")
+              ? trip.to.split(",")[0].trim()
+              : cleanCityName(trip.to, trip.toCity || trip.dropDetails?.city)}
           stops={trip.stops}
           tripType={trip.tripType}
           date={formatDateDisplay(trip.date)}
@@ -1725,15 +1734,9 @@ function SelectVehicleContent() {
                           <div className="text-lg sm:text-2xl font-black text-[#003c80] leading-tight">
                             ₹{(activeCar.pricing?.displayFare || activeCar.pricing?.baseFare || activeCar.dailyPrice).toLocaleString()}
                           </div>
-                          {isAirportBooking ? (
-                            <div className="text-[10px] sm:text-[11px] font-bold text-emerald-600 mt-0.5">
-                              ✓ All-Inclusive Airport Fare
-                            </div>
-                          ) : (
-                            <div className="text-[10px] sm:text-[11px] font-bold text-slate-500 mt-0.5">
-                              + ₹{(activeCar.pricing?.chargesAndTaxesTotal || 0).toLocaleString()} Charges &amp; Taxes
-                            </div>
-                          )}
+                          <div className="text-[10px] sm:text-[11px] font-bold text-slate-500 mt-0.5">
+                            + ₹{(activeCar.pricing?.chargesAndTaxesTotal || 0).toLocaleString()} Charges &amp; Taxes
+                          </div>
                           {isLocalBooking ? (
                             <p className="text-[10px] sm:text-[11px] font-bold text-slate-700 leading-tight mt-0.5">
                               Included: <strong className="text-[#003c80]">{packageLabel}</strong> • Extra: ₹{parseFloat(activeCar.extraKmRate || activeCar.perKmRate || 14).toFixed(0)}/km
@@ -1857,15 +1860,9 @@ function SelectVehicleContent() {
                         <div className="text-2xl sm:text-3xl font-black text-[#003c80] leading-tight">
                           ₹{(activeCar.pricing?.displayFare || activeCar.pricing?.baseFare || activeCar.dailyPrice).toLocaleString()}
                         </div>
-                        {isAirportBooking ? (
-                          <div className="text-[11px] font-bold text-emerald-600 md:text-right mt-0.5">
-                            ✓ All-Inclusive Airport Fare
-                          </div>
-                        ) : (
-                          <div className="text-[11px] font-bold text-slate-500 md:text-right mt-0.5">
-                            + ₹{(activeCar.pricing?.chargesAndTaxesTotal || 0).toLocaleString()} Charges &amp; Taxes
-                          </div>
-                        )}
+                        <div className="text-[11px] font-bold text-slate-500 md:text-right mt-0.5">
+                          + ₹{(activeCar.pricing?.chargesAndTaxesTotal || 0).toLocaleString()} Charges &amp; Taxes
+                        </div>
                         {isLocalBooking ? (
                           <p className="text-[11px] font-bold text-slate-700">
                             Included: <strong className="text-[#003c80]">{packageLabel}</strong> • Extra: ₹{parseFloat(activeCar.extraKmRate || activeCar.perKmRate || 14).toFixed(0)}/km

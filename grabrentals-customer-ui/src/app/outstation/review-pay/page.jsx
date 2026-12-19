@@ -406,7 +406,9 @@ export default function ReviewPayPage() {
                       const freshDiscPct = match.pricing.discountPercentage != null ? Number(match.pricing.discountPercentage) : prev.car?.discountPercentage;
                       const freshPerKm = match.perKmRate != null ? Number(match.perKmRate) : prev.car?.perKmRate;
                       const freshExtraKm = match.extraKmRate != null ? Number(match.extraKmRate) : (match.perKmRate != null ? Number(match.perKmRate) : prev.car?.extraKmRate);
-                      const freshOrigPrice = match.pricing.originalPrice != null ? Number(match.pricing.originalPrice) : prev.car?.originalPrice;
+                      const freshOrigPrice = isAirportTrip
+                        ? prev.car?.originalPrice
+                        : (match.pricing.originalPrice != null ? Number(match.pricing.originalPrice) : prev.car?.originalPrice);
                       const updated = {
                         ...prev,
                         petDetails: {
@@ -424,7 +426,12 @@ export default function ReviewPayPage() {
                           originalPrice: freshOrigPrice,
                           pricing: {
                             ...(prev.car?.pricing || {}),
-                            ...match.pricing
+                            ...match.pricing,
+                            ...(isAirportTrip ? {
+                              baseFare: prev.car?.pricing?.baseFare ?? prev.car?.baseFare ?? match.pricing.baseFare,
+                              displayFare: prev.car?.pricing?.displayFare ?? prev.car?.fare ?? match.pricing.displayFare,
+                              originalPrice: prev.car?.pricing?.originalPrice ?? prev.car?.originalPrice ?? match.pricing.originalPrice,
+                            } : {})
                           }
                         },
                       };
@@ -691,12 +698,24 @@ export default function ReviewPayPage() {
   // Dynamic discount & Base fare (exclusive of taxes & driver allowance)
   const discountPercentage = Number(car.discountPercentage ?? car.pricing?.discountPercentage ?? 0);
 
+  // Airport slab sync: select-vehicle already includes slab fare + driver allowance in car.pricing.baseFare / originalPrice.
+  // If review-pay resolves a longer distance beyond the included slab, only add extraKmRate * extraKm.
+  const airportIncludedKm = Number(car.includedKms || car.pricing?.includedKms || 35);
+  const airportBaselineKm = Math.max(airportIncludedKm, Number(bookingConfig?.distanceKm || 0));
+  const airportExtraKm = isAirport && customDistanceKm != null && customDistanceKm > airportBaselineKm
+    ? Math.round(customDistanceKm - airportBaselineKm)
+    : 0;
+  const airportExtraFare = Math.round(airportExtraKm * extraKmRate);
+  const airportPackageBase = Number(car.pricing?.baseFare ?? car.baseFare ?? car.fare ?? 0);
+
   // Standard (undiscounted) Base Fare before route discount
   const standardBaseFare = isLocal
     ? (car.pricing?.originalPrice || car.baseFare || car.fare || 4047)
-    : (customDistanceKm != null && customDistanceKm > 0 && perKmRate > 0
-      ? Math.round(perKmRate * distanceKm)
-      : (car.pricing?.originalPrice || (perKmRate > 0 && distanceKm > 0 ? Math.round(perKmRate * distanceKm) : (car.baseFare || 4047))));
+    : isAirport
+      ? (Number(car.pricing?.originalPrice || airportPackageBase) + airportExtraFare)
+      : (customDistanceKm != null && customDistanceKm > 0 && perKmRate > 0
+        ? Math.round(perKmRate * distanceKm)
+        : (car.pricing?.originalPrice || (perKmRate > 0 && distanceKm > 0 ? Math.round(perKmRate * distanceKm) : (car.baseFare || 4047))));
 
   // Base package fare & Additional KMs amount
   const basePackageFare = Math.round(basePackageKm * perKmRate);
@@ -705,9 +724,11 @@ export default function ReviewPayPage() {
     : 0;
 
   // Route Tariff Discount Amount
-  const tariffDiscountAmount = discountPercentage > 0
-    ? Math.round(standardBaseFare * (discountPercentage / 100))
-    : 0;
+  const tariffDiscountAmount = isAirport
+    ? Math.max(0, standardBaseFare - (airportPackageBase + airportExtraFare))
+    : (discountPercentage > 0
+      ? Math.round(standardBaseFare * (discountPercentage / 100))
+      : 0);
 
   // Final Discounted Base Fare (before folding airport driver allowance)
   const rawBaseFare = Math.max(0, standardBaseFare - tariffDiscountAmount);
@@ -755,7 +776,8 @@ export default function ReviewPayPage() {
     : (driverAllowanceType === "FLAT" && driverAllowanceAmount > 0);
 
   const resolvedDriverAllowance = useMemo(() => {
-    if (isLocal) return 0;
+    // For Local and Airport, driver allowance is either not applicable or already folded into Base Airport Fare from select-vehicle.
+    if (isLocal || isAirport) return 0;
     if (isDriverAllowanceFlat) {
       // Determine per-day flat allowance rate
       let perDay = 0;
@@ -781,7 +803,7 @@ export default function ReviewPayPage() {
       ? Number(driverAllowancePercentage || 10)
       : (Number(car.pricing?.driverAllowancePercentage) || Number(car.driverAllowancePercentage) || 10);
     return Math.round(rawBaseFare * (pct / 100));
-  }, [isLocal, car.pricing?.driverAllowance, isDriverAllowanceFlat, driverAllowanceAmount, car.driverAllowance, isRoundTripBooking, tripDays, pricingConfigLoaded, driverAllowancePercentage, car.pricing?.driverAllowancePercentage, car.driverAllowancePercentage, rawBaseFare]);
+  }, [isLocal, isAirport, car.pricing?.driverAllowance, isDriverAllowanceFlat, driverAllowanceAmount, car.driverAllowance, isRoundTripBooking, tripDays, pricingConfigLoaded, driverAllowancePercentage, car.pricing?.driverAllowancePercentage, car.driverAllowancePercentage, rawBaseFare]);
 
   // For Airport Transfers, fold driver allowance directly into Base Fare and keep driverAllowance = 0 (hidden)
   const baseFare = isAirport ? rawBaseFare + resolvedDriverAllowance : rawBaseFare;
@@ -1204,6 +1226,12 @@ export default function ReviewPayPage() {
         pickupDateTime: pickupIso,
         returnDateTime: returnIso,
         vehicleCategory: bookingConfig?.car?.category || "SEDAN",
+        vehicleModel: bookingConfig?.car?.model || bookingConfig?.car?.modelName || bookingConfig?.car?.title || null,
+        fuelType: bookingConfig?.car?.fuel || bookingConfig?.car?.fuelType || null,
+        distanceKm: distanceKm > 0 ? Number(distanceKm) : null,
+        rentalDays: isRoundTripBooking ? tripDays : 1,
+        tollPrice: tollPrice > 0 ? Number(tollPrice) : 0,
+        selectedAddons: Object.entries(selectedAddons || {}).filter(([, enabled]) => Boolean(enabled)).map(([key]) => key),
         passengerCount: 2,
         passengerName: passengerName.trim(),
         passengerPhone: passengerPhone.trim(),
@@ -1488,6 +1516,12 @@ export default function ReviewPayPage() {
         pickupDateTime: pickupIso,
         returnDateTime: returnIso,
         vehicleCategory: bookingConfig?.car?.category || "SEDAN",
+        vehicleModel: bookingConfig?.car?.model || bookingConfig?.car?.modelName || bookingConfig?.car?.title || null,
+        fuelType: bookingConfig?.car?.fuel || bookingConfig?.car?.fuelType || null,
+        distanceKm: distanceKm > 0 ? Number(distanceKm) : null,
+        rentalDays: isRoundTripBooking ? tripDays : 1,
+        tollPrice: tollPrice > 0 ? Number(tollPrice) : 0,
+        selectedAddons: Object.entries(selectedAddons || {}).filter(([, enabled]) => Boolean(enabled)).map(([key]) => key),
         passengerCount: 2,
         passengerName: passengerName.trim(),
         passengerPhone: passengerPhone.trim(),

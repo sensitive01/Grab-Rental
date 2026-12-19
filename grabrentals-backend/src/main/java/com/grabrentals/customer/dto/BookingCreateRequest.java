@@ -94,6 +94,11 @@ public class BookingCreateRequest {
     private BigDecimal driverBata;
     private Integer rentalDays;
     private Double distanceKm;
+    private String serviceType;
+    private String vehicleModel;
+    private String fuelType;
+    private java.util.List<String> selectedAddons;
+    private BigDecimal tollPrice;
 
     // Optional direct assignment by admin/operations:
     private java.util.UUID assignedVehicleId;
