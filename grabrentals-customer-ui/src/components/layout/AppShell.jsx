@@ -221,7 +221,7 @@ export default function AppShell({ children }) {
       {/* Fixed on Mobile, Sticky on Desktop Combined Header Group */}
       <header ref={headerRef} className="fixed sm:sticky top-0 left-0 right-0 z-50 w-full shadow-xs transform-gpu">
         {/* A. Top Trust & Guarantee Ticker with Language Options */}
-        <div className="bg-[#0082fe] text-white text-xs py-1.5 sm:py-2 px-3 sm:px-6 lg:px-8 flex items-center justify-between border-b border-blue-600/70 shadow-xs">
+        <div className="bg-[#003c80] text-white text-xs py-1.5 sm:py-2 px-3 sm:px-6 lg:px-8 flex items-center justify-between border-b border-blue-600/70 shadow-xs">
         <div className="flex items-center justify-between w-full gap-2 sm:gap-4">
 
           {/* Trust Guarantees (Desktop Only) - Bound inside flex-1 overflow-hidden */}
@@ -259,10 +259,10 @@ export default function AppShell({ children }) {
             className="h-9 sm:h-12 w-auto object-contain drop-shadow-sm shrink-0"
           />
           <div className="hidden md:flex flex-col w-fit min-w-0 notranslate" translate="no">
-            <span className="font-black text-sm sm:text-lg lg:text-xl tracking-tight text-brand-navy leading-tight whitespace-nowrap">
+            <span className="font-black text-sm sm:text-lg lg:text-xl tracking-tight text-[#003c80] leading-tight whitespace-nowrap">
               GRAB RENTALS
             </span>
-            <span className="hidden sm:flex justify-between w-full text-[7.5px] sm:text-[8px] lg:text-[8.5px] font-bold text-[#0082fe] uppercase tracking-wider leading-tight select-none">
+            <span className="hidden sm:flex justify-between w-full text-[7.5px] sm:text-[8px] lg:text-[8.5px] font-bold text-[#003c80] uppercase tracking-wider leading-tight select-none">
               <span>GRAB</span>
               <span>COMFORT</span>
               <span>IN</span>
@@ -276,12 +276,12 @@ export default function AppShell({ children }) {
         <div className="md:hidden absolute left-1/2 -translate-x-1/2 flex items-center justify-center pointer-events-auto notranslate z-10" translate="no">
           <a
             href="tel:+919071100200"
-            className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-full bg-blue-50/90 hover:bg-blue-100 border border-blue-200/80 text-[#0082fe] active:scale-95 transition-all shadow-2xs group max-w-[155px] sm:max-w-none"
+            className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-full bg-blue-50/90 hover:bg-blue-100 border border-blue-200/80 text-[#003c80] active:scale-95 transition-all shadow-2xs group max-w-[155px] sm:max-w-none"
             title="Call 24/7 Helpline (+91 9071 100 200)"
             aria-label="Call 24/7 Helpline"
           >
-            <Phone className="w-3.5 h-3.5 text-[#0082fe] shrink-0 group-hover:scale-110 transition-transform" />
-            <span className="whitespace-nowrap font-black text-[10px] min-[360px]:text-[11px] sm:text-xs tracking-wider text-slate-800 group-hover:text-[#0082fe]">
+            <Phone className="w-3.5 h-3.5 text-[#003c80] shrink-0 group-hover:scale-110 transition-transform" />
+            <span className="whitespace-nowrap font-black text-[10px] min-[360px]:text-[11px] sm:text-xs tracking-wider text-slate-800 group-hover:text-[#003c80]">
               +91 9071 100 200
             </span>
           </a>
@@ -326,7 +326,7 @@ export default function AppShell({ children }) {
                             : "text-slate-700 hover:bg-slate-50 hover:text-slate-950"
                           }`}
                       >
-                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${active ? "bg-[#0082fe] text-white shadow-xs" : "bg-slate-100 text-slate-600"
+                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${active ? "bg-[#003c80] text-white shadow-xs" : "bg-slate-100 text-slate-600"
                           }`}>
                           <Icon className="w-4 h-4" />
                         </div>
@@ -364,12 +364,12 @@ export default function AppShell({ children }) {
           {/* Call 24/7 Helpline Icon (Visible on desktop/tablet only, moved to bottom-left on mobile) */}
           <a
             href="tel:+919071100200"
-            className="notranslate hidden md:flex w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#0082fe] border border-blue-200/80 items-center justify-center transition-all shadow-2xs hover:scale-105 shrink-0 group cursor-pointer"
+            className="notranslate hidden md:flex w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#003c80] border border-blue-200/80 items-center justify-center transition-all shadow-2xs hover:scale-105 shrink-0 group cursor-pointer"
             translate="no"
             title="Call 24/7 Helpline (+91 9071 100 200)"
             aria-label="Call 24/7 Helpline"
           >
-            <Phone className="w-4 h-4 text-[#0082fe] group-hover:scale-110 transition-transform" />
+            <Phone className="w-4 h-4 text-[#003c80] group-hover:scale-110 transition-transform" />
           </a>
 
           {/* WhatsApp Support Icon (Visible on desktop/tablet only, moved to bottom-left on mobile) */}
@@ -391,7 +391,7 @@ export default function AppShell({ children }) {
               <div className="relative">
                 <button
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="flex items-center gap-1.5 sm:gap-2 bg-[#0082fe] hover:bg-[#006ed6] text-white px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-xs font-bold transition-all shadow-sm cursor-pointer shrink-0"
+                  className="flex items-center gap-1.5 sm:gap-2 bg-[#003c80] hover:bg-[#01284f] text-white px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-xs font-bold transition-all shadow-sm cursor-pointer shrink-0"
                   title={currentUser.name && currentUser.name !== "Customer" ? currentUser.name : currentUser.phone || "Customer"}
                 >
                   <div className="w-6 h-6 sm:w-5 sm:h-5 rounded-full bg-white/20 text-white font-black flex items-center justify-center text-[11px] sm:text-[10px] shrink-0 notranslate" translate="no">
@@ -466,7 +466,7 @@ export default function AppShell({ children }) {
           ) : (
             <Link
               href="/login"
-              className="flex items-center gap-1.5 sm:gap-2 bg-[#0082fe] hover:bg-[#006ed6] text-white p-2 sm:px-4 sm:py-2 rounded-full text-xs font-extrabold tracking-wide transition-all shadow-sm hover:shadow-md group"
+              className="flex items-center gap-1.5 sm:gap-2 bg-[#003c80] hover:bg-[#01284f] text-white p-2 sm:px-4 sm:py-2 rounded-full text-xs font-extrabold tracking-wide transition-all shadow-sm hover:shadow-md group"
             >
               <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white/20 flex items-center justify-center text-white">
                 <User className="w-3.5 h-3.5" />
@@ -518,10 +518,10 @@ export default function AppShell({ children }) {
                   className="h-8 w-auto object-contain"
                 />
                 <div className="flex flex-col w-fit notranslate" translate="no">
-                  <span className="font-black text-sm text-brand-navy leading-tight whitespace-nowrap">
+                  <span className="font-black text-sm text-[#003c80] leading-tight whitespace-nowrap">
                     GRAB RENTALS
                   </span>
-                  <span className="flex justify-between w-full text-[7px] font-bold text-[#0082fe] uppercase tracking-wider leading-tight select-none">
+                  <span className="flex justify-between w-full text-[7px] font-bold text-[#003c80] uppercase tracking-wider leading-tight select-none">
                     <span>GRAB</span>
                     <span>COMFORT</span>
                     <span>IN</span>
@@ -546,7 +546,7 @@ export default function AppShell({ children }) {
               {currentUser ? (
                 <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white p-3.5 rounded-2xl shadow-sm border border-slate-800 flex items-center justify-between">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-full bg-[#0082fe] text-white font-black flex items-center justify-center text-sm shrink-0 shadow-xs">
+                    <div className="w-10 h-10 rounded-full bg-[#003c80] text-white font-black flex items-center justify-center text-sm shrink-0 shadow-xs">
                       {(currentUser.name && currentUser.name !== "Customer" ? currentUser.name : "Customer").charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
@@ -556,7 +556,7 @@ export default function AppShell({ children }) {
                       <div className="text-[11px] text-slate-400 truncate mt-0.5">
                         {currentUser.phone || currentUser.email || "+91 Customer"}
                       </div>
-                      <div className="inline-flex items-center gap-1 text-[9px] font-bold text-sky-400 uppercase tracking-wider mt-1 bg-[#0082fe]/10 px-1.5 py-0.5 rounded">
+                      <div className="inline-flex items-center gap-1 text-[9px] font-bold text-sky-400 uppercase tracking-wider mt-1 bg-[#003c80]/10 px-1.5 py-0.5 rounded">
                         <ShieldCheck className="w-2.5 h-2.5 text-sky-400" /> Verified Member
                       </div>
                     </div>
@@ -571,7 +571,7 @@ export default function AppShell({ children }) {
                   </Link>
                 </div>
               ) : (
-                <div className="bg-gradient-to-br from-[#0082fe]/10 via-[#0082fe]/5 to-transparent border border-blue-200/80 p-3.5 rounded-2xl flex items-center justify-between">
+                <div className="bg-gradient-to-br from-[#003c80]/10 via-[#003c80]/5 to-transparent border border-blue-200/80 p-3.5 rounded-2xl flex items-center justify-between">
                   <div className="space-y-0.5">
                     <div className="text-xs font-black text-slate-900">Welcome to Grab Rentals</div>
                     <div className="text-[11px] text-slate-600">Sign in for fast bookings & ride tracking</div>
@@ -579,7 +579,7 @@ export default function AppShell({ children }) {
                   <Link
                     href="/login"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="px-3.5 py-1.5 rounded-full bg-[#0082fe] hover:bg-[#006ed6] text-white text-xs font-black shadow-xs shrink-0"
+                    className="px-3.5 py-1.5 rounded-full bg-[#003c80] hover:bg-[#01284f] text-white text-xs font-black shadow-xs shrink-0"
                   >
                     Sign In
                   </Link>
@@ -589,7 +589,7 @@ export default function AppShell({ children }) {
               {/* Language Switcher */}
               <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2">
                 <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
-                  <Globe className="w-3.5 h-3.5 text-[#0082fe]" />
+                  <Globe className="w-3.5 h-3.5 text-[#003c80]" />
                   <span>{t("select_language") || "Select Language"}</span>
                 </div>
                 <LanguageSelector variant="pills" />
@@ -597,7 +597,7 @@ export default function AppShell({ children }) {
 
               {/* Book Rides Section */}
               <div className="space-y-1.5">
-                <div className="text-[10px] font-black uppercase tracking-wider text-[#0082fe] px-1">
+                <div className="text-[10px] font-black uppercase tracking-wider text-[#003c80] px-1">
                   {t("book_now") || "Book Rides"}
                 </div>
                 <div className="space-y-1">
@@ -615,7 +615,7 @@ export default function AppShell({ children }) {
                           }`}
                       >
                         <div className="flex items-center gap-3 min-w-0 flex-1">
-                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${active ? "bg-[#0082fe] text-white shadow-xs" : "bg-blue-50 text-[#0082fe]"
+                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${active ? "bg-[#003c80] text-white shadow-xs" : "bg-blue-50 text-[#003c80]"
                             }`}>
                             <Icon className="w-4 h-4" />
                           </div>
@@ -624,7 +624,7 @@ export default function AppShell({ children }) {
                             <div className="text-[10px] text-slate-500 font-normal leading-tight mt-0.5 break-words">{item.desc}</div>
                           </div>
                         </div>
-                        <ChevronRight className={`w-4 h-4 shrink-0 ${active ? "text-[#0082fe]" : "text-slate-400"}`} />
+                        <ChevronRight className={`w-4 h-4 shrink-0 ${active ? "text-[#003c80]" : "text-slate-400"}`} />
                       </Link>
                     );
                   })}
@@ -669,7 +669,7 @@ export default function AppShell({ children }) {
                     className="flex items-center justify-between p-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-100 text-slate-800 transition-all"
                   >
                     <span className="flex items-center gap-2.5 text-xs font-bold">
-                      <User className="w-4 h-4 text-[#0082fe]" />
+                      <User className="w-4 h-4 text-[#003c80]" />
                       <span>{t("my_trips_title") || "My Trips & Bookings"}</span>
                     </span>
                     <ChevronRight className="w-4 h-4 text-slate-400" />
@@ -681,10 +681,10 @@ export default function AppShell({ children }) {
                     className="flex items-center justify-between p-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-100 text-slate-800 transition-all"
                   >
                     <span className="flex items-center gap-2.5 text-xs font-bold">
-                      <Bell className="w-4 h-4 text-[#0082fe] shrink-0" />
+                      <Bell className="w-4 h-4 text-[#003c80] shrink-0" />
                       <span>{t("notifications") || "Notifications"}</span>
                     </span>
-                    <span className="px-1.5 py-0.5 rounded-full bg-[#0082fe] text-white font-black text-[10px]">
+                    <span className="px-1.5 py-0.5 rounded-full bg-[#003c80] text-white font-black text-[10px]">
                       2
                     </span>
                   </Link>
@@ -695,7 +695,7 @@ export default function AppShell({ children }) {
                     className="flex items-center justify-between p-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-100 text-slate-800 transition-all"
                   >
                     <span className="flex items-center gap-2.5 text-xs font-bold">
-                      <Star className="w-4 h-4 text-[#0082fe] shrink-0" />
+                      <Star className="w-4 h-4 text-[#003c80] shrink-0" />
                       <span>{t("reviews_ratings") || "Reviews & Ratings"}</span>
                     </span>
                     <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
@@ -721,9 +721,9 @@ export default function AppShell({ children }) {
               <div className="grid grid-cols-2 gap-2">
                 <a
                   href="tel:+919071100200"
-                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white border border-slate-200 hover:border-blue-300 text-slate-800 hover:text-[#0082fe] text-xs font-bold shadow-2xs transition-all"
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white border border-slate-200 hover:border-blue-300 text-slate-800 hover:text-[#003c80] text-xs font-bold shadow-2xs transition-all"
                 >
-                  <Phone className="w-3.5 h-3.5 text-[#0082fe]" />
+                  <Phone className="w-3.5 h-3.5 text-[#003c80]" />
                   <span>Call 24/7</span>
                 </a>
                 <a
@@ -792,7 +792,7 @@ export default function AppShell({ children }) {
             {/* Call 24/7 Helpline Floating Button */}
             <a
               href="tel:+919071100200"
-              className="w-11 h-11 bg-[#0082fe] hover:bg-blue-600 text-white flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+              className="w-11 h-11 bg-[#003c80] hover:bg-blue-600 text-white flex items-center justify-center active:scale-95 transition-all cursor-pointer"
               title="Call 24/7 Helpline (+91 9071 100 200)"
               aria-label="Call 24/7 Helpline"
             >
@@ -806,7 +806,7 @@ export default function AppShell({ children }) {
       {pathname !== "/" && shouldShowEnquiry() && <QuickEnquirySection />}
 
       {/* C. Enterprise Multi-Column Footer */}
-      <footer className="bg-[#0082fe] text-white pt-10 sm:pt-16 pb-8 sm:pb-10 px-4 sm:px-8 lg:px-10 border-t border-blue-500">
+      <footer className="bg-[#003c80] text-white pt-10 sm:pt-16 pb-8 sm:pb-10 px-4 sm:px-8 lg:px-10 border-t border-blue-500">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 mb-12">
 
           {/* Column 1: Brand Info */}

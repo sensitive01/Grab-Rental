@@ -186,7 +186,7 @@ export default function QuickEnquirySection() {
               <div className="grid grid-cols-2 gap-2.5">
                 <a
                   href="tel:+919071100200"
-                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-sm transition-all group cursor-pointer"
+                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#ff850d] hover:bg-[#e67300] text-white font-bold text-xs shadow-sm transition-all group cursor-pointer"
                 >
                   <PhoneCall className="w-3.5 h-3.5 text-sky-400 group-hover:scale-110 transition-transform" />
                   <span>Call Us</span>
@@ -209,7 +209,7 @@ export default function QuickEnquirySection() {
 
           {/* 3. Right Section: Enquiry Form */}
           <div className="md:col-span-2 lg:col-span-4">
-            <div className="bg-[#0082fe] rounded-2xl border border-blue-400/50 shadow-xl shadow-blue-500/20 p-5 sm:p-6 text-white">
+            <div className="bg-[#003c80] rounded-2xl border border-blue-400/50 shadow-xl shadow-blue-500/20 p-5 sm:p-6 text-white">
               
               {submitted ? (
                 <div className="py-8 text-center space-y-4">
@@ -225,7 +225,7 @@ export default function QuickEnquirySection() {
                   <button
                     type="button"
                     onClick={() => setSubmitted(false)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-blue-50 text-[#0082fe] text-xs font-extrabold transition-all shadow-md cursor-pointer mt-2"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-blue-50 text-[#003c80] text-xs font-extrabold transition-all shadow-md cursor-pointer mt-2"
                   >
                     Send Another Enquiry
                   </button>
@@ -304,7 +304,7 @@ export default function QuickEnquirySection() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-950 hover:bg-slate-900 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed group"
+                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-950 hover:bg-[#ff850d] text-white font-extrabold text-xs sm:text-sm shadow-md transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed group"
                   >
                     {loading ? (
                       <>

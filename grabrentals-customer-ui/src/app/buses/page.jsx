@@ -38,7 +38,7 @@ export default function BusesPage() {
                 </div>
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
                   <div className="text-brand-emerald-dark font-black text-base sm:text-lg">{t("price_starts") || "Starts"} ₹55/km</div>
-                  <Link href="/fleet/bus" className="inline-flex items-center gap-1 bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-slate-800 transition-colors">
+                  <Link href="/fleet/bus" className="inline-flex items-center gap-1 bg-[#ff850d] text-white text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-[#e67300] transition-colors">
                     Details <ChevronRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -51,7 +51,7 @@ export default function BusesPage() {
                 </div>
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
                   <div className="text-brand-amber font-black text-base sm:text-lg">{t("price_starts") || "Starts"} ₹45/km</div>
-                  <Link href="/fleet/bus" className="inline-flex items-center gap-1 bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-slate-800 transition-colors">
+                  <Link href="/fleet/bus" className="inline-flex items-center gap-1 bg-[#ff850d] text-white text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-[#e67300] transition-colors">
                     Details <ChevronRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -63,7 +63,7 @@ export default function BusesPage() {
                 </div>
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
                   <div className="text-brand-emerald-dark font-black text-base sm:text-lg">{t("price_starts") || "Starts"} ₹65/km</div>
-                  <Link href="/fleet/bus" className="inline-flex items-center gap-1 bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-slate-800 transition-colors">
+                  <Link href="/fleet/bus" className="inline-flex items-center gap-1 bg-[#ff850d] text-white text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-[#e67300] transition-colors">
                     Details <ChevronRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>

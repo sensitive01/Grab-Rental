@@ -109,7 +109,7 @@ export default function FleetIndexPage() {
 
                   <Link
                     href={`/?fleet=${fleet.slug}`}
-                    className="flex-1 py-3 px-4 rounded-xl bg-brand-navy hover:bg-slate-800 text-white text-xs font-black text-center transition-all flex items-center justify-center gap-1 shadow-md"
+                    className="flex-1 py-3 px-4 rounded-xl bg-[#ff850d] hover:bg-[#e67300] text-white text-xs font-black text-center transition-all flex items-center justify-center gap-1 shadow-md"
                   >
                     <span>{t("select_car_button")}</span>
                     <ArrowRight className="w-4 h-4" />

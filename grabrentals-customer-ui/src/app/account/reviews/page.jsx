@@ -233,7 +233,7 @@ export default function ReviewsPage() {
 
                 {/* Chauffeur Info Pill */}
                 <div className="flex items-center gap-3 bg-slate-50/70 p-3 rounded-2xl border border-slate-100">
-                  <div className="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 font-black text-sm flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#ff850d] text-amber-400 font-black text-sm flex items-center justify-center shrink-0">
                     {rev.chauffeurName.split(" ").map(n => n[0]).join("")}
                   </div>
                   <div className="text-xs space-y-0.5">
@@ -323,7 +323,7 @@ export default function ReviewsPage() {
 
                   {/* Chauffeur Details */}
                   <div className="flex items-center gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-                    <div className="w-11 h-11 rounded-2xl bg-slate-900 text-amber-400 font-black text-base flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-2xl bg-[#ff850d] text-amber-400 font-black text-base flex items-center justify-center shrink-0">
                       {trip.chauffeurName.split(" ").map(n => n[0]).join("")}
                     </div>
                     <div className="space-y-0.5">

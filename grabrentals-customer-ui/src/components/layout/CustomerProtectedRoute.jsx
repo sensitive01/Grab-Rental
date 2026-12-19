@@ -26,7 +26,7 @@ export default function CustomerProtectedRoute({ children }) {
 
   if (!isAuthorized) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-[#ff850d] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <div className="w-9 h-9 border-3 border-amber-500 border-t-transparent rounded-full animate-spin"></div>
           <span className="text-xs text-slate-400 font-semibold tracking-wide">

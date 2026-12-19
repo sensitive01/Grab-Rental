@@ -545,7 +545,7 @@ function SettingsContent() {
     return (
       <div className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center font-sans">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-[#0082fe] border-t-transparent rounded-full animate-spin"></div>
+          <div className="w-8 h-8 border-2 border-[#003c80] border-t-transparent rounded-full animate-spin"></div>
           <span className="text-xs font-semibold text-slate-500">Loading Account Details...</span>
         </div>
       </div>
@@ -553,7 +553,7 @@ function SettingsContent() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-[#0082fe] selection:text-white flex flex-col justify-between">
+    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-[#003c80] selection:text-white flex flex-col justify-between">
       {/* Main Container */}
       <main className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-10 flex-grow">
         
@@ -561,7 +561,7 @@ function SettingsContent() {
         <div className="mb-6 flex items-center justify-between">
           <Link 
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0082fe] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#003c80] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Booking
           </Link>
@@ -573,7 +573,7 @@ function SettingsContent() {
         {/* Welcome Toast for First-Time Users */}
         {isWelcome && (
           <div className="mb-8 p-4 rounded-xl bg-blue-50/90 border border-blue-200 flex items-start gap-3 shadow-2xs">
-            <Sparkles className="w-5 h-5 text-[#0082fe] shrink-0 mt-0.5" />
+            <Sparkles className="w-5 h-5 text-[#003c80] shrink-0 mt-0.5" />
             <div>
               <h3 className="text-sm font-bold text-slate-900">Welcome to Grab Rentals!</h3>
               <p className="text-xs text-slate-600 mt-0.5">
@@ -586,7 +586,7 @@ function SettingsContent() {
         {/* Overview Header Card */}
         <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-[#0082fe] text-white flex items-center justify-center font-black text-2xl shadow-md shadow-blue-500/20">
+            <div className="w-16 h-16 rounded-2xl bg-[#003c80] text-white flex items-center justify-center font-black text-2xl shadow-md shadow-blue-500/20">
               {name ? name.charAt(0).toUpperCase() : "C"}
             </div>
             <div>
@@ -600,7 +600,7 @@ function SettingsContent() {
               </div>
               <div className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-3">
                 <span className="flex items-center gap-1 text-slate-700 font-mono font-medium">
-                  <Phone className="w-3 h-3 text-[#0082fe]" /> {phone}
+                  <Phone className="w-3 h-3 text-[#003c80]" /> {phone}
                 </span>
                 {memberSince && (
                   <span className="flex items-center gap-1 text-slate-500">
@@ -617,11 +617,11 @@ function SettingsContent() {
               onClick={handleOpenResetPin}
               className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 hover:text-slate-900 text-xs font-bold uppercase tracking-wider transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer flex-1 sm:flex-none"
             >
-              <KeyRound className="w-4 h-4 text-[#0082fe]" /> Reset Login PIN
+              <KeyRound className="w-4 h-4 text-[#003c80]" /> Reset Login PIN
             </button>
             <Link
               href="/"
-              className="px-4 py-2.5 rounded-xl bg-[#0082fe] hover:bg-[#0072de] text-white text-xs font-black uppercase tracking-wider transition-all shadow-md shadow-blue-500/20 flex items-center justify-center gap-1.5 flex-1 sm:flex-none"
+              className="px-4 py-2.5 rounded-xl bg-[#003c80] hover:bg-[#01284f] text-white text-xs font-black uppercase tracking-wider transition-all shadow-md shadow-blue-500/20 flex items-center justify-center gap-1.5 flex-1 sm:flex-none"
             >
               <Car className="w-4 h-4" /> Book a Cab
             </Link>
@@ -683,7 +683,7 @@ function SettingsContent() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Vikram Malhotra"
-                    className="w-full pl-10 pr-4 py-3 bg-slate-50/80 border border-slate-300 rounded-xl text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] focus:bg-white transition-all shadow-2xs"
+                    className="w-full pl-10 pr-4 py-3 bg-slate-50/80 border border-slate-300 rounded-xl text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] focus:bg-white transition-all shadow-2xs"
                   />
                 </div>
               </div>
@@ -700,7 +700,7 @@ function SettingsContent() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
-                    className="w-full pl-10 pr-4 py-3 bg-slate-50/80 border border-slate-300 rounded-xl text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] focus:bg-white transition-all shadow-2xs"
+                    className="w-full pl-10 pr-4 py-3 bg-slate-50/80 border border-slate-300 rounded-xl text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] focus:bg-white transition-all shadow-2xs"
                   />
                 </div>
                 <span className="text-[11px] text-slate-500">Invoices and booking confirmations are sent here.</span>
@@ -737,7 +737,7 @@ function SettingsContent() {
                     value={alternatePhone}
                     onChange={(e) => setAlternatePhone(e.target.value)}
                     placeholder="+91 98112 23344"
-                    className="w-full pl-10 pr-4 py-3 bg-slate-50/80 border border-slate-300 rounded-xl text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] focus:bg-white transition-all shadow-2xs"
+                    className="w-full pl-10 pr-4 py-3 bg-slate-50/80 border border-slate-300 rounded-xl text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] focus:bg-white transition-all shadow-2xs"
                   />
                 </div>
               </div>
@@ -754,7 +754,7 @@ function SettingsContent() {
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="e.g. Mumbai, Maharashtra"
-                    className="w-full pl-10 pr-4 py-3 bg-slate-50/80 border border-slate-300 rounded-xl text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] focus:bg-white transition-all shadow-2xs"
+                    className="w-full pl-10 pr-4 py-3 bg-slate-50/80 border border-slate-300 rounded-xl text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] focus:bg-white transition-all shadow-2xs"
                   />
                 </div>
               </div>
@@ -765,7 +765,7 @@ function SettingsContent() {
               <button
                 type="submit"
                 disabled={isSaving}
-                className="px-6 py-3 rounded-xl bg-[#0082fe] hover:bg-[#0072de] active:scale-[0.99] text-white font-extrabold text-xs uppercase tracking-wider flex items-center gap-2 shadow-md shadow-blue-500/25 transition-all disabled:opacity-50 cursor-pointer"
+                className="px-6 py-3 rounded-xl bg-[#003c80] hover:bg-[#01284f] active:scale-[0.99] text-white font-extrabold text-xs uppercase tracking-wider flex items-center gap-2 shadow-md shadow-blue-500/25 transition-all disabled:opacity-50 cursor-pointer"
               >
                 <Save className="w-4 h-4" />
                 <span>{isSaving ? "Saving..." : "Save Personal Details"}</span>
@@ -797,16 +797,16 @@ function SettingsContent() {
             <button
               type="button"
               onClick={handleOpenResetPin}
-              className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer self-start sm:self-auto shrink-0"
+              className="px-4 py-2.5 rounded-xl bg-[#ff850d] hover:bg-[#e67300] active:scale-[0.99] text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer self-start sm:self-auto shrink-0"
             >
-              <KeyRound className="w-4 h-4 text-[#0082fe]" />
+              <KeyRound className="w-4 h-4 text-[#003c80]" />
               <span>{isPinConfigured ? "Reset Login PIN" : "Set Up Login PIN"}</span>
             </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#0082fe] flex items-center justify-center shrink-0 border border-blue-100">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#003c80] flex items-center justify-center shrink-0 border border-blue-100">
                 <Lock className="w-5 h-5" />
               </div>
               <div className="flex-1">
@@ -826,7 +826,7 @@ function SettingsContent() {
                   <button
                     type="button"
                     onClick={handleOpenResetPin}
-                    className="text-xs font-bold text-[#0082fe] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#003c80] hover:underline cursor-pointer"
                   >
                     Reset PIN →
                   </button>
@@ -844,7 +844,7 @@ function SettingsContent() {
                   If you ever forget your login PIN, you can securely sign in using a one-time SMS verification code sent to your registered number.
                 </p>
                 <div className="mt-3 text-xs font-mono font-medium text-slate-600 flex items-center gap-1.5">
-                  <Phone className="w-3.5 h-3.5 text-[#0082fe]" /> {phone || "Registered phone"}
+                  <Phone className="w-3.5 h-3.5 text-[#003c80]" /> {phone || "Registered phone"}
                 </div>
               </div>
             </div>
@@ -857,7 +857,7 @@ function SettingsContent() {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-bold text-slate-900 tracking-tight">Saved Addresses</h2>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#0082fe] border border-blue-200">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#003c80] border border-blue-200">
                   {savedAddresses.length} {savedAddresses.length === 1 ? "Address" : "Addresses"}
                 </span>
               </div>
@@ -869,7 +869,7 @@ function SettingsContent() {
             <button
               type="button"
               onClick={handleOpenAddAddress}
-              className="px-4 py-2.5 rounded-xl bg-[#0082fe] hover:bg-[#0072de] active:scale-[0.99] text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer self-start sm:self-auto shrink-0"
+              className="px-4 py-2.5 rounded-xl bg-[#003c80] hover:bg-[#01284f] active:scale-[0.99] text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer self-start sm:self-auto shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>Add New Address</span>
@@ -879,7 +879,7 @@ function SettingsContent() {
           {/* Quick Address Previews or Empty State */}
           {savedAddresses.length === 0 ? (
             <div className="py-10 px-4 text-center rounded-xl bg-slate-50 border border-dashed border-slate-300">
-              <div className="w-12 h-12 rounded-full bg-blue-50 text-[#0082fe] flex items-center justify-center mx-auto mb-3">
+              <div className="w-12 h-12 rounded-full bg-blue-50 text-[#003c80] flex items-center justify-center mx-auto mb-3">
                 <MapPin className="w-6 h-6" />
               </div>
               <h3 className="text-sm font-bold text-slate-800">No saved addresses yet</h3>
@@ -902,7 +902,7 @@ function SettingsContent() {
                     });
                     setIsAddressModalOpen(true);
                   }}
-                  className="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#0082fe] text-slate-700 hover:text-[#0082fe] text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#003c80] text-slate-700 hover:text-[#003c80] text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
                 >
                   <Home className="w-3.5 h-3.5 text-emerald-600" /> + Add Home
                 </button>
@@ -921,7 +921,7 @@ function SettingsContent() {
                     });
                     setIsAddressModalOpen(true);
                   }}
-                  className="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#0082fe] text-slate-700 hover:text-[#0082fe] text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#003c80] text-slate-700 hover:text-[#003c80] text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
                 >
                   <Briefcase className="w-3.5 h-3.5 text-blue-600" /> + Add Office
                 </button>
@@ -934,7 +934,7 @@ function SettingsContent() {
                   key={addr.id}
                   className={`p-4 rounded-xl border transition-all flex flex-col justify-between relative ${
                     addr.isDefault
-                      ? "border-[#0082fe] bg-blue-50/20 shadow-xs"
+                      ? "border-[#003c80] bg-blue-50/20 shadow-xs"
                       : "border-slate-200 bg-white hover:border-slate-300"
                   }`}
                 >
@@ -948,8 +948,8 @@ function SettingsContent() {
                         </span>
 
                         {addr.isDefault && (
-                          <span className="text-[10px] uppercase font-extrabold px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[#0082fe] flex items-center gap-1">
-                            <Star className="w-3 h-3 fill-[#0082fe]" /> Default Pickup
+                          <span className="text-[10px] uppercase font-extrabold px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[#003c80] flex items-center gap-1">
+                            <Star className="w-3 h-3 fill-[#003c80]" /> Default Pickup
                           </span>
                         )}
 
@@ -969,7 +969,7 @@ function SettingsContent() {
                           type="button"
                           onClick={() => handleOpenEditAddress(addr)}
                           title="Edit address"
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-[#0082fe] hover:bg-slate-100 transition-colors cursor-pointer"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-[#003c80] hover:bg-slate-100 transition-colors cursor-pointer"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
@@ -1008,7 +1008,7 @@ function SettingsContent() {
                       <button
                         type="button"
                         onClick={() => handleSetDefaultAddress(addr.id)}
-                        className="text-xs font-bold text-[#0082fe] hover:text-blue-700 transition-colors inline-flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-bold text-[#003c80] hover:text-blue-700 transition-colors inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Star className="w-3 h-3" /> Set as Default Pickup
                       </button>
@@ -1029,7 +1029,7 @@ function SettingsContent() {
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-slate-200">
               <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#0082fe] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#003c80] flex items-center justify-center">
                   <MapPin className="w-5 h-5" />
                 </div>
                 <div>
@@ -1070,7 +1070,7 @@ function SettingsContent() {
                       onClick={() => setAddressForm({ ...addressForm, tag: key })}
                       className={`py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                         addressForm.tag === key
-                          ? "bg-[#0082fe] text-white border-[#0082fe] shadow-sm"
+                          ? "bg-[#003c80] text-white border-[#003c80] shadow-sm"
                           : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                       }`}
                     >
@@ -1087,7 +1087,7 @@ function SettingsContent() {
                       value={addressForm.customTag}
                       onChange={(e) => setAddressForm({ ...addressForm, customTag: e.target.value })}
                       placeholder="e.g. Airport Villa, Friend's Place"
-                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] focus:bg-white transition-all"
+                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] focus:bg-white transition-all"
                     />
                   </div>
                 )}
@@ -1102,9 +1102,9 @@ function SettingsContent() {
                   <button
                     type="button"
                     onClick={() => setIsMapModalOpen(true)}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-[#0082fe] hover:text-[#006ed6] hover:underline cursor-pointer group whitespace-nowrap"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#003c80] hover:text-[#01284f] hover:underline cursor-pointer group whitespace-nowrap"
                   >
-                    <MapPin className="w-3.5 h-3.5 text-[#0082fe] group-hover:scale-110 transition-transform" />
+                    <MapPin className="w-3.5 h-3.5 text-[#003c80] group-hover:scale-110 transition-transform" />
                     <span>Choose from Map</span>
                   </button>
                 </div>
@@ -1114,7 +1114,7 @@ function SettingsContent() {
                   value={addressForm.addressLine}
                   onChange={(e) => setAddressForm({ ...addressForm, addressLine: e.target.value })}
                   placeholder="e.g. Flat 402, Green Heights / House #24, 10th Main Road"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] focus:bg-white transition-all shadow-2xs"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] focus:bg-white transition-all shadow-2xs"
                 />
               </div>
 
@@ -1130,7 +1130,7 @@ function SettingsContent() {
                     value={addressForm.area}
                     onChange={(e) => setAddressForm({ ...addressForm, area: e.target.value })}
                     placeholder="e.g. Indiranagar"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] focus:bg-white transition-all shadow-2xs"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] focus:bg-white transition-all shadow-2xs"
                   />
                 </div>
 
@@ -1144,7 +1144,7 @@ function SettingsContent() {
                     value={addressForm.city}
                     onChange={(e) => setAddressForm({ ...addressForm, city: e.target.value })}
                     placeholder="e.g. Bangalore"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] focus:bg-white transition-all shadow-2xs"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] focus:bg-white transition-all shadow-2xs"
                   />
                 </div>
 
@@ -1158,7 +1158,7 @@ function SettingsContent() {
                     value={addressForm.state}
                     onChange={(e) => setAddressForm({ ...addressForm, state: e.target.value })}
                     placeholder="e.g. Karnataka"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] focus:bg-white transition-all shadow-2xs"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] focus:bg-white transition-all shadow-2xs"
                   />
                 </div>
 
@@ -1173,7 +1173,7 @@ function SettingsContent() {
                     value={addressForm.pincode}
                     onChange={(e) => setAddressForm({ ...addressForm, pincode: e.target.value.replace(/[^0-9]/g, "").slice(0, 6) })}
                     placeholder="e.g. 560038"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] focus:bg-white transition-all shadow-2xs font-mono"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] focus:bg-white transition-all shadow-2xs font-mono"
                   />
                 </div>
               </div>
@@ -1188,7 +1188,7 @@ function SettingsContent() {
                   value={addressForm.landmark}
                   onChange={(e) => setAddressForm({ ...addressForm, landmark: e.target.value })}
                   placeholder="e.g. Opposite Metro Station, Near Apollo Pharmacy"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] focus:bg-white transition-all shadow-2xs"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] focus:bg-white transition-all shadow-2xs"
                 />
               </div>
 
@@ -1199,7 +1199,7 @@ function SettingsContent() {
                     type="checkbox"
                     checked={addressForm.isDefault}
                     onChange={(e) => setAddressForm({ ...addressForm, isDefault: e.target.checked })}
-                    className="w-4 h-4 rounded text-[#0082fe] focus:ring-[#0082fe] border-slate-300 cursor-pointer"
+                    className="w-4 h-4 rounded text-[#003c80] focus:ring-[#003c80] border-slate-300 cursor-pointer"
                   />
                   <span className="text-xs font-semibold text-slate-700">
                     Set as my default pickup address
@@ -1219,7 +1219,7 @@ function SettingsContent() {
                 <button
                   type="submit"
                   disabled={isSavingAddress || !addressForm.addressLine.trim() || !addressForm.city.trim()}
-                  className="px-5 py-2.5 rounded-xl bg-[#0082fe] hover:bg-[#0072de] active:scale-[0.99] text-white text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-md shadow-blue-500/25 transition-all disabled:opacity-50 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-[#003c80] hover:bg-[#01284f] active:scale-[0.99] text-white text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-md shadow-blue-500/25 transition-all disabled:opacity-50 cursor-pointer"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>{isSavingAddress ? "Saving..." : "Save Address"}</span>
@@ -1285,7 +1285,7 @@ function SettingsContent() {
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-slate-200">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#0082fe] flex items-center justify-center border border-blue-100">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#003c80] flex items-center justify-center border border-blue-100">
                   <KeyRound className="w-5 h-5" />
                 </div>
                 <div>
@@ -1321,7 +1321,7 @@ function SettingsContent() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5 text-[#0082fe]" />
+                    <Lock className="w-3.5 h-3.5 text-[#003c80]" />
                     <span>Enter New 6-Digit PIN</span>
                   </label>
                   <button
@@ -1329,7 +1329,7 @@ function SettingsContent() {
                     onClick={() => setShowPinDigits(!showPinDigits)}
                     className="text-[11px] font-bold text-slate-500 hover:text-slate-800 flex items-center gap-1 cursor-pointer transition-colors"
                   >
-                    {showPinDigits ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5 text-[#0082fe]" />}
+                    {showPinDigits ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5 text-[#003c80]" />}
                     <span>{showPinDigits ? "Hide" : "Show"}</span>
                   </button>
                 </div>
@@ -1346,7 +1346,7 @@ function SettingsContent() {
                       value={digit}
                       onChange={(e) => handlePinDigitChange(index, e.target.value, false)}
                       onKeyDown={(e) => handlePinKeyDown(index, e, false)}
-                      className="w-10 h-12 sm:w-12 sm:h-13 text-center text-xl sm:text-2xl font-black rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0082fe] focus:ring-2 focus:ring-blue-100 transition-all text-slate-900"
+                      className="w-10 h-12 sm:w-12 sm:h-13 text-center text-xl sm:text-2xl font-black rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#003c80] focus:ring-2 focus:ring-blue-100 transition-all text-slate-900"
                     />
                   ))}
                 </div>
@@ -1395,7 +1395,7 @@ function SettingsContent() {
                 <button
                   type="submit"
                   disabled={isResettingPin || newPin.join("").length !== 6 || confirmPin.join("").length !== 6}
-                  className="px-5 py-2.5 rounded-xl bg-[#0082fe] hover:bg-[#0072de] active:scale-[0.99] text-white text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-md shadow-blue-500/25 transition-all disabled:opacity-50 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-[#003c80] hover:bg-[#01284f] active:scale-[0.99] text-white text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-md shadow-blue-500/25 transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {isResettingPin ? (
                     <>
@@ -1423,7 +1423,7 @@ export default function AccountSettingsPage() {
   return (
     <Suspense fallback={
       <div className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center font-sans">
-        <div className="w-8 h-8 border-2 border-[#0082fe] border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-8 h-8 border-2 border-[#003c80] border-t-transparent rounded-full animate-spin"></div>
       </div>
     }>
       <SettingsContent />

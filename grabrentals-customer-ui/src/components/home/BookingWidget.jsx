@@ -1057,15 +1057,15 @@ function BookingWidgetInner({ isDropdownMode = false, hideOutstationTab = false 
                 <label
                   key={item.id}
                   className={`flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl border transition-all cursor-pointer select-none ${isSelected
-                      ? "bg-blue-50/70 border-[#0082fe] text-blue-950 shadow-xs ring-1 ring-[#0082fe]/30 font-bold"
+                      ? "bg-blue-50/70 border-[#003c80] text-blue-950 shadow-xs ring-1 ring-[#003c80]/30 font-bold"
                       : "bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 font-semibold"
                     }`}
                 >
                   <div
-                    className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors shrink-0 ${isSelected ? "border-[#0082fe]" : "border-slate-300"
+                    className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors shrink-0 ${isSelected ? "border-[#003c80]" : "border-slate-300"
                       }`}
                   >
-                    {isSelected && <div className="w-2 h-2 rounded-full bg-[#0082fe]" />}
+                    {isSelected && <div className="w-2 h-2 rounded-full bg-[#003c80]" />}
                   </div>
                   <input
                     type="radio"
@@ -1096,15 +1096,15 @@ function BookingWidgetInner({ isDropdownMode = false, hideOutstationTab = false 
                 <label
                   key={item.id}
                   className={`flex items-center justify-center sm:justify-start gap-1 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl border transition-all cursor-pointer select-none min-w-0 ${isSelected
-                      ? "bg-blue-50/70 border-[#0082fe] text-blue-950 shadow-xs ring-1 ring-[#0082fe]/30 font-bold"
+                      ? "bg-blue-50/70 border-[#003c80] text-blue-950 shadow-xs ring-1 ring-[#003c80]/30 font-bold"
                       : "bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 font-semibold"
                     }`}
                 >
                   <div
-                    className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border-2 flex items-center justify-center transition-colors shrink-0 ${isSelected ? "border-[#0082fe]" : "border-slate-300"
+                    className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border-2 flex items-center justify-center transition-colors shrink-0 ${isSelected ? "border-[#003c80]" : "border-slate-300"
                       }`}
                   >
-                    {isSelected && <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#0082fe]" />}
+                    {isSelected && <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#003c80]" />}
                   </div>
                   <input
                     type="radio"
@@ -1163,9 +1163,9 @@ function BookingWidgetInner({ isDropdownMode = false, hideOutstationTab = false 
                   setMapTarget("pickup");
                   setIsMapModalOpen(true);
                 }}
-                className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0082fe] hover:text-[#006ed6] hover:underline transition-colors cursor-pointer group"
+                className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#003c80] hover:text-[#01284f] hover:underline transition-colors cursor-pointer group"
               >
-                <MapPin className="w-3.5 h-3.5 text-[#0082fe] group-hover:scale-110 transition-transform" />
+                <MapPin className="w-3.5 h-3.5 text-[#003c80] group-hover:scale-110 transition-transform" />
                 <span>{t("choose_from_location") || "Choose from Location"}</span>
               </button>
             </div>
@@ -1250,9 +1250,9 @@ function BookingWidgetInner({ isDropdownMode = false, hideOutstationTab = false 
                   <button
                     type="button"
                     onClick={() => handleAddStop()}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0082fe] hover:text-[#006ed6] hover:underline transition-colors cursor-pointer group whitespace-nowrap"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#003c80] hover:text-[#01284f] hover:underline transition-colors cursor-pointer group whitespace-nowrap"
                   >
-                    <Plus className="w-3.5 h-3.5 text-[#0082fe] group-hover:scale-110 transition-transform" />
+                    <Plus className="w-3.5 h-3.5 text-[#003c80] group-hover:scale-110 transition-transform" />
                     <span>{t("add_stop") || "Add Stop"}</span>
                   </button>
                 )}
@@ -1284,9 +1284,9 @@ function BookingWidgetInner({ isDropdownMode = false, hideOutstationTab = false 
                   setMapTarget("drop");
                   setIsMapModalOpen(true);
                 }}
-                className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0082fe] hover:text-[#006ed6] hover:underline transition-colors cursor-pointer group whitespace-nowrap"
+                className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#003c80] hover:text-[#01284f] hover:underline transition-colors cursor-pointer group whitespace-nowrap"
               >
-                <MapPin className="w-3.5 h-3.5 text-[#0082fe] group-hover:scale-110 transition-transform" />
+                <MapPin className="w-3.5 h-3.5 text-[#003c80] group-hover:scale-110 transition-transform" />
                 <span>{t("choose_to_location") || "Choose to Location"}</span>
               </button>
             </div>
@@ -1302,7 +1302,7 @@ function BookingWidgetInner({ isDropdownMode = false, hideOutstationTab = false 
                 {t("pickup_date") || "Pickup Date"}
               </label>
               <div className="relative group min-w-0 w-full">
-                <Calendar className="absolute left-2.5 sm:left-3.5 top-1/2 -translate-y-1/2 text-[#0082fe] w-3.5 h-3.5 sm:w-4 sm:h-4 pointer-events-none shrink-0" />
+                <Calendar className="absolute left-2.5 sm:left-3.5 top-1/2 -translate-y-1/2 text-[#003c80] w-3.5 h-3.5 sm:w-4 sm:h-4 pointer-events-none shrink-0" />
                 <input
                   type="date"
                   value={pickupDate}
@@ -1346,7 +1346,7 @@ function BookingWidgetInner({ isDropdownMode = false, hideOutstationTab = false 
                   {t("return_date")}
                 </label>
                 <div className="relative group min-w-0 w-full">
-                  <Calendar className="absolute left-2.5 sm:left-3.5 top-1/2 -translate-y-1/2 text-[#0082fe] w-3.5 h-3.5 sm:w-4 sm:h-4 pointer-events-none shrink-0" />
+                  <Calendar className="absolute left-2.5 sm:left-3.5 top-1/2 -translate-y-1/2 text-[#003c80] w-3.5 h-3.5 sm:w-4 sm:h-4 pointer-events-none shrink-0" />
                   <input
                     type="date"
                     value={dropDate}
@@ -1379,7 +1379,7 @@ function BookingWidgetInner({ isDropdownMode = false, hideOutstationTab = false 
                 type="button"
                 onClick={handleExploreClick}
                 suppressHydrationWarning
-                className="notranslate flex items-center justify-center gap-2 w-full bg-[#0082fe] hover:bg-[#006ed6] text-white h-[44px] sm:h-[48px] py-2.5 sm:py-3.5 px-3 sm:px-6 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider transition-all shadow-md shadow-[#0082fe]/25 hover:shadow-lg whitespace-nowrap shrink-0 cursor-pointer"
+                className="notranslate flex items-center justify-center gap-2 w-full bg-[#003c80] hover:bg-[#01284f] text-white h-[44px] sm:h-[48px] py-2.5 sm:py-3.5 px-3 sm:px-6 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider transition-all shadow-md shadow-[#003c80]/25 hover:shadow-lg whitespace-nowrap shrink-0 cursor-pointer"
                 translate="no"
               >
                 <span className="notranslate" translate="no">
@@ -1436,9 +1436,9 @@ function BookingWidgetInner({ isDropdownMode = false, hideOutstationTab = false 
                     setMapTarget("airport");
                     setIsMapModalOpen(true);
                   }}
-                  className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0082fe] hover:text-[#006ed6] hover:underline transition-colors cursor-pointer group whitespace-nowrap"
+                  className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#003c80] hover:text-[#01284f] hover:underline transition-colors cursor-pointer group whitespace-nowrap"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-[#0082fe] group-hover:scale-110 transition-transform" />
+                  <MapPin className="w-3.5 h-3.5 text-[#003c80] group-hover:scale-110 transition-transform" />
                   <span>{t("choose_from_location") || "Choose From Map"}</span>
                 </button>
               </>
@@ -1472,9 +1472,9 @@ function BookingWidgetInner({ isDropdownMode = false, hideOutstationTab = false 
                     setMapTarget("pickup");
                     setIsMapModalOpen(true);
                   }}
-                  className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0082fe] hover:text-[#006ed6] hover:underline transition-colors cursor-pointer group whitespace-nowrap"
+                  className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#003c80] hover:text-[#01284f] hover:underline transition-colors cursor-pointer group whitespace-nowrap"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-[#0082fe] group-hover:scale-110 transition-transform" />
+                  <MapPin className="w-3.5 h-3.5 text-[#003c80] group-hover:scale-110 transition-transform" />
                   <span>{t("choose_from_location") || "Choose from Location"}</span>
                 </button>
               </>
@@ -1527,9 +1527,9 @@ function BookingWidgetInner({ isDropdownMode = false, hideOutstationTab = false 
                 <button
                   type="button"
                   onClick={() => handleAddStop()}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0082fe] hover:text-[#006ed6] hover:underline transition-colors cursor-pointer group whitespace-nowrap"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#003c80] hover:text-[#01284f] hover:underline transition-colors cursor-pointer group whitespace-nowrap"
                 >
-                  <Plus className="w-3.5 h-3.5 text-[#0082fe] group-hover:scale-110 transition-transform" />
+                  <Plus className="w-3.5 h-3.5 text-[#003c80] group-hover:scale-110 transition-transform" />
                   <span>{t("add_stop") || "Add Stop"}</span>
                 </button>
               )}
@@ -1564,9 +1564,9 @@ function BookingWidgetInner({ isDropdownMode = false, hideOutstationTab = false 
                     setMapTarget("airport");
                     setIsMapModalOpen(true);
                   }}
-                  className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0082fe] hover:text-[#006ed6] hover:underline transition-colors cursor-pointer group whitespace-nowrap"
+                  className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#003c80] hover:text-[#01284f] hover:underline transition-colors cursor-pointer group whitespace-nowrap"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-[#0082fe] group-hover:scale-110 transition-transform" />
+                  <MapPin className="w-3.5 h-3.5 text-[#003c80] group-hover:scale-110 transition-transform" />
                   <span>{t("choose_to_location") || "Choose From Map"}</span>
                 </button>
               </>
@@ -1623,9 +1623,9 @@ function BookingWidgetInner({ isDropdownMode = false, hideOutstationTab = false 
                   setMapTarget("drop");
                   setIsMapModalOpen(true);
                 }}
-                className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0082fe] hover:text-[#006ed6] hover:underline transition-colors cursor-pointer group whitespace-nowrap"
+                className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#003c80] hover:text-[#01284f] hover:underline transition-colors cursor-pointer group whitespace-nowrap"
               >
-                <MapPin className="w-3.5 h-3.5 text-[#0082fe] group-hover:scale-110 transition-transform" />
+                <MapPin className="w-3.5 h-3.5 text-[#003c80] group-hover:scale-110 transition-transform" />
                 <span>{t("choose_to_location") || "Choose to Location"}</span>
               </button>
             )}
@@ -1641,7 +1641,7 @@ function BookingWidgetInner({ isDropdownMode = false, hideOutstationTab = false 
                 </label>
               </div>
               <div className="relative group min-w-0 w-full">
-                <Calendar className="absolute left-2.5 sm:left-3.5 top-1/2 -translate-y-1/2 text-[#0082fe] w-3.5 h-3.5 sm:w-4 sm:h-4 pointer-events-none shrink-0" />
+                <Calendar className="absolute left-2.5 sm:left-3.5 top-1/2 -translate-y-1/2 text-[#003c80] w-3.5 h-3.5 sm:w-4 sm:h-4 pointer-events-none shrink-0" />
                 <input
                   type="date"
                   value={pickupDate}
@@ -1688,7 +1688,7 @@ function BookingWidgetInner({ isDropdownMode = false, hideOutstationTab = false 
               type="button"
               onClick={handleExploreClick}
               suppressHydrationWarning
-              className="notranslate flex items-center justify-center gap-2 w-full lg:w-auto lg:min-w-[130px] px-6 bg-[#0082fe] hover:bg-[#006ed6] text-white h-[44px] sm:h-[48px] py-2.5 sm:py-3.5 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wide transition-all shadow-md shadow-[#0082fe]/25 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+              className="notranslate flex items-center justify-center gap-2 w-full lg:w-auto lg:min-w-[130px] px-6 bg-[#003c80] hover:bg-[#01284f] text-white h-[44px] sm:h-[48px] py-2.5 sm:py-3.5 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wide transition-all shadow-md shadow-[#003c80]/25 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
               translate="no"
             >
               <span className="notranslate" translate="no">
@@ -1738,7 +1738,7 @@ function BookingWidgetInner({ isDropdownMode = false, hideOutstationTab = false 
       )}
 
       {/* Trust Guarantee & Promo Strip (Orange Banner matching design) */}
-      <div className="mt-4 sm:mt-6 p-3 sm:px-5 sm:py-2.5 rounded-xl bg-[#0082fe] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-bold shadow-sm shadow-[#0082fe]/20">
+      <div className="mt-4 sm:mt-6 p-3 sm:px-5 sm:py-2.5 rounded-xl bg-[#003c80] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-bold shadow-sm shadow-[#003c80]/20">
         <div className="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-2 sm:gap-6">
           {activeTab === "airport" ? (
             <>
@@ -1800,7 +1800,7 @@ function BookingWidgetInner({ isDropdownMode = false, hideOutstationTab = false 
         </div>
 
         {/* Promo Pill on Far Right */}
-        <div className="bg-white text-[#0082fe] font-black text-xs px-3 py-1.5 rounded-lg shadow-xs sm:whitespace-nowrap w-full sm:w-auto text-center break-words leading-tight shrink-0">
+        <div className="bg-white text-[#003c80] font-black text-xs px-3 py-1.5 rounded-lg shadow-xs sm:whitespace-nowrap w-full sm:w-auto text-center break-words leading-tight shrink-0">
           {selectedCab === "ev" ? "Zero Carbon • Green Rides" : (activeTab === "airport" ? "100% On-Time Guarantee" : (t("flat_discount_promo") || "Flat 10% Off First Outstation Ride"))}
         </div>
       </div>

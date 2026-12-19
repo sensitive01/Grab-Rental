@@ -66,7 +66,7 @@ export default function VehicleFilterSidebar() {
       </div>
 
       {/* Zero Surprise Guarantee Callout */}
-      <div className="bg-brand-navy-dark rounded-2xl p-5 text-white mt-8 shadow-xl relative overflow-hidden border-t-4 border-brand-amber">
+      <div className="bg-[#ff850d]-dark rounded-2xl p-5 text-white mt-8 shadow-xl relative overflow-hidden border-t-4 border-brand-amber">
         <ShieldAlert className="w-8 h-8 text-brand-emerald mb-3" />
         <h4 className="font-extrabold mb-1">Zero-Surprise Guarantee</h4>
         <p className="text-[11px] font-semibold text-slate-400 leading-relaxed">

@@ -17,7 +17,7 @@ function VansHeroContent() {
 
   return (
     <div className="max-w-6xl mx-auto relative z-10 text-center mb-4 sm:mb-8 mt-1 sm:mt-2 md:mt-4">
-      <div className="inline-flex items-center gap-2 bg-[#0082fe] border border-blue-400/40 px-4 py-1.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest text-white mb-3 sm:mb-5 shadow-lg shadow-blue-900/30">
+      <div className="inline-flex items-center gap-2 bg-[#003c80] border border-blue-400/40 px-4 py-1.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest text-white mb-3 sm:mb-5 shadow-lg shadow-blue-900/30">
         <Users className="w-3 h-3 text-white" />{" "}
         {isUrbania
           ? "Luxury 9 to 16 Seater Van"
@@ -85,7 +85,7 @@ export default function VansPage() {
                 <div className="text-brand-amber font-black text-lg sm:text-xl">{t("price_starts") || "Starts"} ₹24/km</div>
                 <Link
                   href="/fleet/tempo"
-                  className="inline-flex items-center gap-1.5 bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl hover:bg-slate-800 transition-colors"
+                  className="inline-flex items-center gap-1.5 bg-[#ff850d] text-white text-xs font-bold px-3.5 py-2 rounded-xl hover:bg-[#e67300] transition-colors"
                 >
                   View Details <ChevronRight className="w-3.5 h-3.5" />
                 </Link>
@@ -110,7 +110,7 @@ export default function VansPage() {
                 <div className="text-brand-amber font-black text-lg sm:text-xl">{t("price_starts") || "Starts"} ₹26/km</div>
                 <Link
                   href="/fleet/urbania"
-                  className="inline-flex items-center gap-1.5 bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl hover:bg-slate-800 transition-colors"
+                  className="inline-flex items-center gap-1.5 bg-[#ff850d] text-white text-xs font-bold px-3.5 py-2 rounded-xl hover:bg-[#e67300] transition-colors"
                 >
                   View Details <ChevronRight className="w-3.5 h-3.5" />
                 </Link>

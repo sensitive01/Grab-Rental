@@ -14,7 +14,7 @@ export default function VehicleCard({ vehicle }) {
       )}
 
       {/* Category Badge */}
-      <div className={`absolute ${vehicle.topBadge ? 'top-6' : 'top-0'} left-0 bg-brand-navy text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-br-lg z-20`}>
+      <div className={`absolute ${vehicle.topBadge ? 'top-6' : 'top-0'} left-0 bg-[#ff850d] text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-br-lg z-20`}>
         {vehicle.categoryBadge}
       </div>
 
@@ -73,7 +73,7 @@ export default function VehicleCard({ vehicle }) {
           All-Inclusive Fixed Fare
         </p>
         
-        <Link href="/outstation/review-pay" className={`w-full ${vehicle.isRecommended ? 'bg-brand-amber hover:bg-brand-amber-active text-white' : 'bg-brand-navy hover:bg-brand-navy-dark text-white'} py-3.5 rounded-xl font-extrabold text-sm uppercase tracking-wider transition-all shadow-sm flex items-center justify-center`}>
+        <Link href="/outstation/review-pay" className={`w-full ${vehicle.isRecommended ? 'bg-brand-amber hover:bg-brand-amber-active text-white' : 'bg-[#ff850d] hover:bg-[#e67300] text-white'} py-3.5 rounded-xl font-extrabold text-sm uppercase tracking-wider transition-all shadow-sm flex items-center justify-center`}>
           {vehicle.ctaText}
         </Link>
 

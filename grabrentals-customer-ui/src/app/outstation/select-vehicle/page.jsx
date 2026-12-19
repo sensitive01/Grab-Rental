@@ -1119,7 +1119,7 @@ function SelectVehicleContent() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t("search_placeholder")}
-            className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] transition"
+            className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] transition"
           />
         </div>
       </div>
@@ -1143,11 +1143,11 @@ function SelectVehicleContent() {
                 className="flex items-center justify-between text-xs font-medium text-slate-700 cursor-pointer select-none group py-0.5"
               >
                 <div className="flex items-center gap-2.5">
-                  <div className={`w-4 h-4 rounded border flex items-center justify-center transition ${isChecked ? "bg-[#0082fe] border-[#0082fe] text-white" : "border-slate-300 bg-white group-hover:border-slate-400"}`}>
+                  <div className={`w-4 h-4 rounded border flex items-center justify-center transition ${isChecked ? "bg-[#003c80] border-[#003c80] text-white" : "border-slate-300 bg-white group-hover:border-slate-400"}`}>
                     {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
                   </div>
                   <span className="flex items-center gap-1.5 group-hover:text-slate-900">
-                    <Car className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0082fe]" />
+                    <Car className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#003c80]" />
                     {item.label}
                   </span>
                 </div>
@@ -1196,11 +1196,11 @@ function SelectVehicleContent() {
                 className="flex items-center justify-between text-xs font-medium text-slate-700 cursor-pointer select-none group py-0.5"
               >
                 <div className="flex items-center gap-2.5">
-                  <div className={`w-4 h-4 rounded border flex items-center justify-center transition ${isChecked ? "bg-[#0082fe] border-[#0082fe] text-white" : "border-slate-300 bg-white group-hover:border-slate-400"}`}>
+                  <div className={`w-4 h-4 rounded border flex items-center justify-center transition ${isChecked ? "bg-[#003c80] border-[#003c80] text-white" : "border-slate-300 bg-white group-hover:border-slate-400"}`}>
                     {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
                   </div>
                   <span className="flex items-center gap-1.5 group-hover:text-slate-900">
-                    <Fuel className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0082fe]" />
+                    <Fuel className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#003c80]" />
                     {item.label}
                   </span>
                 </div>
@@ -1229,11 +1229,11 @@ function SelectVehicleContent() {
                 className="flex items-center justify-between text-xs font-medium text-slate-700 cursor-pointer select-none group py-0.5"
               >
                 <div className="flex items-center gap-2.5">
-                  <div className={`w-4 h-4 rounded border flex items-center justify-center transition ${isChecked ? "bg-[#0082fe] border-[#0082fe] text-white" : "border-slate-300 bg-white group-hover:border-slate-400"}`}>
+                  <div className={`w-4 h-4 rounded border flex items-center justify-center transition ${isChecked ? "bg-[#003c80] border-[#003c80] text-white" : "border-slate-300 bg-white group-hover:border-slate-400"}`}>
                     {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
                   </div>
                   <span className="flex items-center gap-1.5 group-hover:text-slate-900">
-                    <Settings2 className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0082fe]" />
+                    <Settings2 className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#003c80]" />
                     {item.label}
                   </span>
                 </div>
@@ -1255,7 +1255,7 @@ function SelectVehicleContent() {
             placeholder="Min"
             value={minPrice}
             onChange={(e) => setMinPrice(e.target.value)}
-            className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#0082fe]"
+            className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#003c80]"
           />
           <span className="text-slate-400 font-bold">-</span>
           <input
@@ -1263,7 +1263,7 @@ function SelectVehicleContent() {
             placeholder="Max"
             value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value)}
-            className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#0082fe]"
+            className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#003c80]"
           />
         </div>
       </div>
@@ -1276,7 +1276,7 @@ function SelectVehicleContent() {
           <select
             value={seatingCapacity}
             onChange={(e) => setSeatingCapacity(e.target.value)}
-            className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#0082fe] appearance-none cursor-pointer"
+            className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#003c80] appearance-none cursor-pointer"
           >
             <option value="all">Any Capacity</option>
             <option value="4-5">4 - 5 Seats</option>
@@ -1317,7 +1317,7 @@ function SelectVehicleContent() {
             
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4 text-[#0082fe]" />
+                <SlidersHorizontal className="w-4 h-4 text-[#003c80]" />
                 <h3 className="font-extrabold text-slate-900 text-base">
                   {t("search_filters")}
                 </h3>
@@ -1331,7 +1331,7 @@ function SelectVehicleContent() {
                 type="button"
                 onClick={handleResetFilters}
                 title={t("reset_filters")}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-[#0082fe] hover:bg-blue-50 transition cursor-pointer"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-[#003c80] hover:bg-blue-50 transition cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
               </button>
@@ -1345,7 +1345,7 @@ function SelectVehicleContent() {
                 onClick={handleResetFilters}
                 className="w-full py-2.5 px-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 text-blue-700 font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
               >
-                <RotateCcw className="w-3.5 h-3.5 text-[#0082fe]" />
+                <RotateCcw className="w-3.5 h-3.5 text-[#003c80]" />
                 Clear Filters
               </button>
             </div>
@@ -1364,12 +1364,12 @@ function SelectVehicleContent() {
                 <button
                   type="button"
                   onClick={() => setIsMobileFilterOpen(true)}
-                  className="lg:hidden shrink-0 flex items-center gap-2 px-3.5 py-2 bg-[#0082fe] hover:bg-[#006ed6] active:scale-95 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer"
+                  className="lg:hidden shrink-0 flex items-center gap-2 px-3.5 py-2 bg-[#003c80] hover:bg-[#01284f] active:scale-95 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer"
                 >
                   <SlidersHorizontal className="w-4 h-4" />
                   <span>Filters</span>
                   {activeFiltersCount > 0 && (
-                    <span className="w-5 h-5 rounded-full bg-white text-[#0082fe] text-[10px] font-black flex items-center justify-center">
+                    <span className="w-5 h-5 rounded-full bg-white text-[#003c80] text-[10px] font-black flex items-center justify-center">
                       {activeFiltersCount}
                     </span>
                   )}
@@ -1383,7 +1383,7 @@ function SelectVehicleContent() {
                     <select
                       value={sortBy}
                       onChange={(e) => setSortBy(e.target.value)}
-                      className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#0082fe] cursor-pointer"
+                      className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#003c80] cursor-pointer"
                     >
                       <option value="price_asc">Price: Low to High</option>
                       <option value="newest">Newest Added</option>
@@ -1399,7 +1399,7 @@ function SelectVehicleContent() {
                       type="button"
                       onClick={() => setViewMode("grid")}
                       title="Grid View"
-                      className={`p-1.5 rounded-md transition cursor-pointer ${viewMode === "grid" ? "bg-[#0082fe] text-white shadow-2xs" : "text-slate-400 hover:text-slate-700"}`}
+                      className={`p-1.5 rounded-md transition cursor-pointer ${viewMode === "grid" ? "bg-[#003c80] text-white shadow-2xs" : "text-slate-400 hover:text-slate-700"}`}
                     >
                       <LayoutGrid className="w-4 h-4" />
                     </button>
@@ -1407,7 +1407,7 @@ function SelectVehicleContent() {
                       type="button"
                       onClick={() => setViewMode("list")}
                       title="List View"
-                      className={`p-1.5 rounded-md transition cursor-pointer ${viewMode === "list" ? "bg-[#0082fe] text-white shadow-2xs" : "text-slate-400 hover:text-slate-700"}`}
+                      className={`p-1.5 rounded-md transition cursor-pointer ${viewMode === "list" ? "bg-[#003c80] text-white shadow-2xs" : "text-slate-400 hover:text-slate-700"}`}
                     >
                       <ListIcon className="w-4 h-4" />
                     </button>
@@ -1462,7 +1462,7 @@ function SelectVehicleContent() {
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="text-[10px] font-bold text-[#0082fe] hover:underline ml-auto cursor-pointer"
+                    className="text-[10px] font-bold text-[#003c80] hover:underline ml-auto cursor-pointer"
                   >
                     Clear all
                   </button>
@@ -1505,7 +1505,7 @@ function SelectVehicleContent() {
                 <button
                   type="button"
                   onClick={() => setActiveCabFilter(null)}
-                  className={`px-3 py-1 rounded-xl bg-white hover:bg-slate-900 hover:text-white font-bold transition-all shadow-2xs cursor-pointer text-[11px] border ${activeCabFilter === "ev" || activeCabFilter === "ev-cabs" || activeCabFilter === "electric"
+                  className={`px-3 py-1 rounded-xl bg-white hover:bg-[#ff850d] hover:text-white font-bold transition-all shadow-2xs cursor-pointer text-[11px] border ${activeCabFilter === "ev" || activeCabFilter === "ev-cabs" || activeCabFilter === "electric"
                     ? "border-emerald-300 text-emerald-950"
                     : "border-amber-300 text-amber-950"
                     }`}
@@ -1552,7 +1552,7 @@ function SelectVehicleContent() {
                   <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
                     <button
                       onClick={() => router.push(`/local?from=${encodeURIComponent(trip.from || serviceStatus.city)}`)}
-                      className="w-full sm:w-auto px-6 py-2.5 bg-[#0082fe] hover:bg-[#006ed6] text-white text-xs font-bold rounded-xl shadow-md transition cursor-pointer"
+                      className="w-full sm:w-auto px-6 py-2.5 bg-[#003c80] hover:bg-[#01284f] text-white text-xs font-bold rounded-xl shadow-md transition cursor-pointer"
                     >
                       Switch to Local Rentals
                     </button>
@@ -1566,8 +1566,8 @@ function SelectVehicleContent() {
                 </div>
               ) : (
                 <div className="bg-white rounded-2xl border-2 border-blue-200/80 p-8 sm:p-12 text-center space-y-4 shadow-sm">
-                  <div className="w-16 h-16 rounded-2xl bg-blue-100 text-[#0082fe] flex items-center justify-center mx-auto shadow-inner">
-                    <MapPin className="w-8 h-8 text-[#0082fe] animate-bounce" />
+                  <div className="w-16 h-16 rounded-2xl bg-blue-100 text-[#003c80] flex items-center justify-center mx-auto shadow-inner">
+                    <MapPin className="w-8 h-8 text-[#003c80] animate-bounce" />
                   </div>
                   <div className="space-y-1">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-blue-100 text-blue-900 uppercase tracking-wider">
@@ -1583,7 +1583,7 @@ function SelectVehicleContent() {
                   <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
                     <button
                       onClick={() => setIsModifyOpen(true)}
-                      className="w-full sm:w-auto px-6 py-2.5 bg-[#0082fe] hover:bg-[#006ed6] text-white text-xs font-bold rounded-xl shadow-md transition cursor-pointer"
+                      className="w-full sm:w-auto px-6 py-2.5 bg-[#003c80] hover:bg-[#01284f] text-white text-xs font-bold rounded-xl shadow-md transition cursor-pointer"
                     >
                       Change Pickup Location
                     </button>
@@ -1598,7 +1598,7 @@ function SelectVehicleContent() {
               )
             ) : paginatedVehicles.length === 0 ? (
               <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
-                <div className="w-14 h-14 rounded-full bg-blue-50 text-[#0082fe] flex items-center justify-center mx-auto">
+                <div className="w-14 h-14 rounded-full bg-blue-50 text-[#003c80] flex items-center justify-center mx-auto">
                   <Car className="w-7 h-7" />
                 </div>
                 <h4 className="text-base font-bold text-slate-800">
@@ -1614,14 +1614,14 @@ function SelectVehicleContent() {
                 {backendVehicles.length === 0 ? (
                   <button
                     onClick={() => setIsModifyOpen(true)}
-                    className="px-4 py-2 bg-[#0082fe] hover:bg-[#006ed6] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
+                    className="px-4 py-2 bg-[#003c80] hover:bg-[#01284f] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
                   >
                     Modify Route
                   </button>
                 ) : (
                   <button
                     onClick={handleResetFilters}
-                    className="px-4 py-2 bg-[#0082fe] hover:bg-[#006ed6] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
+                    className="px-4 py-2 bg-[#003c80] hover:bg-[#01284f] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
                   >
                     Reset Filters
                   </button>
@@ -1637,7 +1637,7 @@ function SelectVehicleContent() {
                   <div
                     key={car.id}
                     style={{ animationDelay: `${Math.min(idx * 40, 400)}ms` }}
-                    className="bg-white rounded-2xl border border-slate-200 p-4 hover:border-[#0082fe] hover:shadow-md transition-all flex flex-col justify-between group animate-vehicle-card"
+                    className="bg-white rounded-2xl border border-slate-200 p-4 hover:border-[#003c80] hover:shadow-md transition-all flex flex-col justify-between group animate-vehicle-card"
                   >
                     {/* Top Row: Left Image + Right Info */}
                     <div className="flex gap-4 items-start">
@@ -1664,7 +1664,7 @@ function SelectVehicleContent() {
                         <div>
                           <h4
                             onClick={() => setSelectedVehicleForDetail(activeCar)}
-                            className="font-bold text-[#0082fe] text-sm sm:text-base leading-tight line-clamp-2 hover:underline cursor-pointer"
+                            className="font-bold text-[#003c80] text-sm sm:text-base leading-tight line-clamp-2 hover:underline cursor-pointer"
                           >
                             {activeCar.title}
                           </h4>
@@ -1698,8 +1698,8 @@ function SelectVehicleContent() {
                                   onClick={() => setSelectedFuelByCar((prev) => ({ ...prev, [car.id]: f }))}
                                   className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all inline-flex items-center gap-1 cursor-pointer ${
                                     isSelected
-                                      ? "bg-[#0082fe] text-white border-[#0082fe] shadow-xs"
-                                      : "bg-slate-50 text-slate-700 border-slate-200 hover:border-[#0082fe]/60 hover:text-[#0082fe]"
+                                      ? "bg-[#003c80] text-white border-[#003c80] shadow-xs"
+                                      : "bg-slate-50 text-slate-700 border-slate-200 hover:border-[#003c80]/60 hover:text-[#003c80]"
                                   }`}
                                 >
                                   <Fuel className={`w-3 h-3 ${isSelected ? "text-white" : "text-slate-400"}`} />
@@ -1722,7 +1722,7 @@ function SelectVehicleContent() {
                               </span>
                             </div>
                           )}
-                          <div className="text-lg sm:text-2xl font-black text-[#0082fe] leading-tight">
+                          <div className="text-lg sm:text-2xl font-black text-[#003c80] leading-tight">
                             ₹{(activeCar.pricing?.displayFare || activeCar.pricing?.baseFare || activeCar.dailyPrice).toLocaleString()}
                           </div>
                           {isAirportBooking ? (
@@ -1736,7 +1736,7 @@ function SelectVehicleContent() {
                           )}
                           {isLocalBooking ? (
                             <p className="text-[10px] sm:text-[11px] font-bold text-slate-700 leading-tight mt-0.5">
-                              Included: <strong className="text-[#0082fe]">{packageLabel}</strong> • Extra: ₹{parseFloat(activeCar.extraKmRate || activeCar.perKmRate || 14).toFixed(0)}/km
+                              Included: <strong className="text-[#003c80]">{packageLabel}</strong> • Extra: ₹{parseFloat(activeCar.extraKmRate || activeCar.perKmRate || 14).toFixed(0)}/km
                             </p>
                           ) : isAirportBooking ? (
                             <p className="text-[10px] sm:text-[11px] font-medium text-slate-600 leading-tight mt-0.5">
@@ -1757,7 +1757,7 @@ function SelectVehicleContent() {
                     <div className="pt-2.5 mt-2.5 border-t border-slate-100 flex items-center justify-end">
                       <button
                         onClick={() => handleCarSelect(activeCar)}
-                        className="w-full sm:w-auto px-5 py-2 text-xs sm:text-sm font-bold text-white bg-[#0082fe] hover:bg-[#006ed6] rounded-xl shadow-2xs transition flex items-center justify-center gap-1 cursor-pointer"
+                        className="w-full sm:w-auto px-5 py-2 text-xs sm:text-sm font-bold text-white bg-[#003c80] hover:bg-[#01284f] rounded-xl shadow-2xs transition flex items-center justify-center gap-1 cursor-pointer"
                       >
                         {t("book_now") || "Book Now"}
                       </button>
@@ -1778,7 +1778,7 @@ function SelectVehicleContent() {
                   <div
                     key={car.id}
                     style={{ animationDelay: `${Math.min(idx * 40, 400)}ms` }}
-                    className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 hover:border-[#0082fe] hover:shadow-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-5 group animate-vehicle-card"
+                    className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 hover:border-[#003c80] hover:shadow-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-5 group animate-vehicle-card"
                   >
                     <div className="flex items-center gap-4 flex-1">
                       <div
@@ -1799,7 +1799,7 @@ function SelectVehicleContent() {
                         <div className="flex items-center gap-2 flex-wrap">
                           <h4
                             onClick={() => setSelectedVehicleForDetail(activeCar)}
-                            className="font-bold text-[#0082fe] text-base hover:underline cursor-pointer"
+                            className="font-bold text-[#003c80] text-base hover:underline cursor-pointer"
                           >
                             {activeCar.title}
                           </h4>
@@ -1827,8 +1827,8 @@ function SelectVehicleContent() {
                                   onClick={() => setSelectedFuelByCar((prev) => ({ ...prev, [car.id]: f }))}
                                   className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all inline-flex items-center gap-1 cursor-pointer ${
                                     isSelected
-                                      ? "bg-[#0082fe] text-white border-[#0082fe] shadow-xs"
-                                      : "bg-slate-50 text-slate-700 border-slate-200 hover:border-[#0082fe]/60 hover:text-[#0082fe]"
+                                      ? "bg-[#003c80] text-white border-[#003c80] shadow-xs"
+                                      : "bg-slate-50 text-slate-700 border-slate-200 hover:border-[#003c80]/60 hover:text-[#003c80]"
                                   }`}
                                 >
                                   <Fuel className={`w-3 h-3 ${isSelected ? "text-white" : "text-slate-400"}`} />
@@ -1854,7 +1854,7 @@ function SelectVehicleContent() {
                             </span>
                           </div>
                         )}
-                        <div className="text-2xl sm:text-3xl font-black text-[#0082fe] leading-tight">
+                        <div className="text-2xl sm:text-3xl font-black text-[#003c80] leading-tight">
                           ₹{(activeCar.pricing?.displayFare || activeCar.pricing?.baseFare || activeCar.dailyPrice).toLocaleString()}
                         </div>
                         {isAirportBooking ? (
@@ -1868,7 +1868,7 @@ function SelectVehicleContent() {
                         )}
                         {isLocalBooking ? (
                           <p className="text-[11px] font-bold text-slate-700">
-                            Included: <strong className="text-[#0082fe]">{packageLabel}</strong> • Extra: ₹{parseFloat(activeCar.extraKmRate || activeCar.perKmRate || 14).toFixed(0)}/km
+                            Included: <strong className="text-[#003c80]">{packageLabel}</strong> • Extra: ₹{parseFloat(activeCar.extraKmRate || activeCar.perKmRate || 14).toFixed(0)}/km
                           </p>
                         ) : isAirportBooking ? (
                           <p className="text-[11px] font-medium text-slate-600">
@@ -1884,7 +1884,7 @@ function SelectVehicleContent() {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleCarSelect(activeCar)}
-                          className="px-5 py-2 text-xs font-bold text-white bg-[#0082fe] hover:bg-[#006ed6] rounded-lg shadow-2xs transition cursor-pointer"
+                          className="px-5 py-2 text-xs font-bold text-white bg-[#003c80] hover:bg-[#01284f] rounded-lg shadow-2xs transition cursor-pointer"
                         >
                           {t("book_now") || "Book Now"}
                         </button>
@@ -1940,7 +1940,7 @@ function SelectVehicleContent() {
           <div className="relative w-full max-w-md bg-white h-full max-h-screen flex flex-col shadow-2xl z-10 animate-in slide-in-from-right duration-200">
             <div className="flex items-center justify-between p-4 px-5 border-b border-slate-200 bg-white">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#0082fe] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#003c80] flex items-center justify-center">
                   <SlidersHorizontal className="w-4 h-4" />
                 </div>
                 <div>
@@ -1958,7 +1958,7 @@ function SelectVehicleContent() {
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="text-xs font-bold text-[#0082fe] hover:text-[#006ed6] hover:underline px-2 py-1 cursor-pointer"
+                    className="text-xs font-bold text-[#003c80] hover:text-[#01284f] hover:underline px-2 py-1 cursor-pointer"
                   >
                     Reset
                   </button>
@@ -1989,10 +1989,10 @@ function SelectVehicleContent() {
               <button
                 type="button"
                 onClick={() => setIsMobileFilterOpen(false)}
-                className="flex-2 py-3 px-4 rounded-xl bg-[#0082fe] hover:bg-[#006ed6] active:scale-98 text-white font-black text-xs transition cursor-pointer text-center shadow-md flex items-center justify-center gap-2"
+                className="flex-2 py-3 px-4 rounded-xl bg-[#003c80] hover:bg-[#01284f] active:scale-98 text-white font-black text-xs transition cursor-pointer text-center shadow-md flex items-center justify-center gap-2"
               >
                 <span>Apply Filters</span>
-                <span className="bg-[#006ed6]/80 px-2 py-0.5 rounded-full text-[11px]">
+                <span className="bg-[#01284f]/80 px-2 py-0.5 rounded-full text-[11px]">
                   {filteredVehicles.length}
                 </span>
               </button>

@@ -165,7 +165,7 @@ export default function PublicBookingPaymentPage() {
           name: booking.passengerName || "",
           contact: booking.passengerPhone || "",
         },
-        theme: { color: "#0082fe" },
+        theme: { color: "#003c80" },
         handler: async function (response) {
           try {
             await customerApi.verifyPublicRazorpayPayment({
@@ -214,7 +214,7 @@ export default function PublicBookingPaymentPage() {
           <p className="text-xs text-slate-500">{error || "Could not retrieve booking details."}</p>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#ff850d] hover:bg-[#e67300] text-white rounded-xl text-xs font-bold transition"
           >
             <ArrowLeft className="w-4 h-4" /> Go to Grab Rentals Home
           </Link>
@@ -399,7 +399,7 @@ export default function PublicBookingPaymentPage() {
               </div>
             ) : upiConfig?.paymentGatewayMode === "RAZORPAY" ? (
               <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs space-y-4 text-center">
-                <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#0082fe] flex items-center justify-center mx-auto">
+                <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#003c80] flex items-center justify-center mx-auto">
                   <ShieldCheck className="w-6 h-6" />
                 </div>
                 <div className="space-y-1">
@@ -423,7 +423,7 @@ export default function PublicBookingPaymentPage() {
                   type="button"
                   disabled={razorpayLoading}
                   onClick={handleRazorpayPay}
-                  className="w-full py-3.5 px-5 rounded-2xl bg-[#0082fe] hover:bg-[#006ed6] disabled:opacity-60 text-white font-black text-sm shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full py-3.5 px-5 rounded-2xl bg-[#003c80] hover:bg-[#01284f] disabled:opacity-60 text-white font-black text-sm shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
                   {razorpayLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
                   {razorpayLoading ? "Opening Razorpay..." : `Pay ₹${payableAmount.toLocaleString("en-IN")} Online`}
@@ -546,7 +546,7 @@ export default function PublicBookingPaymentPage() {
                       <button
                         type="submit"
                         disabled={submittingProof || !utrNumber.trim()}
-                        className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-bold rounded-xl text-xs transition cursor-pointer flex items-center justify-center gap-1.5"
+                        className="w-full py-2.5 bg-[#ff850d] hover:bg-[#e67300] disabled:opacity-50 text-white font-bold rounded-xl text-xs transition cursor-pointer flex items-center justify-center gap-1.5"
                       >
                         {submittingProof ? (
                           <>

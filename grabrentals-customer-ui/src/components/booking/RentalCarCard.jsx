@@ -112,7 +112,7 @@ export default function RentalCarCard({ car, onSelect }) {
               </span>
             </h3>
 
-            <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-900 text-white text-[11px] font-bold">
+            <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#ff850d] text-white text-[11px] font-bold">
               <span>{car.rating}</span>
               <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
             </div>

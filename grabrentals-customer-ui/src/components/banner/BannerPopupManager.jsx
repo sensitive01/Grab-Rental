@@ -171,7 +171,7 @@ export default function BannerPopupManager() {
             </h2>
 
             {activeBanner.subtitle && (
-              <p className="text-sm sm:text-base font-bold text-[#0082fe] mt-1.5">
+              <p className="text-sm sm:text-base font-bold text-[#003c80] mt-1.5">
                 {activeBanner.subtitle}
               </p>
             )}
@@ -192,7 +192,7 @@ export default function BannerPopupManager() {
                   </span>
                   <a
                     href={`tel:${activeBanner.helplineNumber.replace(/[^0-9+]/g, '')}`}
-                    className="inline-flex items-center justify-center md:justify-start text-lg sm:text-xl font-black text-slate-900 hover:text-[#0082fe] transition-colors"
+                    className="inline-flex items-center justify-center md:justify-start text-lg sm:text-xl font-black text-slate-900 hover:text-[#003c80] transition-colors"
                   >
                     <span>Ph: {activeBanner.helplineNumber}</span>
                   </a>
@@ -204,7 +204,7 @@ export default function BannerPopupManager() {
             <div className={`grid grid-cols-2 gap-3 ${!activeBanner.helplineNumber ? 'mt-4 pt-4 border-t border-slate-100' : ''}`}>
               <a
                 href={`tel:${(activeBanner.helplineNumber || '+919071100200').replace(/[^0-9+]/g, '')}`}
-                className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#0082fe] hover:bg-blue-600 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer"
+                className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#003c80] hover:bg-blue-600 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer"
               >
                 <Phone className="w-4 h-4" />
                 <span>Call Now</span>

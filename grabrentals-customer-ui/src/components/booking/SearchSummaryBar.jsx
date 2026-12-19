@@ -117,7 +117,7 @@ function SearchSummaryContent({
 
   return (
     <div 
-      className="bg-[#0082fe] text-white border-b border-blue-600 sticky z-40 shadow-sm transform-gpu"
+      className="bg-[#003c80] text-white border-b border-blue-600 sticky z-40 shadow-sm transform-gpu"
       style={{ top: "var(--app-header-height, 93px)" }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
@@ -208,7 +208,7 @@ export default function SearchSummaryBar({
 }) {
   return (
     <Suspense fallback={
-      <div className="bg-[#0082fe] text-white py-6 px-6 text-sm font-bold">
+      <div className="bg-[#003c80] text-white py-6 px-6 text-sm font-bold">
         Loading trip summary...
       </div>
     }>

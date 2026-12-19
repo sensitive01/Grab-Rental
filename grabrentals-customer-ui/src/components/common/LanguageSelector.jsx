@@ -179,7 +179,7 @@ const LanguageSelector = ({ variant = "links", className = "" }) => {
               onClick={() => handleLanguageSelect(lang.code)}
               className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 isActive
-                  ? "bg-[#0082fe] text-white font-black shadow-xs ring-2 ring-[#0082fe]/30"
+                  ? "bg-[#003c80] text-white font-black shadow-xs ring-2 ring-[#003c80]/30"
                   : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
               }`}
               title={lang.name}
@@ -205,7 +205,7 @@ const LanguageSelector = ({ variant = "links", className = "" }) => {
       <select
         value={currentLang}
         onChange={(e) => handleLanguageSelect(e.target.value)}
-        className="text-xs font-bold rounded-lg px-2 py-1 outline-none cursor-pointer transition-all border bg-white text-slate-800 border-slate-200 hover:border-slate-300 shadow-2xs focus:border-[#0082fe] focus:ring-1 focus:ring-[#0082fe]"
+        className="text-xs font-bold rounded-lg px-2 py-1 outline-none cursor-pointer transition-all border bg-white text-slate-800 border-slate-200 hover:border-slate-300 shadow-2xs focus:border-[#003c80] focus:ring-1 focus:ring-[#003c80]"
         aria-label="Select website language"
       >
         {GOOGLE_LANGUAGES.map((lang) => (

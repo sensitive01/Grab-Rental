@@ -14,7 +14,7 @@ export default function MobileFloatingSideTabs() {
         href={vendorUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="group flex flex-col items-center bg-gradient-to-b from-[#0082fe] via-blue-700 to-blue-900 text-white rounded-l-2xl py-3 pl-2.5 pr-1 shadow-2xl border-y border-l border-white/30 active:scale-95 transition-all duration-200"
+        className="group flex flex-col items-center bg-gradient-to-b from-[#003c80] via-blue-700 to-blue-900 text-white rounded-l-2xl py-3 pl-2.5 pr-1 shadow-2xl border-y border-l border-white/30 active:scale-95 transition-all duration-200"
         aria-label="Attach My Cabs - Partner with Grab Rentals"
       >
         <span className="[writing-mode:vertical-rl] rotate-180 text-[10px] sm:text-[10.5px] font-black uppercase tracking-wider whitespace-nowrap my-1">

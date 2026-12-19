@@ -262,7 +262,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between selection:bg-[#0082fe] selection:text-white font-sans">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between selection:bg-[#003c80] selection:text-white font-sans">
       
       {/* Top Brand Bar */}
       <header className="w-full border-b border-slate-200/90 bg-white/95 backdrop-blur-md sticky top-0 z-50 px-3 sm:px-6 lg:px-12 py-2 sm:py-3 flex items-center justify-between shadow-2xs gap-2">
@@ -277,7 +277,7 @@ export default function LoginPage() {
             <span className="notranslate hidden sm:inline-block font-extrabold text-sm sm:text-base tracking-tight text-slate-900 whitespace-nowrap" translate="no">
               GRAB RENTALS
             </span>
-            <span className="hidden md:inline-flex text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[#0082fe]">
+            <span className="hidden md:inline-flex text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[#003c80]">
               Customer Sign In
             </span>
           </div>
@@ -287,7 +287,7 @@ export default function LoginPage() {
           <LanguageSelector variant="dropdown" />
           <Link
             href="/"
-            className="hover:text-[#0082fe] transition-colors flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-100 whitespace-nowrap text-xs font-bold text-slate-700 shrink-0"
+            className="hover:text-[#003c80] transition-colors flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-100 whitespace-nowrap text-xs font-bold text-slate-700 shrink-0"
             title="Back to Home"
           >
             <span className="notranslate" translate="no">←</span>
@@ -331,21 +331,21 @@ export default function LoginPage() {
             </div>
 
             <div className="px-3.5 py-1.5 rounded-full flex items-center gap-1.5 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-xs text-[11px] font-semibold tracking-wide uppercase text-slate-700">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#0082fe]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#003c80]" />
               <span>Police-Cleared Chauffeurs</span>
             </div>
           </div>
 
           {/* Left Center: Core Value Proposition */}
           <div className="relative z-10 my-10 lg:my-auto max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-blue-50 border border-blue-200 mb-6 text-[#0082fe] text-xs font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-blue-50 border border-blue-200 mb-6 text-[#003c80] text-xs font-bold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Reliable & Transparent Travel</span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-tight mb-5">
               Guaranteed Cabs. <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#0082fe] to-blue-700">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#003c80] to-blue-700">
                 Zero Cancellation.
               </span>
             </h1>
@@ -358,11 +358,11 @@ export default function LoginPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-md">
               <div className="bg-white/90 backdrop-blur-md p-4 rounded-xl border border-slate-200/90 shadow-xs hover:border-blue-300 hover:shadow-md transition-all">
                 <div className="flex items-center gap-2 mb-1">
-                  <Star className="w-4 h-4 text-[#0082fe] fill-[#0082fe]" />
+                  <Star className="w-4 h-4 text-[#003c80] fill-[#003c80]" />
                   <span className="font-extrabold text-lg text-slate-900">5,00,000+</span>
                 </div>
                 <div className="text-[11px] font-bold uppercase text-slate-500 tracking-wider">Verified Highway Trips</div>
-                <div className="text-xs text-[#0082fe] mt-1 font-semibold">99.8% On-Time Chauffeur Arrival</div>
+                <div className="text-xs text-[#003c80] mt-1 font-semibold">99.8% On-Time Chauffeur Arrival</div>
               </div>
 
               <div className="bg-white/90 backdrop-blur-md p-4 rounded-xl border border-slate-200/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all">
@@ -378,7 +378,7 @@ export default function LoginPage() {
 
           {/* Left Bottom: Subtle Trust Guarantee */}
           <div className="relative z-10 text-xs text-slate-500 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#0082fe]"></span>
+            <span className="w-2 h-2 rounded-full bg-[#003c80]"></span>
             <span>Backed by Grab Rentals 100% Ride Assurance & On-Time Guarantee.</span>
           </div>
         </section>
@@ -391,7 +391,7 @@ export default function LoginPage() {
             {/* Header / Titles */}
             <div className="mb-6">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#0082fe] bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200">
+                <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#003c80] bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200">
                   {authMode === "pin" ? "PIN Sign In" : (step === "phone" ? "Quick Sign In" : "Verify OTP")}
                 </span>
                 <span className="text-xs text-slate-500 flex items-center gap-1.5 font-medium">
@@ -421,7 +421,7 @@ export default function LoginPage() {
                             setErrorMessage("");
                             setSuccessMessage("");
                           }}
-                          className="text-[#0082fe] hover:text-blue-700 font-bold inline-flex items-center gap-1 ml-1 cursor-pointer"
+                          className="text-[#003c80] hover:text-blue-700 font-bold inline-flex items-center gap-1 ml-1 cursor-pointer"
                         >
                           <Edit3 className="w-3 h-3" /> Change
                         </button>
@@ -453,7 +453,7 @@ export default function LoginPage() {
                     {t("mobile_number")}
                   </label>
                   <div className="relative flex items-center">
-                    <div className="absolute left-3.5 flex items-center gap-1.5 text-xs font-bold text-[#0082fe] pr-3 border-r border-slate-200 select-none">
+                    <div className="absolute left-3.5 flex items-center gap-1.5 text-xs font-bold text-[#003c80] pr-3 border-r border-slate-200 select-none">
                       <Phone className="w-3.5 h-3.5" />
                       <span>+91</span>
                     </div>
@@ -469,7 +469,7 @@ export default function LoginPage() {
                         setPhone(digits);
                       }}
                       placeholder="98765 43210"
-                      className="w-full pl-24 pr-4 py-3.5 bg-slate-50/80 border border-slate-300 rounded-xl text-base font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] focus:bg-white transition-all tracking-wide shadow-2xs"
+                      className="w-full pl-24 pr-4 py-3.5 bg-slate-50/80 border border-slate-300 rounded-xl text-base font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] focus:bg-white transition-all tracking-wide shadow-2xs"
                     />
                   </div>
                 </div>
@@ -486,7 +486,7 @@ export default function LoginPage() {
                         setStep("phone");
                         setErrorMessage("");
                       }}
-                      className="text-xs font-bold text-[#0082fe] hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#003c80] hover:underline cursor-pointer"
                     >
                       Forgot PIN? Use OTP
                     </button>
@@ -494,7 +494,7 @@ export default function LoginPage() {
 
                   <div className="relative flex items-center">
                     <div className="absolute left-3.5 flex items-center text-slate-400">
-                      <Lock className="w-4 h-4 text-[#0082fe]" />
+                      <Lock className="w-4 h-4 text-[#003c80]" />
                     </div>
                     <input
                       type={showPin ? "text" : "password"}
@@ -506,14 +506,14 @@ export default function LoginPage() {
                         setPin(digits);
                       }}
                       placeholder="• • • • • •"
-                      className="w-full pl-11 pr-11 py-3.5 bg-slate-50/80 border border-slate-300 rounded-xl text-center text-xl font-mono font-bold tracking-[0.5em] text-[#0082fe] placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] focus:bg-white transition-all shadow-2xs"
+                      className="w-full pl-11 pr-11 py-3.5 bg-slate-50/80 border border-slate-300 rounded-xl text-center text-xl font-mono font-bold tracking-[0.5em] text-[#003c80] placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] focus:bg-white transition-all shadow-2xs"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPin(!showPin)}
                       className="absolute right-3.5 text-slate-400 hover:text-slate-600 cursor-pointer"
                     >
-                      {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4 text-[#0082fe]" />}
+                      {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4 text-[#003c80]" />}
                     </button>
                   </div>
                 </div>
@@ -523,7 +523,7 @@ export default function LoginPage() {
                   <button
                     type="submit"
                     disabled={isLoading || phone.length < 10 || pin.length !== 6}
-                    className="w-full py-3.5 px-6 rounded-xl bg-[#0082fe] hover:bg-[#0072de] active:scale-[0.99] text-white font-extrabold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 transition-all disabled:opacity-50 cursor-pointer"
+                    className="w-full py-3.5 px-6 rounded-xl bg-[#003c80] hover:bg-[#01284f] active:scale-[0.99] text-white font-extrabold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 transition-all disabled:opacity-50 cursor-pointer"
                   >
                     {isLoading ? (
                       <span>Signing in...</span>
@@ -546,7 +546,7 @@ export default function LoginPage() {
                       setErrorMessage("");
                       setSuccessMessage("");
                     }}
-                    className="text-xs font-bold text-[#0082fe] hover:underline cursor-pointer inline-flex items-center gap-1.5"
+                    className="text-xs font-bold text-[#003c80] hover:underline cursor-pointer inline-flex items-center gap-1.5"
                   >
                     <Phone className="w-3.5 h-3.5" />
                     <span>Sign in with Mobile OTP instead</span>
@@ -568,11 +568,11 @@ export default function LoginPage() {
                 {/* Login as Fleet Owner Button */}
                 <a
                   href={process.env.NEXT_PUBLIC_VENDOR_PORTAL_URL || "https://vendor.grabrentals.in/login"}
-                  className="w-full py-3 px-5 rounded-xl border border-slate-200 hover:border-[#0082fe]/40 bg-slate-50/80 hover:bg-slate-100 text-slate-700 hover:text-[#0082fe] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2.5 transition-all shadow-2xs group cursor-pointer"
+                  className="w-full py-3 px-5 rounded-xl border border-slate-200 hover:border-[#003c80]/40 bg-slate-50/80 hover:bg-slate-100 text-slate-700 hover:text-[#003c80] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2.5 transition-all shadow-2xs group cursor-pointer"
                 >
-                  <Truck className="w-4 h-4 text-[#0082fe] group-hover:scale-110 transition-transform" />
+                  <Truck className="w-4 h-4 text-[#003c80] group-hover:scale-110 transition-transform" />
                   <span>{t("login_as_fleet_owner") || "Login as Fleet Owner"}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0082fe] group-hover:translate-x-1 transition-all" />
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#003c80] group-hover:translate-x-1 transition-all" />
                 </a>
               </form>
             ) : step === "phone" ? (
@@ -584,7 +584,7 @@ export default function LoginPage() {
                   </label>
                   <div className="relative flex items-center">
                     {/* Country Prefix Badge */}
-                    <div className="absolute left-3.5 flex items-center gap-1.5 text-xs font-bold text-[#0082fe] pr-3 border-r border-slate-200 select-none notranslate" translate="no">
+                    <div className="absolute left-3.5 flex items-center gap-1.5 text-xs font-bold text-[#003c80] pr-3 border-r border-slate-200 select-none notranslate" translate="no">
                       <Phone className="w-3.5 h-3.5" />
                       <span>+91</span>
                     </div>
@@ -600,7 +600,7 @@ export default function LoginPage() {
                         setPhone(digits);
                       }}
                       placeholder="98765 43210"
-                      className="w-full pl-24 pr-4 py-3.5 bg-slate-50/80 border border-slate-300 rounded-xl text-base font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] focus:bg-white transition-all tracking-wide shadow-2xs"
+                      className="w-full pl-24 pr-4 py-3.5 bg-slate-50/80 border border-slate-300 rounded-xl text-base font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] focus:bg-white transition-all tracking-wide shadow-2xs"
                     />
                   </div>
                   <p className="text-[11px] text-slate-500">
@@ -613,7 +613,7 @@ export default function LoginPage() {
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full py-3.5 px-6 rounded-xl bg-[#0082fe] hover:bg-[#0072de] active:scale-[0.99] text-white font-extrabold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 transition-all disabled:opacity-50 cursor-pointer"
+                    className="w-full py-3.5 px-6 rounded-xl bg-[#003c80] hover:bg-[#01284f] active:scale-[0.99] text-white font-extrabold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 transition-all disabled:opacity-50 cursor-pointer"
                   >
                     {isLoading ? (
                       <span>Sending OTP...</span>
@@ -635,7 +635,7 @@ export default function LoginPage() {
                       setErrorMessage("");
                       setSuccessMessage("");
                     }}
-                    className="text-xs font-bold text-[#0082fe] hover:underline cursor-pointer inline-flex items-center gap-1.5"
+                    className="text-xs font-bold text-[#003c80] hover:underline cursor-pointer inline-flex items-center gap-1.5"
                   >
                     <Lock className="w-3.5 h-3.5" />
                     <span>Sign in with 6-Digit PIN instead</span>
@@ -657,11 +657,11 @@ export default function LoginPage() {
                 {/* Login as Fleet Owner Button */}
                 <a
                   href={process.env.NEXT_PUBLIC_VENDOR_PORTAL_URL || "https://vendor.grabrentals.in/login"}
-                  className="w-full py-3 px-5 rounded-xl border border-slate-200 hover:border-[#0082fe]/40 bg-slate-50/80 hover:bg-slate-100 text-slate-700 hover:text-[#0082fe] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2.5 transition-all shadow-2xs group cursor-pointer"
+                  className="w-full py-3 px-5 rounded-xl border border-slate-200 hover:border-[#003c80]/40 bg-slate-50/80 hover:bg-slate-100 text-slate-700 hover:text-[#003c80] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2.5 transition-all shadow-2xs group cursor-pointer"
                 >
-                  <Truck className="w-4 h-4 text-[#0082fe] group-hover:scale-110 transition-transform" />
+                  <Truck className="w-4 h-4 text-[#003c80] group-hover:scale-110 transition-transform" />
                   <span>{t("login_as_fleet_owner") || "Login as Fleet Owner"}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0082fe] group-hover:translate-x-1 transition-all" />
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#003c80] group-hover:translate-x-1 transition-all" />
                 </a>
               </form>
             ) : (
@@ -687,7 +687,7 @@ export default function LoginPage() {
                       value={otp}
                       onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ""))}
                       placeholder="• • • • • •"
-                      className="w-full pl-12 pr-4 py-3.5 bg-slate-50/80 border border-slate-300 rounded-xl text-center text-xl font-mono font-bold tracking-[0.5em] text-[#0082fe] placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] focus:bg-white transition-all shadow-2xs"
+                      className="w-full pl-12 pr-4 py-3.5 bg-slate-50/80 border border-slate-300 rounded-xl text-center text-xl font-mono font-bold tracking-[0.5em] text-[#003c80] placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] focus:bg-white transition-all shadow-2xs"
                     />
                   </div>
 
@@ -700,12 +700,12 @@ export default function LoginPage() {
                       className="mt-2.5 p-3 rounded-xl bg-blue-50/80 border border-blue-200 flex items-center justify-between cursor-pointer hover:bg-blue-100/70 transition-all group select-none shadow-2xs"
                     >
                       <div className="flex items-center gap-2 text-xs text-slate-700">
-                        <span className="px-2 py-0.5 rounded bg-blue-100 text-[#0082fe] font-mono font-bold text-[11px] uppercase tracking-wider notranslate" translate="no">
+                        <span className="px-2 py-0.5 rounded bg-blue-100 text-[#003c80] font-mono font-bold text-[11px] uppercase tracking-wider notranslate" translate="no">
                           Test OTP
                         </span>
                         <span>Code: <strong className="text-slate-900 font-mono text-sm tracking-widest">{devOtp}</strong></span>
                       </div>
-                      <span className="text-xs font-bold text-[#0082fe] group-hover:underline">
+                      <span className="text-xs font-bold text-[#003c80] group-hover:underline">
                         Click to Autofill
                       </span>
                     </div>
@@ -717,7 +717,7 @@ export default function LoginPage() {
                       <button
                         type="button"
                         onClick={handleSendOtp}
-                        className="text-[#0082fe] hover:text-blue-700 font-bold flex items-center gap-1.5 cursor-pointer notranslate"
+                        className="text-[#003c80] hover:text-blue-700 font-bold flex items-center gap-1.5 cursor-pointer notranslate"
                         translate="no"
                       >
                         <RotateCcw className="w-3.5 h-3.5" /> {t("resend_otp")}
@@ -749,7 +749,7 @@ export default function LoginPage() {
                   <button
                     type="submit"
                     disabled={isLoading || otp.length !== 6}
-                    className="w-full py-3.5 px-6 rounded-xl bg-[#0082fe] hover:bg-[#0072de] active:scale-[0.99] text-white font-extrabold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 transition-all disabled:opacity-50 cursor-pointer"
+                    className="w-full py-3.5 px-6 rounded-xl bg-[#003c80] hover:bg-[#01284f] active:scale-[0.99] text-white font-extrabold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 transition-all disabled:opacity-50 cursor-pointer"
                   >
                     {isLoading ? (
                       <span>Verifying Code...</span>
@@ -768,14 +768,14 @@ export default function LoginPage() {
             <div className="lg:hidden mt-6 pt-4 border-t border-slate-200 flex items-center justify-around text-[10px] font-bold text-slate-500">
               <span className="flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Guaranteed Cab</span>
               <span>•</span>
-              <span className="flex items-center gap-1"><Star className="w-3.5 h-3.5 text-[#0082fe] fill-[#0082fe]" /> 4.9★ Drivers</span>
+              <span className="flex items-center gap-1"><Star className="w-3.5 h-3.5 text-[#003c80] fill-[#003c80]" /> 4.9★ Drivers</span>
               <span>•</span>
-              <span className="flex items-center gap-1"><Sparkles className="w-3.5 h-3.5 text-[#0082fe]" /> Zero Cancel</span>
+              <span className="flex items-center gap-1"><Sparkles className="w-3.5 h-3.5 text-[#003c80]" /> Zero Cancel</span>
             </div>
 
             {/* Bottom Help Notice */}
             <div className="mt-6 pt-4 border-t border-slate-200 text-center text-[11px] text-slate-500 leading-relaxed">
-              By continuing, you agree to Grab Rentals&apos; <Link href="/terms" className="text-slate-600 hover:text-[#0082fe] underline">Terms of Service</Link> and <Link href="/privacy-policy" className="text-slate-600 hover:text-[#0082fe] underline">Privacy Policy</Link>. Personal details can be updated anytime in Account Settings.
+              By continuing, you agree to Grab Rentals&apos; <Link href="/terms" className="text-slate-600 hover:text-[#003c80] underline">Terms of Service</Link> and <Link href="/privacy-policy" className="text-slate-600 hover:text-[#003c80] underline">Privacy Policy</Link>. Personal details can be updated anytime in Account Settings.
             </div>
 
           </div>
@@ -788,9 +788,9 @@ export default function LoginPage() {
       <footer className="border-t border-slate-200 bg-white py-4 px-6 lg:px-12 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2">
         <div>© 2026 Grab Rentals Global Mobility. All rights reserved.</div>
         <div className="flex items-center gap-4">
-          <Link href="/privacy-policy" className="hover:text-[#0082fe] transition-colors">Privacy Policy</Link>
-          <Link href="/terms" className="hover:text-[#0082fe] transition-colors">Terms of Service</Link>
-          <Link href="/support" className="hover:text-[#0082fe] transition-colors">Customer Support</Link>
+          <Link href="/privacy-policy" className="hover:text-[#003c80] transition-colors">Privacy Policy</Link>
+          <Link href="/terms" className="hover:text-[#003c80] transition-colors">Terms of Service</Link>
+          <Link href="/support" className="hover:text-[#003c80] transition-colors">Customer Support</Link>
         </div>
       </footer>
 

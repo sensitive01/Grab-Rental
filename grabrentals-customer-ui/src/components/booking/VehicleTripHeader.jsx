@@ -61,7 +61,7 @@ export default function VehicleTripHeader({
         style={{ top: "var(--app-header-height, 93px)" }}
       >
         <div className="max-w-7xl mx-auto">
-          <div className="bg-[#0082fe] rounded-b-2xl rounded-t-none sm:rounded-2xl p-2.5 sm:p-4 lg:p-5 shadow-md text-white flex flex-col lg:flex-row lg:items-center justify-between gap-1 sm:gap-2 lg:gap-4">
+          <div className="bg-[#003c80] rounded-b-2xl rounded-t-none sm:rounded-2xl p-2.5 sm:p-4 lg:p-5 shadow-md text-white flex flex-col lg:flex-row lg:items-center justify-between gap-1 sm:gap-2 lg:gap-4">
           
           {/* Top Row / Left Column: Route Title & Modify Button on Mobile/Tablet */}
           <div className="min-w-0 flex-1">
@@ -74,9 +74,9 @@ export default function VehicleTripHeader({
               <button
                 type="button"
                 onClick={onModifyClick}
-                className="lg:hidden px-2.5 py-1 rounded-xl bg-white hover:bg-blue-50 text-[#0082fe] font-extrabold text-[11px] sm:text-xs transition-all flex items-center gap-1 shrink-0 cursor-pointer shadow-xs active:scale-95"
+                className="lg:hidden px-2.5 py-1 rounded-xl bg-white hover:bg-blue-50 text-[#003c80] font-extrabold text-[11px] sm:text-xs transition-all flex items-center gap-1 shrink-0 cursor-pointer shadow-xs active:scale-95"
               >
-                <Edit3 className="w-3 h-3 text-[#0082fe]" />
+                <Edit3 className="w-3 h-3 text-[#003c80]" />
                 <span>{t("modify_search") || t("modify_trip") || "Modify Search"}</span>
               </button>
             </div>
@@ -145,9 +145,9 @@ export default function VehicleTripHeader({
             <button
               type="button"
               onClick={onModifyClick}
-              className="hidden lg:flex px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-[#0082fe] font-extrabold text-xs transition-all items-center gap-1.5 cursor-pointer shadow-sm ml-2 xl:ml-3 shrink-0 active:scale-95"
+              className="hidden lg:flex px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-[#003c80] font-extrabold text-xs transition-all items-center gap-1.5 cursor-pointer shadow-sm ml-2 xl:ml-3 shrink-0 active:scale-95"
             >
-              <Edit3 className="w-3.5 h-3.5 text-[#0082fe]" /> {t("modify_search") || t("modify_trip") || "Modify Search"}
+              <Edit3 className="w-3.5 h-3.5 text-[#003c80]" /> {t("modify_search") || t("modify_trip") || "Modify Search"}
             </button>
           </div>
 

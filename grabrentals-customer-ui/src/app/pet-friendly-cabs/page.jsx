@@ -165,11 +165,11 @@ export default function PetFriendlyCabsPage() {
           {/* Left Column: Terms & Conditions */}
           <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-blue-50 text-[#0082fe] flex items-center justify-center font-bold text-lg shrink-0">
-                <FileText className="w-5 h-5 text-[#0082fe]" />
+              <div className="w-11 h-11 rounded-2xl bg-blue-50 text-[#003c80] flex items-center justify-center font-bold text-lg shrink-0">
+                <FileText className="w-5 h-5 text-[#003c80]" />
               </div>
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#0082fe] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-md">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#003c80] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-md">
                   Policies & Guidelines
                 </span>
                 <h3 className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
@@ -180,7 +180,7 @@ export default function PetFriendlyCabsPage() {
 
             <div className="space-y-3.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex gap-3 items-start">
-                <span className="w-6 h-6 rounded-full bg-blue-100 text-[#0082fe] font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-6 h-6 rounded-full bg-blue-100 text-[#003c80] font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
                   1
                 </span>
                 <div>
@@ -192,7 +192,7 @@ export default function PetFriendlyCabsPage() {
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex gap-3 items-start">
-                <span className="w-6 h-6 rounded-full bg-blue-100 text-[#0082fe] font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-6 h-6 rounded-full bg-blue-100 text-[#003c80] font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
                   2
                 </span>
                 <div>
@@ -204,7 +204,7 @@ export default function PetFriendlyCabsPage() {
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex gap-3 items-start">
-                <span className="w-6 h-6 rounded-full bg-blue-100 text-[#0082fe] font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-6 h-6 rounded-full bg-blue-100 text-[#003c80] font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
                   3
                 </span>
                 <div>
@@ -216,7 +216,7 @@ export default function PetFriendlyCabsPage() {
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex gap-3 items-start">
-                <span className="w-6 h-6 rounded-full bg-blue-100 text-[#0082fe] font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-6 h-6 rounded-full bg-blue-100 text-[#003c80] font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
                   4
                 </span>
                 <div>
@@ -228,7 +228,7 @@ export default function PetFriendlyCabsPage() {
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex gap-3 items-start">
-                <span className="w-6 h-6 rounded-full bg-blue-100 text-[#0082fe] font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-6 h-6 rounded-full bg-blue-100 text-[#003c80] font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
                   5
                 </span>
                 <div>
@@ -240,7 +240,7 @@ export default function PetFriendlyCabsPage() {
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex gap-3 items-start">
-                <span className="w-6 h-6 rounded-full bg-blue-100 text-[#0082fe] font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-6 h-6 rounded-full bg-blue-100 text-[#003c80] font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
                   6
                 </span>
                 <div>

@@ -5,43 +5,43 @@
 @theme {
   --font-sans: "Plus Jakarta Sans", "Inter", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Malayalam", sans-serif;
   
-  --color-brand-amber: #0082fe;
-  --color-brand-amber-hover: #006ed6;
-  --color-brand-amber-active: #005bb3;
-  --color-brand-orange: #0082fe;
-  --color-brand-primary: #0082fe;
-  --color-brand-primary-hover: #006ed6;
-  --color-brand-navy: #0F172A;
-  --color-brand-navy-dark: #020617;
+  --color-brand-amber: #003c80;
+  --color-brand-amber-hover: #01284f;
+  --color-brand-amber-active: #01284f;
+  --color-brand-orange: #ff850d;
+  --color-brand-primary: #003c80;
+  --color-brand-primary-hover: #01284f;
+  --color-brand-navy: #ff850d;
+  --color-brand-navy-dark: #e67300;
   --color-brand-emerald: #10B981;
   --color-brand-emerald-dark: #059669;
   --color-brand-sky: #38BDF8;
   --color-brand-sky-dark: #0284C7;
 
-  /* Global Amber & Orange theme override to Brand Electric Blue #0082fe */
-  --color-amber-50: #f0f7ff;
-  --color-amber-100: #e0effe;
-  --color-amber-200: #bae0fd;
-  --color-amber-300: #7cc5fb;
-  --color-amber-400: #36a4f9;
-  --color-amber-500: #0082fe;
-  --color-amber-600: #006ed6;
-  --color-amber-700: #005bb3;
-  --color-amber-800: #044b91;
-  --color-amber-900: #0a3f74;
-  --color-amber-950: #07274a;
+  /* Global Amber & Orange theme override to Logo Blue #003c80 & Logo Orange #ff850d */
+  --color-amber-50: #eef4fb;
+  --color-amber-100: #d8e5f6;
+  --color-amber-200: #b2cceb;
+  --color-amber-300: #7da8db;
+  --color-amber-400: #467fc6;
+  --color-amber-500: #003c80;
+  --color-amber-600: #01284f;
+  --color-amber-700: #012244;
+  --color-amber-800: #011b36;
+  --color-amber-900: #011429;
+  --color-amber-950: #000d1c;
 
-  --color-orange-50: #f0f7ff;
-  --color-orange-100: #e0effe;
-  --color-orange-200: #bae0fd;
-  --color-orange-300: #7cc5fb;
-  --color-orange-400: #36a4f9;
-  --color-orange-500: #0082fe;
-  --color-orange-600: #006ed6;
-  --color-orange-700: #005bb3;
-  --color-orange-800: #044b91;
-  --color-orange-900: #0a3f74;
-  --color-orange-950: #07274a;
+  --color-orange-50: #fff5eb;
+  --color-orange-100: #ffe6cc;
+  --color-orange-200: #ffcc99;
+  --color-orange-300: #ffad5c;
+  --color-orange-400: #ff9933;
+  --color-orange-500: #ff850d;
+  --color-orange-600: #e67300;
+  --color-orange-700: #bf5f00;
+  --color-orange-800: #994c00;
+  --color-orange-900: #733900;
+  --color-orange-950: #4d2600;
 }
 
 :root {

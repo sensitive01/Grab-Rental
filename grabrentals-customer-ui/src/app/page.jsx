@@ -161,7 +161,7 @@ export default function Home() {
             {
               stat: "4.9 / 5.0",
               label: t("stat_reviews") || "(10,00,000+ Reviews)",
-              icon: <Star className="text-[#0082fe] fill-[#0082fe] w-5 h-5 sm:w-6 sm:h-6" />,
+              icon: <Star className="text-[#003c80] fill-[#003c80] w-5 h-5 sm:w-6 sm:h-6" />,
               bg: "bg-blue-50"
             },
             {
@@ -175,7 +175,7 @@ export default function Home() {
               <div className={`${item.bg} p-2.5 sm:p-3 rounded-full flex items-center justify-center`}>
                 {item.icon}
               </div>
-              <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{item.stat}</h3>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-[#003c80] tracking-tight">{item.stat}</h3>
               <p className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider">{item.label}</p>
             </div>
           ))}
@@ -185,7 +185,7 @@ export default function Home() {
       {/* 3. Choose Your Travel Class (Vehicle Cards Auto-Scroll Marquee) */}
       <section className="bg-orange-600 py-12 sm:py-20 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center mb-8 sm:mb-10">
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2 sm:mb-3">
+          <h2 className="text-2xl sm:text-3xl font-black text-[#003c80] mb-2 sm:mb-3">
             {t("choose_travel_class") || "Choose Your Travel Class"}
           </h2>
           <p className="text-xs sm:text-sm text-white/90 font-medium max-w-2xl mx-auto">
@@ -209,7 +209,7 @@ export default function Home() {
       <section className="py-12 sm:py-20 bg-slate-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between mb-6 sm:mb-8">
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-[#003c80] tracking-tight">
               {t("popular_outstation_corridors") || "Popular Outstation Corridors"}
             </h2>
             <div className="flex items-center gap-3">
@@ -272,7 +272,7 @@ export default function Home() {
       <section className="py-12 sm:py-20 bg-orange-600">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10 sm:mb-14">
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2">
+            <h2 className="text-2xl sm:text-3xl font-black text-[#003c80] mb-2">
               {t("standard_of_excellence") || "The Standard of Excellence"}
             </h2>
             <p className="text-xs sm:text-sm text-white/90 font-medium max-w-xl mx-auto">
@@ -333,7 +333,7 @@ export default function Home() {
             {/* Left Content (Col 1-5) */}
             <div className="lg:col-span-5 p-6 sm:p-10 flex flex-col justify-between bg-white/70 backdrop-blur-xs">
               <div>
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-2">
+                <h2 className="text-2xl sm:text-3xl font-black text-[#003c80] tracking-tight mb-2">
                   Corporate Travel Solutions
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-600 mb-6 font-medium leading-relaxed">
@@ -407,7 +407,7 @@ export default function Home() {
       <section className="py-12 sm:py-20 bg-orange-600">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10 sm:mb-12">
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2">
+            <h2 className="text-2xl sm:text-3xl font-black text-[#003c80] mb-2">
               What Our Customers Say
             </h2>
             <p className="text-xs sm:text-sm text-white font-medium">
@@ -479,7 +479,7 @@ export default function Home() {
       <section className="py-12 sm:py-20 bg-slate-50 border-t border-slate-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-[#003c80] tracking-tight">
               Frequently Asked Questions
             </h2>
             <Link

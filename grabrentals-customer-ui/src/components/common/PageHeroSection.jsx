@@ -14,7 +14,7 @@ export default function PageHeroSection({
   defaultImages = ["/images/customer-hero-banner.png"],
   badgeIcon,
   accentColorClass = "text-brand-orange",
-  badgeClass = "bg-[#0082fe] border border-blue-400/40 text-white",
+  badgeClass = "bg-[#003c80] border border-blue-400/40 text-white",
   children,
   autoSlideIntervalMs = 4500,
   hasFloatingWidget = false,
@@ -106,7 +106,7 @@ export default function PageHeroSection({
 
   return (
     <section
-      className={`text-white px-3 sm:px-4 lg:px-8 relative overflow-hidden flex flex-col items-center bg-slate-900 select-none ${
+      className={`text-white px-3 sm:px-4 lg:px-8 relative overflow-hidden flex flex-col items-center bg-[#ff850d] select-none ${
         hasFloatingWidget
           ? "pt-2.5 sm:pt-3 md:pt-3 pb-[120px] sm:pb-[170px] md:pb-[220px] lg:pb-[290px]"
           : "pt-4 sm:pt-6 md:pt-8 pb-10 sm:pb-12 md:pb-14 lg:pb-16"

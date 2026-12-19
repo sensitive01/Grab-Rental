@@ -55,7 +55,7 @@ export default function LanguageLoadingOverlay() {
 
         {/* Circular Spinner */}
         <div className="relative w-10 h-10 mb-4">
-          <div className="w-10 h-10 rounded-full border-3 border-blue-100 border-t-[#0082fe] animate-spin" />
+          <div className="w-10 h-10 rounded-full border-3 border-blue-100 border-t-[#003c80] animate-spin" />
         </div>
 
         {/* Title */}

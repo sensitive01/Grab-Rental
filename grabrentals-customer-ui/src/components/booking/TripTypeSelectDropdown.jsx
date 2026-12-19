@@ -118,10 +118,10 @@ export default function TripTypeSelectDropdown({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between gap-2 pl-3 sm:pl-3.5 pr-3 py-2 sm:py-2.5 bg-slate-50 hover:bg-slate-100/90 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-900 transition-all shadow-2xs cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe]"
+        className="w-full flex items-center justify-between gap-2 pl-3 sm:pl-3.5 pr-3 py-2 sm:py-2.5 bg-slate-50 hover:bg-slate-100/90 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-900 transition-all shadow-2xs cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80]"
       >
         <div className="flex items-center gap-2 min-w-0">
-          <IconComponent className="w-4 h-4 text-[#0082fe] shrink-0" />
+          <IconComponent className="w-4 h-4 text-[#003c80] shrink-0" />
           <span className="truncate text-left text-xs sm:text-sm font-bold text-slate-900">
             {selectedOption.name}
           </span>
@@ -133,7 +133,7 @@ export default function TripTypeSelectDropdown({
         </div>
         <ChevronDown
           className={`w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ${
-            isOpen ? "rotate-180 text-[#0082fe]" : ""
+            isOpen ? "rotate-180 text-[#003c80]" : ""
           }`}
         />
       </button>
@@ -154,18 +154,18 @@ export default function TripTypeSelectDropdown({
                 onClick={() => handleSelect(item)}
                 className={`w-full flex items-center justify-between px-3 py-2 text-xs font-semibold transition-colors cursor-pointer text-left ${
                   isSelected
-                    ? "bg-blue-50/80 text-[#0082fe] font-bold"
+                    ? "bg-blue-50/80 text-[#003c80] font-bold"
                     : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
                 <div className="flex items-start gap-2.5 min-w-0">
-                  <ItemIcon className={`w-4 h-4 mt-0.5 shrink-0 ${isSelected ? "text-[#0082fe]" : "text-slate-400"}`} />
+                  <ItemIcon className={`w-4 h-4 mt-0.5 shrink-0 ${isSelected ? "text-[#003c80]" : "text-slate-400"}`} />
                   <div className="flex flex-col min-w-0">
                     <span className="font-bold text-slate-900 truncate">{item.name}</span>
                     <span className="text-[10.5px] text-slate-500 truncate">{item.desc}</span>
                   </div>
                 </div>
-                {isSelected && <Check className="w-4 h-4 text-[#0082fe] shrink-0 ml-2" />}
+                {isSelected && <Check className="w-4 h-4 text-[#003c80] shrink-0 ml-2" />}
               </button>
             );
           })}

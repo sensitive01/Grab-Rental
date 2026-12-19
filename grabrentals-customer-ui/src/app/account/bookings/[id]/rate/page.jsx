@@ -148,7 +148,7 @@ export default function RateTripPage({ params }) {
           <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
             <Link
               href="/dashboard"
-              className="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-sm text-center"
+              className="w-full py-3 px-4 rounded-xl bg-[#ff850d] hover:bg-[#e67300] text-white text-xs font-bold transition-all shadow-sm text-center"
             >
               Back to My Trips
             </Link>
@@ -203,7 +203,7 @@ export default function RateTripPage({ params }) {
 
           {/* Chauffeur & Car Header */}
           <div className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
-            <div className="w-12 h-12 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center font-black text-lg shadow-2xs shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-[#ff850d] text-amber-400 flex items-center justify-center font-black text-lg shadow-2xs shrink-0">
               {driverInitials}
             </div>
             <div className="space-y-0.5">
@@ -272,7 +272,7 @@ export default function RateTripPage({ params }) {
                     onClick={() => toggleTag(tag)}
                     className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                       isSelected
-                        ? "bg-slate-900 text-white shadow-2xs"
+                        ? "bg-[#ff850d] text-white shadow-2xs"
                         : "bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/80"
                     }`}
                   >
@@ -331,7 +331,7 @@ export default function RateTripPage({ params }) {
           {/* Submit Button */}
           <button
             type="submit"
-            className="w-full py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs sm:text-sm uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 group"
+            className="w-full py-4 rounded-2xl bg-[#ff850d] hover:bg-[#e67300] text-white font-black text-xs sm:text-sm uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 group"
           >
             <span>Submit Review</span>
             <Send className="w-4 h-4 text-amber-400 group-hover:translate-x-1 transition-transform" />

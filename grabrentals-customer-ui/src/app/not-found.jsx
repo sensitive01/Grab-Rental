@@ -51,14 +51,14 @@ export default function NotFound() {
       <div className="max-w-3xl w-full text-center space-y-8">
         
         {/* Animated Badge & Icon */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[#0082fe] text-xs font-bold tracking-wider uppercase shadow-xs">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[#003c80] text-xs font-bold tracking-wider uppercase shadow-xs">
           <Compass className="w-4 h-4 animate-spin" style={{ animationDuration: "12s" }} />
           <span>Route Not Found</span>
         </div>
 
         {/* 404 Headline */}
         <div className="space-y-2">
-          <h1 className="text-7xl sm:text-9xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-[#0082fe] to-sky-500 drop-shadow-xs select-none">
+          <h1 className="text-7xl sm:text-9xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-[#003c80] to-sky-500 drop-shadow-xs select-none">
             404
           </h1>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -127,7 +127,7 @@ export default function NotFound() {
 
         {/* 24/7 Helpline Card */}
         <div className="pt-2">
-          <div className="p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md max-w-xl mx-auto">
+          <div className="p-4 rounded-2xl bg-[#ff850d] text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md max-w-xl mx-auto">
             <div className="flex items-center gap-3 text-left">
               <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-sky-400 shrink-0">
                 <LifeBuoy className="w-5 h-5" />

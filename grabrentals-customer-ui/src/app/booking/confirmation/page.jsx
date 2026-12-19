@@ -398,7 +398,7 @@ function BookingConfirmationContent() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
           <Link
             href={`/account/bookings/${encodeURIComponent(bookingRef)}`}
-            className="flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-xs"
+            className="flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-[#ff850d] hover:bg-[#e67300] text-white text-xs font-bold transition-all shadow-xs"
           >
             <span>Track Trip & Live Status</span>
             <ArrowRight className="w-4 h-4 text-amber-400" />

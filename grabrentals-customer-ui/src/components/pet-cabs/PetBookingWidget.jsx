@@ -484,20 +484,20 @@ export default function PetBookingWidget() {
     <div className="w-full max-w-5xl mx-auto bg-white rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden text-slate-800">
 
       {/* 1. Header Banner & Trip Mode Dropdown */}
-      <div className="bg-slate-900 text-white p-4 sm:px-6 sm:py-5 border-b border-slate-800">
+      <div className="bg-[#003c80] text-white p-4 sm:px-6 sm:py-5 border-b border-[#01284f]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-lg shrink-0">
+            <span className="w-10 h-10 rounded-2xl bg-white/15 text-white flex items-center justify-center font-bold text-lg shrink-0">
               🐶
             </span>
             <div>
               <h3 className="text-base sm:text-lg font-black tracking-tight text-white flex items-center gap-2">
                 <span>Book Pet Friendly Cab</span>
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-400/30">
+                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-[#ff850d] text-white border border-[#ff850d]">
                   Zero Refusal
                 </span>
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-blue-100">
                 Verified animal-friendly chauffeurs & sanitized AC cabs for your journey
               </p>
             </div>
@@ -505,22 +505,22 @@ export default function PetBookingWidget() {
 
           {/* Trip Mode Dropdown */}
           <div className="w-full sm:w-auto sm:min-w-[220px]">
-            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+            <label className="block text-[10px] font-bold text-blue-100 uppercase tracking-wider mb-1">
               Select Trip Type
             </label>
             <div className="relative">
               <select
                 value={tripMode}
                 onChange={(e) => setTripMode(e.target.value)}
-                className="w-full pl-3.5 pr-9 py-2.5 bg-slate-800 hover:bg-slate-700/80 border border-slate-700 focus:border-[#0082fe] focus:ring-2 focus:ring-[#0082fe]/20 rounded-xl text-xs sm:text-sm font-bold text-white outline-none cursor-pointer appearance-none transition-all shadow-sm"
+                className="w-full pl-3.5 pr-9 py-2.5 bg-white/10 hover:bg-white/20 border border-white/25 focus:border-[#ff850d] focus:ring-2 focus:ring-[#ff850d]/30 rounded-xl text-xs sm:text-sm font-bold text-white outline-none cursor-pointer appearance-none transition-all shadow-sm"
               >
-                <option value="one-way">One Way</option>
-                <option value="round-trip">Round Trip</option>
-                <option value="multicity">Multicity Tour</option>
-                <option value="local">Hourly / Local</option>
-                <option value="airport">Airport Transfer</option>
+                <option value="one-way" className="text-slate-900 bg-white">One Way</option>
+                <option value="round-trip" className="text-slate-900 bg-white">Round Trip</option>
+                <option value="multicity" className="text-slate-900 bg-white">Multicity Tour</option>
+                <option value="local" className="text-slate-900 bg-white">Hourly / Local</option>
+                <option value="airport" className="text-slate-900 bg-white">Airport Transfer</option>
               </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-blue-100">
                 <ChevronDown className="w-4 h-4" />
               </div>
             </div>
@@ -562,7 +562,7 @@ export default function PetBookingWidget() {
               {/* Pickup Location */}
               <div className="flex-1 min-w-0 w-full">
                 <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-[#0082fe]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#003c80]" />
                   <span>Pickup City / Area</span>
                 </label>
                 <CityAutocompleteInput
@@ -590,7 +590,7 @@ export default function PetBookingWidget() {
                   type="button"
                   onClick={handleSwapCities}
                   title="Swap Locations"
-                  className="w-9 h-9 rounded-full border border-slate-200 hover:border-[#0082fe] hover:bg-blue-50 text-slate-400 hover:text-[#0082fe] flex items-center justify-center transition-all cursor-pointer shadow-xs group"
+                  className="w-9 h-9 rounded-full border border-slate-200 hover:border-[#003c80] hover:bg-blue-50 text-slate-400 hover:text-[#003c80] flex items-center justify-center transition-all cursor-pointer shadow-xs group"
                 >
                   <ArrowLeftRight className="w-4 h-4 group-hover:scale-110 transition-transform" />
                 </button>
@@ -624,18 +624,18 @@ export default function PetBookingWidget() {
               {/* Pickup Date */}
               <div className="w-full lg:w-48 shrink-0">
                 <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-[#0082fe]" />
+                  <Calendar className="w-3.5 h-3.5 text-[#003c80]" />
                   <span>Pickup Date</span>
                 </label>
                 <div className="relative group min-w-0 w-full">
-                  <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0082fe] w-4 h-4 pointer-events-none shrink-0" />
+                  <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#003c80] w-4 h-4 pointer-events-none shrink-0" />
                   <input
                     type="date"
                     min={minDateStr}
                     value={pickupDate}
                     suppressHydrationWarning
                     onChange={(e) => handlePickupDateChange(e.target.value)}
-                    className="w-full min-w-0 block pl-10 pr-3 h-[44px] sm:h-[48px] py-2.5 sm:py-3.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] transition-all shadow-2xs cursor-pointer box-border"
+                    className="w-full min-w-0 block pl-10 pr-3 h-[44px] sm:h-[48px] py-2.5 sm:py-3.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] transition-all shadow-2xs cursor-pointer box-border"
                   />
                 </div>
               </div>
@@ -661,7 +661,7 @@ export default function PetBookingWidget() {
               {/* Pickup Location */}
               <div className="md:col-span-5">
                 <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-[#0082fe]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#003c80]" />
                   <span>Pickup City / Area</span>
                 </label>
                 <CityAutocompleteInput
@@ -689,7 +689,7 @@ export default function PetBookingWidget() {
                   type="button"
                   onClick={handleSwapCities}
                   title="Swap Locations"
-                  className="w-9 h-9 rounded-full border border-slate-200 hover:border-[#0082fe] hover:bg-blue-50 text-slate-400 hover:text-[#0082fe] flex items-center justify-center transition-all cursor-pointer shadow-xs group"
+                  className="w-9 h-9 rounded-full border border-slate-200 hover:border-[#003c80] hover:bg-blue-50 text-slate-400 hover:text-[#003c80] flex items-center justify-center transition-all cursor-pointer shadow-xs group"
                 >
                   <ArrowLeftRight className="w-4 h-4 group-hover:scale-110 transition-transform" />
                 </button>
@@ -727,7 +727,7 @@ export default function PetBookingWidget() {
             <div className="grid grid-cols-1 md:grid-cols-11 gap-3 sm:gap-4 items-center">
               <div className="md:col-span-5">
                 <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-[#0082fe]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#003c80]" />
                   <span>Starting City / Area</span>
                 </label>
                 <CityAutocompleteInput
@@ -787,7 +787,7 @@ export default function PetBookingWidget() {
               {/* Pickup Location */}
               <div className="flex-1 min-w-0 w-full">
                 <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-[#0082fe]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#003c80]" />
                   <span>Pickup City / Area</span>
                 </label>
                 <CityAutocompleteInput
@@ -835,18 +835,18 @@ export default function PetBookingWidget() {
               {/* Pickup Date */}
               <div className="w-full lg:w-48 shrink-0">
                 <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-[#0082fe]" />
+                  <Calendar className="w-3.5 h-3.5 text-[#003c80]" />
                   <span>Pickup Date</span>
                 </label>
                 <div className="relative group min-w-0 w-full">
-                  <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0082fe] w-4 h-4 pointer-events-none shrink-0" />
+                  <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#003c80] w-4 h-4 pointer-events-none shrink-0" />
                   <input
                     type="date"
                     min={minDateStr}
                     value={pickupDate}
                     suppressHydrationWarning
                     onChange={(e) => handlePickupDateChange(e.target.value)}
-                    className="w-full min-w-0 block pl-10 pr-3 h-[44px] sm:h-[48px] py-2.5 sm:py-3.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] transition-all shadow-2xs cursor-pointer box-border"
+                    className="w-full min-w-0 block pl-10 pr-3 h-[44px] sm:h-[48px] py-2.5 sm:py-3.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] transition-all shadow-2xs cursor-pointer box-border"
                   />
                 </div>
               </div>
@@ -873,7 +873,7 @@ export default function PetBookingWidget() {
                 <>
                   <div className="flex-1 min-w-0 w-full">
                     <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-[#0082fe]" />
+                      <MapPin className="w-3.5 h-3.5 text-[#003c80]" />
                       <span>Pickup Airport</span>
                     </label>
                     <AirportSearchDropdown
@@ -897,7 +897,7 @@ export default function PetBookingWidget() {
                       type="button"
                       onClick={() => setAirportTripType("drop")}
                       title="Switch to Drop to Airport"
-                      className="w-9 h-9 rounded-full border border-slate-200 hover:border-[#0082fe] hover:bg-blue-50 text-slate-400 hover:text-[#0082fe] flex items-center justify-center transition-all cursor-pointer shadow-xs"
+                      className="w-9 h-9 rounded-full border border-slate-200 hover:border-[#003c80] hover:bg-blue-50 text-slate-400 hover:text-[#003c80] flex items-center justify-center transition-all cursor-pointer shadow-xs"
                     >
                       <ArrowLeftRight className="w-4 h-4" />
                     </button>
@@ -930,7 +930,7 @@ export default function PetBookingWidget() {
                 <>
                   <div className="flex-1 min-w-0 w-full">
                     <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-[#0082fe]" />
+                      <MapPin className="w-3.5 h-3.5 text-[#003c80]" />
                       <span>Pickup City / Area</span>
                     </label>
                     <CityAutocompleteInput
@@ -956,7 +956,7 @@ export default function PetBookingWidget() {
                       type="button"
                       onClick={() => setAirportTripType("pickup")}
                       title="Switch to Pickup from Airport"
-                      className="w-9 h-9 rounded-full border border-slate-200 hover:border-[#0082fe] hover:bg-blue-50 text-slate-400 hover:text-[#0082fe] flex items-center justify-center transition-all cursor-pointer shadow-xs"
+                      className="w-9 h-9 rounded-full border border-slate-200 hover:border-[#003c80] hover:bg-blue-50 text-slate-400 hover:text-[#003c80] flex items-center justify-center transition-all cursor-pointer shadow-xs"
                     >
                       <ArrowLeftRight className="w-4 h-4" />
                     </button>
@@ -988,18 +988,18 @@ export default function PetBookingWidget() {
               {/* Pickup Date */}
               <div className="w-full lg:w-48 shrink-0">
                 <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-[#0082fe]" />
+                  <Calendar className="w-3.5 h-3.5 text-[#003c80]" />
                   <span>Pickup Date</span>
                 </label>
                 <div className="relative group min-w-0 w-full">
-                  <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0082fe] w-4 h-4 pointer-events-none shrink-0" />
+                  <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#003c80] w-4 h-4 pointer-events-none shrink-0" />
                   <input
                     type="date"
                     min={minDateStr}
                     value={pickupDate}
                     suppressHydrationWarning
                     onChange={(e) => handlePickupDateChange(e.target.value)}
-                    className="w-full min-w-0 block pl-10 pr-3 h-[44px] sm:h-[48px] py-2.5 sm:py-3.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] transition-all shadow-2xs cursor-pointer box-border"
+                    className="w-full min-w-0 block pl-10 pr-3 h-[44px] sm:h-[48px] py-2.5 sm:py-3.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] transition-all shadow-2xs cursor-pointer box-border"
                   />
                 </div>
               </div>
@@ -1063,18 +1063,18 @@ export default function PetBookingWidget() {
             {/* Pickup Date */}
             <div className="min-w-0">
               <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-[#0082fe]" />
+                <Calendar className="w-3.5 h-3.5 text-[#003c80]" />
                 <span>Pickup Date</span>
               </label>
               <div className="relative group min-w-0 w-full">
-                <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0082fe] w-4 h-4 pointer-events-none shrink-0" />
+                <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#003c80] w-4 h-4 pointer-events-none shrink-0" />
                 <input
                   type="date"
                   min={minDateStr}
                   value={pickupDate}
                   suppressHydrationWarning
                   onChange={(e) => handlePickupDateChange(e.target.value)}
-                  className="w-full min-w-0 block pl-10 pr-3 h-[44px] sm:h-[48px] py-2.5 sm:py-3.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] transition-all shadow-2xs cursor-pointer box-border"
+                  className="w-full min-w-0 block pl-10 pr-3 h-[44px] sm:h-[48px] py-2.5 sm:py-3.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] transition-all shadow-2xs cursor-pointer box-border"
                 />
               </div>
             </div>
@@ -1112,7 +1112,7 @@ export default function PetBookingWidget() {
                   className={`w-full min-w-0 block pl-10 pr-3 h-[44px] sm:h-[48px] py-2.5 sm:py-3.5 rounded-xl text-xs sm:text-sm font-bold text-slate-900 focus:outline-none transition-all shadow-2xs cursor-pointer box-border ${
                     validationErrors.returnDate
                       ? "border-2 border-rose-500 bg-rose-50/25 ring-2 ring-rose-200/60"
-                      : "bg-slate-50 hover:bg-slate-100/80 border border-slate-200 focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe]"
+                      : "bg-slate-50 hover:bg-slate-100/80 border border-slate-200 focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80]"
                   }`}
                 />
               </div>
@@ -1236,7 +1236,7 @@ export default function PetBookingWidget() {
           <button
             type="button"
             onClick={handleExploreClick}
-            className="w-full py-4 bg-[#0082fe] hover:bg-[#006ed6] text-white rounded-2xl font-black text-sm uppercase tracking-wide transition-all shadow-lg shadow-[#0082fe]/30 active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-4 bg-[#003c80] hover:bg-[#01284f] text-white rounded-2xl font-black text-sm uppercase tracking-wide transition-all shadow-lg shadow-[#003c80]/30 active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>Explore Pet-Friendly Cabs</span>
             <ArrowRight className="w-4 h-4" />

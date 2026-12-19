@@ -400,7 +400,7 @@ export default function TripDetailsTrackingPage({ params }) {
           <p className="text-xs text-slate-500">{error || `Reference ${bookingId} not found in your account.`}</p>
           <Link
             href="/dashboard"
-            className="inline-block py-2.5 px-6 rounded-xl bg-slate-900 text-white font-bold text-xs uppercase tracking-wider"
+            className="inline-block py-2.5 px-6 rounded-xl bg-[#ff850d] text-white font-bold text-xs uppercase tracking-wider"
           >
             Back to My Bookings
           </Link>
@@ -606,7 +606,7 @@ export default function TripDetailsTrackingPage({ params }) {
                   <div key={s.stepNum} className="flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2">
                     <div className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs shrink-0 transition-all ${
                       isCurrent
-                        ? "bg-[#0082fe] text-white ring-4 ring-blue-100 shadow-sm animate-pulse"
+                        ? "bg-[#003c80] text-white ring-4 ring-blue-100 shadow-sm animate-pulse"
                         : isDone
                         ? "bg-emerald-600 text-white" 
                         : "bg-slate-100 text-slate-400 border border-slate-200"
@@ -614,7 +614,7 @@ export default function TripDetailsTrackingPage({ params }) {
                       {isDone ? "✓" : s.stepNum}
                     </div>
                     <div>
-                      <h4 className={`text-xs sm:text-sm font-extrabold ${isCurrent ? "text-[#0082fe]" : "text-slate-900"}`}>
+                      <h4 className={`text-xs sm:text-sm font-extrabold ${isCurrent ? "text-[#003c80]" : "text-slate-900"}`}>
                         {s.label}
                       </h4>
                       <p className="text-[10px] text-slate-400">{s.desc}</p>

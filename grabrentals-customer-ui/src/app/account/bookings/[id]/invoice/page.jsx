@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { customerApi } from "@/lib/customerApi";
 import { getTripModeLabel } from "@/lib/tripMode";
+import { printDocumentPdf } from "@/lib/pdfPrint";
 
 const SCENARIO_2_ENABLED = process.env.NEXT_PUBLIC_ENABLE_SCENARIO_2 === "true";
 
@@ -143,6 +144,7 @@ export default function BookingInvoicePage({ params }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeScenario, setActiveScenario] = useState(null);
+  const [printingPdf, setPrintingPdf] = useState(false);
 
   useEffect(() => {
     let isCancelled = false;
@@ -196,9 +198,15 @@ export default function BookingInvoicePage({ params }) {
     };
   }, [bookingId]);
 
-  const handlePrint = () => {
-    if (typeof window !== "undefined") {
-      window.print();
+  const handlePrint = async () => {
+    if (printingPdf || !bookingId) return;
+    setPrintingPdf(true);
+    try {
+      await printDocumentPdf(bookingId, scenario);
+    } catch (err) {
+      console.error("Failed to print backend PDF:", err);
+    } finally {
+      setPrintingPdf(false);
     }
   };
 
@@ -425,7 +433,7 @@ export default function BookingInvoicePage({ params }) {
                 onClick={() => setActiveScenario(1)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                   scenario === 1
-                    ? "bg-slate-900 text-white"
+                    ? "bg-[#ff850d] text-white"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
@@ -459,18 +467,23 @@ export default function BookingInvoicePage({ params }) {
               href={`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"}/api/public/bookings/${bookingId}/document.pdf?scenario=${scenario}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold transition-all shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-all shadow-sm cursor-pointer"
             >
-              <Download className="w-4 h-4 text-slate-950" />
+              <Download className="w-4 h-4 text-white" />
               <span>Download Original PDF</span>
             </a>
 
             <button
               onClick={handlePrint}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-sm cursor-pointer"
+              disabled={printingPdf}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#ff850d] hover:bg-[#e67300] disabled:opacity-60 text-white text-xs font-bold transition-all shadow-sm cursor-pointer disabled:cursor-wait"
             >
-              <Printer className="w-4 h-4 text-amber-400" />
-              <span>Print</span>
+              {printingPdf ? (
+                <Loader2 className="w-4 h-4 text-white animate-spin" />
+              ) : (
+                <Printer className="w-4 h-4 text-white" />
+              )}
+              <span>{printingPdf ? "Preparing PDF..." : "Print"}</span>
             </button>
           </div>
         </div>
@@ -483,7 +496,7 @@ export default function BookingInvoicePage({ params }) {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-2xl font-black tracking-tight text-slate-900">
-                  GRAB<span className="text-[#0082fe]">RENTALS</span>
+                  GRAB<span className="text-[#003c80]">RENTALS</span>
                 </span>
                 <span
                   className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
@@ -566,7 +579,7 @@ export default function BookingInvoicePage({ params }) {
 
           {/* Scenario 3 Odometer Telemetry */}
           {scenario === 3 && (
-            <div className="p-4 rounded-2xl bg-slate-900 text-white space-y-2">
+            <div className="p-4 rounded-2xl bg-[#ff850d] text-white space-y-2">
               <div className="flex items-center justify-between text-xs border-b border-slate-800 pb-2">
                 <span className="font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                   <Gauge className="w-4 h-4 text-amber-400" />

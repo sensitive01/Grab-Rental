@@ -229,7 +229,7 @@ export default function NotificationsPage() {
               onClick={() => setFilter(tab.id)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
                 filter === tab.id
-                  ? "bg-slate-900 text-white shadow-xs"
+                  ? "bg-[#ff850d] text-white shadow-xs"
                   : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
               }`}
             >
@@ -291,7 +291,7 @@ export default function NotificationsPage() {
                   {notif.actionUrl && (
                     <Link
                       href={notif.actionUrl}
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-2xs shrink-0 self-start sm:self-center"
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#ff850d] hover:bg-[#e67300] text-white text-xs font-bold transition-all shadow-2xs shrink-0 self-start sm:self-center"
                     >
                       <span>{notif.actionText}</span>
                       <ChevronRight className="w-3.5 h-3.5 text-amber-400" />

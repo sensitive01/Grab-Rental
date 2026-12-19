@@ -139,7 +139,7 @@ export default function VehicleClassSelector({ onSelect, defaultSelected = null 
               e.stopPropagation();
               router.push(`/book?cab=${fleet.slug}&service=outstation`);
             }}
-            className="w-full mt-0.5 text-center py-1.5 px-2 rounded-lg text-[10.5px] sm:text-[11px] font-black uppercase tracking-wider bg-slate-900 hover:bg-orange-600 text-white transition-colors flex items-center justify-center gap-1 shadow-2xs"
+            className="w-full mt-0.5 text-center py-1.5 px-2 rounded-lg text-[10.5px] sm:text-[11px] font-black uppercase tracking-wider bg-[#ff850d] hover:bg-orange-600 text-white transition-colors flex items-center justify-center gap-1 shadow-2xs"
           >
             <span>Book Now</span>
             <ArrowRight className="w-3 h-3" />

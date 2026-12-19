@@ -183,7 +183,7 @@ export default function CorporatePage() {
 
                       <button 
                         type="submit" 
-                        className="w-full bg-brand-navy hover:bg-brand-navy-dark text-white font-bold py-3 rounded-lg mt-4 transition-colors cursor-pointer"
+                        className="w-full bg-[#ff850d] hover:bg-[#e67300] text-white font-bold py-3 rounded-lg mt-4 transition-colors cursor-pointer"
                       >
                           {t("submit_request") || "Submit Request"}
                       </button>

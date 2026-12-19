@@ -7,7 +7,7 @@ export default function TopNavigation() {
   return (
     <header className="flex flex-col w-full">
       {/* Top Utility Trust Bar */}
-      <div className="bg-brand-navy text-slate-300 text-xs py-2 px-6 hidden md:flex items-center justify-between">
+      <div className="bg-[#ff850d] text-slate-300 text-xs py-2 px-6 hidden md:flex items-center justify-between">
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-brand-emerald" />
@@ -43,8 +43,8 @@ export default function TopNavigation() {
               className="h-10 w-auto object-contain drop-shadow-sm"
             />
             <div className="flex flex-col w-fit">
-              <span className="font-extrabold text-sm tracking-tight text-brand-navy whitespace-nowrap">GRAB RENTALS</span>
-              <span className="flex justify-between w-full text-[7px] text-[#0082fe] font-bold uppercase tracking-wider select-none">
+              <span className="font-extrabold text-sm tracking-tight text-[#003c80] whitespace-nowrap">GRAB RENTALS</span>
+              <span className="flex justify-between w-full text-[7px] text-[#003c80] font-bold uppercase tracking-wider select-none">
                 <span>GRAB</span>
                 <span>COMFORT</span>
                 <span>IN</span>

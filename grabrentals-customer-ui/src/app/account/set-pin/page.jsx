@@ -177,7 +177,7 @@ function SetPinContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between selection:bg-[#0082fe] selection:text-white font-sans">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between selection:bg-[#003c80] selection:text-white font-sans">
       
       {/* Top Navbar */}
       <header className="w-full border-b border-slate-200/90 bg-white/95 backdrop-blur-md sticky top-0 z-50 px-3 sm:px-6 lg:px-12 py-2 sm:py-3 flex items-center justify-between shadow-2xs gap-2">
@@ -192,7 +192,7 @@ function SetPinContent() {
             <span className="notranslate hidden sm:inline-block font-extrabold text-sm sm:text-base tracking-tight text-slate-900 whitespace-nowrap" translate="no">
               GRAB RENTALS
             </span>
-            <span className="hidden md:inline-flex text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[#0082fe]">
+            <span className="hidden md:inline-flex text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[#003c80]">
               Customer Security
             </span>
           </div>
@@ -202,7 +202,7 @@ function SetPinContent() {
           <LanguageSelector variant="dropdown" />
           <Link
             href="/"
-            className="hover:text-[#0082fe] transition-colors flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-100 whitespace-nowrap text-xs font-bold text-slate-700 shrink-0"
+            className="hover:text-[#003c80] transition-colors flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-100 whitespace-nowrap text-xs font-bold text-slate-700 shrink-0"
             title="Back to Home"
           >
             <span className="notranslate" translate="no">←</span>
@@ -218,7 +218,7 @@ function SetPinContent() {
           
           {/* Header */}
           <div className="text-center space-y-2">
-            <div className="w-13 h-13 rounded-2xl bg-blue-50 border border-blue-100 text-[#0082fe] mx-auto flex items-center justify-center shadow-inner">
+            <div className="w-13 h-13 rounded-2xl bg-blue-50 border border-blue-100 text-[#003c80] mx-auto flex items-center justify-center shadow-inner">
               <KeyRound className="w-6 h-6" />
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
@@ -251,7 +251,7 @@ function SetPinContent() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5 text-[#0082fe]" />
+                  <Lock className="w-3.5 h-3.5 text-[#003c80]" />
                   <span>Choose 6-Digit PIN</span>
                 </label>
                 <button
@@ -259,7 +259,7 @@ function SetPinContent() {
                   onClick={() => setShowPin(!showPin)}
                   className="text-[11px] font-bold text-slate-500 hover:text-slate-800 flex items-center gap-1 cursor-pointer"
                 >
-                  {showPin ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5 text-[#0082fe]" />}
+                  {showPin ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5 text-[#003c80]" />}
                   <span>{showPin ? "Hide" : "Show"}</span>
                 </button>
               </div>
@@ -276,7 +276,7 @@ function SetPinContent() {
                     autoFocus={index === 0}
                     onChange={(e) => handlePinChange(index, e.target.value, false)}
                     onKeyDown={(e) => handleKeyDown(index, e, false)}
-                    className="w-11 h-13 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-black rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0082fe] focus:ring-2 focus:ring-blue-100 transition-all text-slate-900"
+                    className="w-11 h-13 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-black rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#003c80] focus:ring-2 focus:ring-blue-100 transition-all text-slate-900"
                   />
                 ))}
               </div>
@@ -316,7 +316,7 @@ function SetPinContent() {
             <button
               type="submit"
               disabled={isLoading || pin.join("").length !== 6 || confirmPin.join("").length !== 6}
-              className="w-full h-12 py-3 px-4 rounded-xl text-xs font-black uppercase tracking-wider text-white transition-all flex items-center justify-center gap-2 shadow-lg active:scale-[0.99] disabled:opacity-50 cursor-pointer bg-gradient-to-r from-blue-600 to-[#0082fe] hover:from-blue-500 hover:to-blue-600 shadow-blue-500/20"
+              className="w-full h-12 py-3 px-4 rounded-xl text-xs font-black uppercase tracking-wider text-white transition-all flex items-center justify-center gap-2 shadow-lg active:scale-[0.99] disabled:opacity-50 cursor-pointer bg-gradient-to-r from-blue-600 to-[#003c80] hover:from-blue-500 hover:to-blue-600 shadow-blue-500/20"
             >
               {isLoading ? (
                 <>

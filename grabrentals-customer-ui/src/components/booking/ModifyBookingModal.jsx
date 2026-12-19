@@ -241,9 +241,9 @@ export default function ModifyBookingModal({ isOpen, onClose, currentTrip, onSav
                   setMapTarget("pickup");
                   setIsMapModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0082fe] hover:text-[#006ed6] hover:underline cursor-pointer group"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#003c80] hover:text-[#01284f] hover:underline cursor-pointer group"
               >
-                <MapPin className="w-3 h-3 text-[#0082fe] group-hover:scale-110 transition-transform" />
+                <MapPin className="w-3 h-3 text-[#003c80] group-hover:scale-110 transition-transform" />
                 <span>Choose on Map</span>
               </button>
             </div>
@@ -329,9 +329,9 @@ export default function ModifyBookingModal({ isOpen, onClose, currentTrip, onSav
                       setMapTarget("drop");
                       setIsMapModalOpen(true);
                     }}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0082fe] hover:text-[#006ed6] hover:underline cursor-pointer group"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#003c80] hover:text-[#01284f] hover:underline cursor-pointer group"
                   >
-                    <MapPin className="w-3 h-3 text-[#0082fe] group-hover:scale-110 transition-transform" />
+                    <MapPin className="w-3 h-3 text-[#003c80] group-hover:scale-110 transition-transform" />
                     <span>Choose on Map</span>
                   </button>
                 </div>

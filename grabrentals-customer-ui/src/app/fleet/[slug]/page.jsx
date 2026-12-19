@@ -383,7 +383,7 @@ export default function FleetDetailPage({ params }) {
                 {/* Instant Book CTA */}
                 <Link
                   href={`/book?cab=${fleet.slug}&service=${selectedService}`}
-                  className="w-full py-4 px-6 rounded-2xl bg-brand-navy hover:bg-slate-800 text-white font-black text-center flex items-center justify-center gap-2 shadow-lg transition-all text-sm uppercase tracking-wider"
+                  className="w-full py-4 px-6 rounded-2xl bg-[#ff850d] hover:bg-[#e67300] text-white font-black text-center flex items-center justify-center gap-2 shadow-lg transition-all text-sm uppercase tracking-wider"
                 >
                   <span>Book {fleet.name} Now</span>
                   <ArrowRight className="w-4 h-4" />

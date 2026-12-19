@@ -127,7 +127,7 @@ export default function PackagesPage() {
         defaultTitle1="Outstation Tourist Packages"
         defaultSubtitle="Multi-day scenic highway expeditions and curated roadtrips — Goa, Ladakh, Ooty, Coorg, and beyond. Fixed all-inclusive fares with seasoned highway chauffeurs and premium SUVs."
         badgeIcon={<Sparkles className="w-3.5 h-3.5 text-brand-amber" />}
-        badgeClass="bg-brand-navy-dark/80 backdrop-blur-md border border-amber-500/30 text-brand-amber"
+        badgeClass="bg-[#ff850d]-dark/80 backdrop-blur-md border border-amber-500/30 text-brand-amber"
       />
 
       {/* Booking Widget (Pre-selected with Packages Tab) */}
@@ -179,7 +179,7 @@ export default function PackagesPage() {
               }`}
             >
               {/* Card Image Banner */}
-              <div className="relative h-48 sm:h-52 overflow-hidden bg-slate-900">
+              <div className="relative h-48 sm:h-52 overflow-hidden bg-[#ff850d]">
                 <img
                   src={pkg.image}
                   alt={pkg.name}
@@ -383,7 +383,7 @@ export default function PackagesPage() {
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
           <div className="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 flex flex-col my-auto">
             {/* Modal Header Banner */}
-            <div className="relative h-44 sm:h-52 bg-slate-900 shrink-0">
+            <div className="relative h-44 sm:h-52 bg-[#ff850d] shrink-0">
               <img
                 src={activeModalPackage.image}
                 alt={activeModalPackage.name}
@@ -394,7 +394,7 @@ export default function PackagesPage() {
               <button
                 type="button"
                 onClick={() => setActiveModalPackage(null)}
-                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white flex items-center justify-center transition-colors cursor-pointer border border-white/20"
+                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-900/80 hover:bg-[#ff850d] text-white flex items-center justify-center transition-colors cursor-pointer border border-white/20"
               >
                 <X className="w-5 h-5" />
               </button>

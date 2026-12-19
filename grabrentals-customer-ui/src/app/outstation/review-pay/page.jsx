@@ -1242,7 +1242,7 @@ export default function ReviewPayPage() {
           name: passengerName.trim(),
           contact: passengerPhone.trim(),
         },
-        theme: { color: "#0082fe" },
+        theme: { color: "#003c80" },
         handler: async function (response) {
           try {
             const verifyRes = await customerApi.verifyRazorpayPayment({
@@ -1648,7 +1648,7 @@ export default function ReviewPayPage() {
     return (
       <main className="bg-slate-50 min-h-screen py-16 px-4">
         <div className="max-w-md mx-auto bg-white rounded-3xl p-8 border border-slate-200 text-center space-y-4 shadow-sm">
-          <div className="w-12 h-12 rounded-full bg-blue-50 text-[#0082fe] flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 rounded-full bg-blue-50 text-[#003c80] flex items-center justify-center mx-auto">
             <Clock className="w-6 h-6 animate-spin" />
           </div>
           <h2 className="text-lg font-black text-slate-900">Loading Selected Vehicle...</h2>
@@ -1657,7 +1657,7 @@ export default function ReviewPayPage() {
           </p>
           <Link
             href="/outstation/select-vehicle"
-            className="inline-block py-2.5 px-6 rounded-xl bg-[#0082fe] hover:bg-[#006ed6] text-white font-bold text-xs uppercase tracking-wider transition-colors"
+            className="inline-block py-2.5 px-6 rounded-xl bg-[#003c80] hover:bg-[#01284f] text-white font-bold text-xs uppercase tracking-wider transition-colors"
           >
             Select Vehicle
           </Link>
@@ -1711,7 +1711,7 @@ export default function ReviewPayPage() {
             <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
               <div className="flex items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100 flex-wrap">
                 <div className="flex items-center gap-3">
-                  <div className="bg-slate-900 text-white w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs">1</div>
+                  <div className="bg-[#ff850d] text-white w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs">1</div>
                   <h2 className="text-lg font-black text-slate-900">{t("passenger_details")}</h2>
                 </div>
                 {(passengerName || passengerPhone) && (
@@ -1739,7 +1739,7 @@ export default function ReviewPayPage() {
                           if (errorMsg) setErrorMsg(null);
                         }}
                         placeholder="E.g. Rajesh Kumar"
-                        className="w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#0082fe] outline-none transition-all"
+                        className="w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#003c80] outline-none transition-all"
                       />
                     </div>
                   </div>
@@ -1762,7 +1762,7 @@ export default function ReviewPayPage() {
                           if (errorMsg) setErrorMsg(null);
                         }}
                         placeholder="98765 43210"
-                        className="w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#0082fe] outline-none transition-all"
+                        className="w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#003c80] outline-none transition-all"
                       />
                     </div>
                   </div>
@@ -1782,9 +1782,9 @@ export default function ReviewPayPage() {
                           setMapTarget("pickup");
                           setIsMapModalOpen(true);
                         }}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-[#0082fe] hover:text-[#006ed6] hover:underline cursor-pointer group whitespace-nowrap"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#003c80] hover:text-[#01284f] hover:underline cursor-pointer group whitespace-nowrap"
                       >
-                        <MapPin className="w-3.5 h-3.5 text-[#0082fe] group-hover:scale-110 transition-transform" />
+                        <MapPin className="w-3.5 h-3.5 text-[#003c80] group-hover:scale-110 transition-transform" />
                         <span>{t("choose_from_location") || "Choose on Map"}</span>
                       </button>
 
@@ -1795,7 +1795,7 @@ export default function ReviewPayPage() {
                             id="saved-pickup-address-dropdown"
                             value={selectedSavedAddressId}
                             onChange={(e) => handleSelectSavedAddress(e.target.value)}
-                            className="pl-2.5 pr-7 py-1.5 bg-blue-50/90 hover:bg-blue-100/80 border border-blue-200 hover:border-[#0082fe]/60 text-[#0082fe] text-xs font-bold rounded-lg cursor-pointer outline-none focus:ring-2 focus:ring-[#0082fe]/30 transition-all appearance-none shadow-2xs max-w-[190px] sm:max-w-[250px] truncate"
+                            className="pl-2.5 pr-7 py-1.5 bg-blue-50/90 hover:bg-blue-100/80 border border-blue-200 hover:border-[#003c80]/60 text-[#003c80] text-xs font-bold rounded-lg cursor-pointer outline-none focus:ring-2 focus:ring-[#003c80]/30 transition-all appearance-none shadow-2xs max-w-[190px] sm:max-w-[250px] truncate"
                             title="Select saved address to autofill pickup details"
                           >
                             <option value="" className="text-slate-500 font-medium bg-white">
@@ -1807,7 +1807,7 @@ export default function ReviewPayPage() {
                               </option>
                             ))}
                           </select>
-                          <ChevronDown className="absolute right-2 w-3.5 h-3.5 text-[#0082fe] pointer-events-none" />
+                          <ChevronDown className="absolute right-2 w-3.5 h-3.5 text-[#003c80] pointer-events-none" />
                         </div>
                       )}
                     </div>
@@ -1837,7 +1837,7 @@ export default function ReviewPayPage() {
                           if (errorMsg) setErrorMsg(null);
                         }}
                         placeholder="e.g. Flat 402, Green Heights / House #24, 10th Main Road"
-                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#0082fe] outline-none transition-all"
+                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#003c80] outline-none transition-all"
                       />
                     </div>
 
@@ -1856,7 +1856,7 @@ export default function ReviewPayPage() {
                             setPickupArea(e.target.value);
                           }}
                           placeholder="e.g. Indiranagar"
-                          className="w-full px-3 py-2 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#0082fe] outline-none transition-all"
+                          className="w-full px-3 py-2 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#003c80] outline-none transition-all"
                         />
                       </div>
 
@@ -1873,7 +1873,7 @@ export default function ReviewPayPage() {
                             setPickupCityName(e.target.value);
                           }}
                           placeholder="e.g. Bengaluru"
-                          className="w-full px-3 py-2 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#0082fe] outline-none transition-all"
+                          className="w-full px-3 py-2 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#003c80] outline-none transition-all"
                         />
                       </div>
 
@@ -1890,7 +1890,7 @@ export default function ReviewPayPage() {
                             setPickupStateName(e.target.value);
                           }}
                           placeholder="e.g. Karnataka"
-                          className="w-full px-3 py-2 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#0082fe] outline-none transition-all"
+                          className="w-full px-3 py-2 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#003c80] outline-none transition-all"
                         />
                       </div>
 
@@ -1908,7 +1908,7 @@ export default function ReviewPayPage() {
                             setPickupPincode(e.target.value.replace(/[^0-9]/g, "").slice(0, 6));
                           }}
                           placeholder="e.g. 560038"
-                          className="w-full px-3 py-2 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#0082fe] outline-none transition-all font-mono"
+                          className="w-full px-3 py-2 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#003c80] outline-none transition-all font-mono"
                         />
                       </div>
                     </div>
@@ -1923,7 +1923,7 @@ export default function ReviewPayPage() {
                         value={pickupLandmark}
                         onChange={(e) => setPickupLandmark(e.target.value)}
                         placeholder="e.g. Opposite Metro Station, Near Apollo Pharmacy"
-                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#0082fe] outline-none transition-all"
+                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#003c80] outline-none transition-all"
                       />
                     </div>
                   </div>
@@ -1940,20 +1940,20 @@ export default function ReviewPayPage() {
                         setMapTarget("drop");
                         setIsMapModalOpen(true);
                       }}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[#0082fe] hover:text-[#006ed6] hover:underline cursor-pointer group"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#003c80] hover:text-[#01284f] hover:underline cursor-pointer group"
                     >
-                      <MapPin className="w-3.5 h-3.5 text-[#0082fe] group-hover:scale-110 transition-transform" />
+                      <MapPin className="w-3.5 h-3.5 text-[#003c80] group-hover:scale-110 transition-transform" />
                       <span>{t("choose_to_location") || "Choose on Map"}</span>
                     </button>
                   </div>
                   <div className="relative">
-                    <MapPin className="w-4 h-4 text-[#0082fe] absolute left-3.5 top-3" />
+                    <MapPin className="w-4 h-4 text-[#003c80] absolute left-3.5 top-3" />
                     <textarea
                       rows={2}
                       value={dropAddress}
                       onChange={(e) => setDropAddress(e.target.value)}
                       placeholder="Enter destination address or drop landmark..."
-                      className="w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#0082fe] outline-none transition-all"
+                      className="w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#003c80] outline-none transition-all"
                     ></textarea>
                   </div>
                 </div>
@@ -1969,7 +1969,7 @@ export default function ReviewPayPage() {
                       value={specialInstructions}
                       onChange={(e) => setSpecialInstructions(e.target.value)}
                       placeholder={t("special_requests_placeholder") || "E.g., Carrying excess baggage, baby in car, early departure..."}
-                      className="w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#0082fe] outline-none transition-all"
+                      className="w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#003c80] outline-none transition-all"
                     />
                   </div>
                 </div>
@@ -1981,7 +1981,7 @@ export default function ReviewPayPage() {
               <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-xs space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2">
-                    <Navigation className="w-4 h-4 text-[#0082fe]" />
+                    <Navigation className="w-4 h-4 text-[#003c80]" />
                     <h3 className="text-xs font-black uppercase tracking-wider text-slate-900">
                       Live Route Map & Trip Telemetry
                     </h3>
@@ -1993,7 +1993,7 @@ export default function ReviewPayPage() {
                         setMapTarget("pickup");
                         setIsMapModalOpen(true);
                       }}
-                      className="px-3 py-1.5 text-xs font-bold text-[#0082fe] bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl cursor-pointer transition-colors shadow-2xs"
+                      className="px-3 py-1.5 text-xs font-bold text-[#003c80] bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl cursor-pointer transition-colors shadow-2xs"
                     >
                       Pinpoint Pickup
                     </button>
@@ -2036,16 +2036,16 @@ export default function ReviewPayPage() {
             {/* 2. Select Payment Plan */}
             <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
               <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
-                <div className="bg-slate-900 text-white w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs">2</div>
+                <div className="bg-[#ff850d] text-white w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs">2</div>
                 <h2 className="text-lg font-black text-slate-900">{t("select_payment_plan") || "Select Payment Plan"}</h2>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <label
                   onClick={() => setPaymentPlan("zero")}
-                  className={`relative border-2 ${paymentPlan === 'zero' ? 'border-[#0082fe] bg-blue-50/40 ring-2 ring-[#0082fe]/10' : 'border-slate-200 bg-white hover:border-slate-300'} p-5 rounded-2xl cursor-pointer flex flex-col items-center text-center transition-all`}
+                  className={`relative border-2 ${paymentPlan === 'zero' ? 'border-[#003c80] bg-blue-50/40 ring-2 ring-[#003c80]/10' : 'border-slate-200 bg-white hover:border-slate-300'} p-5 rounded-2xl cursor-pointer flex flex-col items-center text-center transition-all`}
                 >
-                  <input type="radio" name="payment" checked={paymentPlan === "zero"} onChange={() => setPaymentPlan("zero")} className="absolute top-4 right-4 w-4 h-4 accent-[#0082fe]" />
+                  <input type="radio" name="payment" checked={paymentPlan === "zero"} onChange={() => setPaymentPlan("zero")} className="absolute top-4 right-4 w-4 h-4 accent-[#003c80]" />
                   <span className="text-xs font-black uppercase tracking-wider text-slate-600 mb-1">Book at Zero</span>
                   <span className="text-2xl font-black text-slate-900 mb-1">₹0</span>
                   <span className="text-[11px] font-bold text-slate-500">Pay ₹{totalAmount.toLocaleString()} later at trip start</span>
@@ -2053,19 +2053,19 @@ export default function ReviewPayPage() {
 
                 <label
                   onClick={() => setPaymentPlan("advance")}
-                  className={`relative border-2 ${paymentPlan === 'advance' ? 'border-[#0082fe] bg-blue-50/40 ring-2 ring-[#0082fe]/10' : 'border-slate-200 bg-white hover:border-slate-300'} p-5 rounded-2xl cursor-pointer flex flex-col items-center text-center transition-all`}
+                  className={`relative border-2 ${paymentPlan === 'advance' ? 'border-[#003c80] bg-blue-50/40 ring-2 ring-[#003c80]/10' : 'border-slate-200 bg-white hover:border-slate-300'} p-5 rounded-2xl cursor-pointer flex flex-col items-center text-center transition-all`}
                 >
-                  <input type="radio" name="payment" checked={paymentPlan === "advance"} onChange={() => setPaymentPlan("advance")} className="absolute top-4 right-4 w-4 h-4 accent-[#0082fe]" />
+                  <input type="radio" name="payment" checked={paymentPlan === "advance"} onChange={() => setPaymentPlan("advance")} className="absolute top-4 right-4 w-4 h-4 accent-[#003c80]" />
                   <span className="text-xs font-black uppercase tracking-wider text-slate-600 mb-1">{t("pay_advance") || "Part Pay"}</span>
-                  <span className="text-2xl font-black text-[#0082fe] mb-1">₹{advanceAmount.toLocaleString()}</span>
+                  <span className="text-2xl font-black text-[#003c80] mb-1">₹{advanceAmount.toLocaleString()}</span>
                   <span className="text-[11px] font-bold text-slate-500">Pay rest to chauffeur at trip end</span>
                 </label>
 
                 <label
                   onClick={() => setPaymentPlan("full")}
-                  className={`relative border-2 ${paymentPlan === 'full' ? 'border-[#0082fe] bg-blue-50/40 ring-2 ring-[#0082fe]/10' : 'border-slate-200 bg-white hover:border-slate-300'} p-5 rounded-2xl cursor-pointer flex flex-col items-center text-center transition-all`}
+                  className={`relative border-2 ${paymentPlan === 'full' ? 'border-[#003c80] bg-blue-50/40 ring-2 ring-[#003c80]/10' : 'border-slate-200 bg-white hover:border-slate-300'} p-5 rounded-2xl cursor-pointer flex flex-col items-center text-center transition-all`}
                 >
-                  <input type="radio" name="payment" checked={paymentPlan === "full"} onChange={() => setPaymentPlan("full")} className="absolute top-4 right-4 w-4 h-4 accent-[#0082fe]" />
+                  <input type="radio" name="payment" checked={paymentPlan === "full"} onChange={() => setPaymentPlan("full")} className="absolute top-4 right-4 w-4 h-4 accent-[#003c80]" />
                   <span className="text-xs font-black uppercase tracking-wider text-slate-600 mb-1">{t("pay_full") || "Pay Full"}</span>
                   <span className="text-2xl font-black text-slate-900 mb-1">₹{totalAmount.toLocaleString()}</span>
                   <span className="text-[11px] font-bold text-emerald-600">Zero cash hassle during the ride</span>
@@ -2076,7 +2076,7 @@ export default function ReviewPayPage() {
             {/* 3. Personalize Your Journey  */}
             <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-xs space-y-4">
               <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-                <div className="w-7 h-7 rounded-full bg-[#0082fe]/10 text-[#0082fe] flex items-center justify-center font-bold text-xs">3</div>
+                <div className="w-7 h-7 rounded-full bg-[#003c80]/10 text-[#003c80] flex items-center justify-center font-bold text-xs">3</div>
                 <div>
                   <h3 className="text-base font-black text-slate-900">Enhance your Travel Experience</h3>
                   <p className="text-xs text-slate-500 font-medium">With our premium add-ons</p>
@@ -2086,13 +2086,13 @@ export default function ReviewPayPage() {
               <div className="space-y-3 pt-1">
                 {/* Add-on 1: Expressway Toll (Commented out for now - based on routes, not common) */}
                 {/*
-                <label className={`flex items-center justify-between p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer ${selectedAddons.expressway ? 'border-[#0082fe] bg-blue-50/20 shadow-2xs' : 'border-slate-200 hover:border-slate-300'}`}>
+                <label className={`flex items-center justify-between p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer ${selectedAddons.expressway ? 'border-[#003c80] bg-blue-50/20 shadow-2xs' : 'border-slate-200 hover:border-slate-300'}`}>
                   <div className="flex items-center gap-3">
                     <input 
                       type="checkbox" 
                       checked={selectedAddons.expressway}
                       onChange={(e) => setSelectedAddons(prev => ({ ...prev, expressway: e.target.checked }))}
-                      className="w-4 h-4 accent-[#0082fe] rounded cursor-pointer"
+                      className="w-4 h-4 accent-[#003c80] rounded cursor-pointer"
                     />
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xs sm:text-sm font-bold text-slate-900">
@@ -2108,14 +2108,14 @@ export default function ReviewPayPage() {
                 */}
 
                 {/* Add-on 2: Language Chauffeur */}
-                <div className={`p-3.5 sm:p-4 rounded-xl border transition-all ${selectedAddons.languageChauffeur ? 'border-[#0082fe] bg-blue-50/20 shadow-2xs' : 'border-slate-200 hover:border-slate-300'}`}>
+                <div className={`p-3.5 sm:p-4 rounded-xl border transition-all ${selectedAddons.languageChauffeur ? 'border-[#003c80] bg-blue-50/20 shadow-2xs' : 'border-slate-200 hover:border-slate-300'}`}>
                   <label className="flex items-center justify-between cursor-pointer">
                     <div className="flex items-center gap-3">
                       <input
                         type="checkbox"
                         checked={selectedAddons.languageChauffeur}
                         onChange={(e) => setSelectedAddons(prev => ({ ...prev, languageChauffeur: e.target.checked }))}
-                        className="w-4 h-4 accent-[#0082fe] rounded cursor-pointer"
+                        className="w-4 h-4 accent-[#003c80] rounded cursor-pointer"
                       />
                       <span className="text-xs sm:text-sm font-bold text-slate-900">Driver who know your language</span>
                     </div>
@@ -2136,7 +2136,7 @@ export default function ReviewPayPage() {
                               setChauffeurLanguage(lang);
                             }}
                             className={`px-3 py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${chauffeurLanguage === lang
-                              ? "bg-[#0082fe] text-white shadow-2xs"
+                              ? "bg-[#003c80] text-white shadow-2xs"
                               : "bg-white text-slate-700 border border-slate-200 hover:border-slate-300 hover:bg-slate-50"
                               }`}
                           >
@@ -2149,13 +2149,13 @@ export default function ReviewPayPage() {
                 </div>
 
                 {/* Add-on 3: Luggage Carrier */}
-                <label className={`flex items-center justify-between p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer ${selectedAddons.luggageCarrier ? 'border-[#0082fe] bg-blue-50/20 shadow-2xs' : 'border-slate-200 hover:border-slate-300'}`}>
+                <label className={`flex items-center justify-between p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer ${selectedAddons.luggageCarrier ? 'border-[#003c80] bg-blue-50/20 shadow-2xs' : 'border-slate-200 hover:border-slate-300'}`}>
                   <div className="flex items-center gap-3">
                     <input
                       type="checkbox"
                       checked={selectedAddons.luggageCarrier}
                       onChange={(e) => setSelectedAddons(prev => ({ ...prev, luggageCarrier: e.target.checked }))}
-                      className="w-4 h-4 accent-[#0082fe] rounded cursor-pointer"
+                      className="w-4 h-4 accent-[#003c80] rounded cursor-pointer"
                     />
                     <span className="text-xs sm:text-sm font-bold text-slate-900">Cab with Luggage Carrier</span>
                   </div>
@@ -2163,13 +2163,13 @@ export default function ReviewPayPage() {
                 </label>
 
                 {/* Add-on 4: Less than 3 years Old Vehicle */}
-                <label className={`flex items-center justify-between p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer ${selectedAddons.lessThan3Years ? 'border-[#0082fe] bg-blue-50/20 shadow-2xs' : 'border-slate-200 hover:border-slate-300'}`}>
+                <label className={`flex items-center justify-between p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer ${selectedAddons.lessThan3Years ? 'border-[#003c80] bg-blue-50/20 shadow-2xs' : 'border-slate-200 hover:border-slate-300'}`}>
                   <div className="flex items-center gap-3">
                     <input
                       type="checkbox"
                       checked={selectedAddons.lessThan3Years}
                       onChange={(e) => setSelectedAddons(prev => ({ ...prev, lessThan3Years: e.target.checked }))}
-                      className="w-4 h-4 accent-[#0082fe] rounded cursor-pointer"
+                      className="w-4 h-4 accent-[#003c80] rounded cursor-pointer"
                     />
                     <span className="text-xs sm:text-sm font-bold text-slate-900">Less than 3 years Old Vehicle</span>
                   </div>
@@ -2181,7 +2181,7 @@ export default function ReviewPayPage() {
             {/* 4. Inclusions / Exclusions & Terms */}
             <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-xs space-y-6">
               <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-                <div className="w-7 h-7 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs">4</div>
+                <div className="w-7 h-7 rounded-full bg-[#ff850d] text-white flex items-center justify-center font-bold text-xs">4</div>
                 <h3 className="text-base font-black text-slate-900">Inclusions / Exclusions</h3>
               </div>
 
@@ -2234,7 +2234,7 @@ export default function ReviewPayPage() {
                 <button
                   type="button"
                   onClick={() => setTermsOpen(!termsOpen)}
-                  className="w-full flex items-center justify-between text-xs font-bold text-slate-800 hover:text-[#0082fe] transition-colors cursor-pointer select-none"
+                  className="w-full flex items-center justify-between text-xs font-bold text-slate-800 hover:text-[#003c80] transition-colors cursor-pointer select-none"
                 >
                   <span>Read Terms and Conditions</span>
                   <span className="text-[10px]">{termsOpen ? "▲" : "▼"}</span>
@@ -2253,7 +2253,7 @@ export default function ReviewPayPage() {
             {/* 5. Supported Payment Methods */}
             <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-xs space-y-4">
               <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
-                <div className="bg-slate-900 text-white w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs">5</div>
+                <div className="bg-[#ff850d] text-white w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs">5</div>
                 <div>
                   <h2 className="text-lg font-black text-slate-900">Supported Payment Methods</h2>
                   <p className="text-xs text-slate-500 font-medium">100% Encrypted & Secure Payments</p>
@@ -2261,7 +2261,7 @@ export default function ReviewPayPage() {
               </div>
 
               <div className="space-y-3">
-                <div className={`border rounded-xl p-3.5 flex items-center justify-between transition-all ${paymentPlan !== "zero" ? "border-[#0082fe] bg-blue-50/30" : "border-slate-200 bg-slate-50/50"}`}>
+                <div className={`border rounded-xl p-3.5 flex items-center justify-between transition-all ${paymentPlan !== "zero" ? "border-[#003c80] bg-blue-50/30" : "border-slate-200 bg-slate-50/50"}`}>
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 bg-white border border-slate-200 rounded-lg flex items-center justify-center text-slate-700 shadow-2xs">
                       <Smartphone className="w-4 h-4 text-emerald-600" />
@@ -2279,7 +2279,7 @@ export default function ReviewPayPage() {
                 <div className={`border rounded-xl p-3.5 flex items-center justify-between transition-all ${paymentPlan === "zero" ? "border-emerald-500 bg-emerald-50/30" : "border-slate-200 bg-slate-50/50"}`}>
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 bg-white border border-slate-200 rounded-lg flex items-center justify-center text-slate-700 shadow-2xs">
-                      <Wallet className="w-4 h-4 text-[#0082fe]" />
+                      <Wallet className="w-4 h-4 text-[#003c80]" />
                     </div>
                     <div>
                       <h4 className="font-extrabold text-xs sm:text-sm text-slate-900">Book at Zero / Pay to Chauffeur</h4>
@@ -2299,10 +2299,10 @@ export default function ReviewPayPage() {
           <div className="w-full lg:w-[420px]">
             <div className="bg-white rounded-3xl border border-slate-200 shadow-sm sticky top-36 overflow-hidden">
 
-              {/* Dark Slate Summary Header */}
-              <div className="bg-slate-900 text-white p-5">
+              {/* Logo Blue Summary Header */}
+              <div className="bg-[#003c80] text-white p-5">
                 <h3 className="text-base font-black tracking-tight">Final Booking Summary</h3>
-                <p className="text-xs text-slate-400 font-medium mt-0.5">
+                <p className="text-xs text-blue-100 font-medium mt-0.5">
                   {isLocal ? (
                     `${bookingConfig?.trip?.from} • Local Package: ${packageLabel}`
                   ) : (
@@ -2310,32 +2310,32 @@ export default function ReviewPayPage() {
                   )}
                 </p>
                 {isLocal ? (
-                  <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-slate-800 text-[11px] font-bold">
-                    <span className="text-sky-400">⏱️ {packageLabel}</span>
-                    <span className="text-slate-300">📍 Local City Disposal</span>
+                  <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-white/20 text-[11px] font-bold">
+                    <span className="text-amber-300">⏱️ {packageLabel}</span>
+                    <span className="text-white/95">📍 Local City Disposal</span>
                   </div>
                 ) : (
-                  <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-slate-800 text-[11px] font-bold">
+                  <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-white/20 text-[11px] font-bold">
                     {bookingConfig?.trip?.date && (
-                      <span className="text-slate-300">📅 {bookingConfig.trip.date} {bookingConfig.trip.time ? `• ${bookingConfig.trip.time}` : ""}</span>
+                      <span className="text-white/95">📅 {bookingConfig.trip.date} {bookingConfig.trip.time ? `• ${bookingConfig.trip.time}` : ""}</span>
                     )}
                     {isRoundTrip && (bookingConfig?.trip?.dropDate || bookingConfig?.trip?.returnDate) && (
-                      <span className="text-sky-400">🔄 Return: {bookingConfig?.trip?.dropDate || bookingConfig?.trip?.returnDate}</span>
+                      <span className="text-amber-300">🔄 Return: {bookingConfig?.trip?.dropDate || bookingConfig?.trip?.returnDate}</span>
                     )}
                     {distanceKm > 0 && (
-                      <span className="text-sky-400">📏 {distanceKm} km {isRoundTripBooking ? "included" : ""}</span>
+                      <span className="text-amber-300">📏 {distanceKm} km {isRoundTripBooking ? "included" : ""}</span>
                     )}
                     {isRoundTripBooking && tripDays > 0 ? (
-                      <span className="text-slate-300">⏱️ {tripDays} {tripDays === 1 ? "Day" : "Days"}</span>
+                      <span className="text-white/95">⏱️ {tripDays} {tripDays === 1 ? "Day" : "Days"}</span>
                     ) : (
-                      duration && <span className="text-slate-300">⏱️ ~{duration}</span>
+                      duration && <span className="text-white/95">⏱️ ~{duration}</span>
                     )}
                   </div>
                 )}
               </div>
 
               {/* Free Cancellation Banner */}
-              <div className="px-5 py-2.5 bg-[#0082fe] text-white text-xs font-bold flex items-center justify-center gap-2">
+              <div className="px-5 py-2.5 bg-[#ff850d] text-white text-xs font-bold flex items-center justify-center gap-2">
                 <Clock className="w-3.5 h-3.5 text-white shrink-0" />
                 <span>Cancel for <strong className="font-black text-white">FREE</strong> 1 hour before ride starts</span>
               </div>
@@ -2405,14 +2405,14 @@ export default function ReviewPayPage() {
                   {tariffDiscountAmount > 0 && (
                     <div className="flex justify-between items-center text-xs font-bold text-slate-800 bg-slate-50/90 px-2.5 py-1.5 rounded-lg border border-slate-200/80">
                       <span className="text-slate-700">Net Base Fare (After Discount)</span>
-                      <span className="notranslate text-[#0082fe] font-black" translate="no">₹{baseFare.toLocaleString()}</span>
+                      <span className="notranslate text-[#003c80] font-black" translate="no">₹{baseFare.toLocaleString()}</span>
                     </div>
                   )}
 
                   {!isAirport && (
                     <div className="flex justify-between items-center">
                       <span>Driver Allowance</span>
-                      <span className={`notranslate ${isNightTrip ? "text-[#0082fe] font-bold" : "text-slate-900 font-bold"}`} translate="no">
+                      <span className={`notranslate ${isNightTrip ? "text-[#003c80] font-bold" : "text-slate-900 font-bold"}`} translate="no">
                         {isNightTrip ? "Excluded (Pay to driver)" : `₹${driverAllowance.toLocaleString()}`}
                       </span>
                     </div>
@@ -2425,7 +2425,7 @@ export default function ReviewPayPage() {
 
                   <div className="flex justify-between items-center">
                     <span>{isRoundTrip ? "Toll & State Tax" : "FASTag Highway Toll"}</span>
-                    <span className={`notranslate ${isRoundTrip ? "text-[#0082fe] font-bold" : (tollPrice > 0 ? "text-slate-900 font-bold" : "text-emerald-700 font-extrabold")}`} translate="no">
+                    <span className={`notranslate ${isRoundTrip ? "text-[#003c80] font-bold" : (tollPrice > 0 ? "text-slate-900 font-bold" : "text-emerald-700 font-extrabold")}`} translate="no">
                       {isRoundTrip ? "Pay at actuals (Excluded)" : (tollPrice > 0 ? `+ ₹${tollPrice.toLocaleString()}` : "Included (₹0)")}
                     </span>
                   </div>
@@ -2492,7 +2492,7 @@ export default function ReviewPayPage() {
                       setCouponSuccess("");
                     }}
                     placeholder="ENTER A COUPON"
-                    className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900 uppercase placeholder:text-slate-400 focus:outline-none focus:border-[#0082fe] disabled:bg-slate-100 disabled:text-slate-500"
+                    className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900 uppercase placeholder:text-slate-400 focus:outline-none focus:border-[#003c80] disabled:bg-slate-100 disabled:text-slate-500"
                   />
                   {couponApplied ? (
                     <button
@@ -2507,7 +2507,7 @@ export default function ReviewPayPage() {
                       type="button"
                       disabled={couponLoading || !couponCode.trim()}
                       onClick={handleApplyCoupon}
-                      className="px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center min-w-[70px]"
+                      className="px-4 py-2 bg-[#ff850d] hover:bg-[#e67300] disabled:opacity-50 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center min-w-[70px]"
                     >
                       {couponLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Apply"}
                     </button>
@@ -2536,7 +2536,7 @@ export default function ReviewPayPage() {
 
                 <div className="p-3 rounded-xl bg-white border border-blue-200/80 flex justify-between items-center text-xs">
                   <span className="font-bold text-blue-900">Paying Now:</span>
-                  <span className="notranslate font-black text-[#0082fe] text-sm" translate="no">
+                  <span className="notranslate font-black text-[#003c80] text-sm" translate="no">
                     ₹{paymentPlan === "zero" ? "0" : paymentPlan === "advance" ? advanceAmount.toLocaleString() : totalAmount.toLocaleString()}
                   </span>
                 </div>
@@ -2544,7 +2544,7 @@ export default function ReviewPayPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full bg-[#0082fe] hover:bg-[#006ed6] disabled:opacity-50 text-white py-3.5 rounded-xl font-black text-xs uppercase tracking-widest transition-all shadow-md shadow-[#0082fe]/25 flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full bg-[#003c80] hover:bg-[#01284f] disabled:opacity-50 text-white py-3.5 rounded-xl font-black text-xs uppercase tracking-widest transition-all shadow-md shadow-[#003c80]/25 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {submitting ? (
                     <>
@@ -2592,7 +2592,7 @@ export default function ReviewPayPage() {
           <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden p-6 sm:p-8 space-y-6 animate-in zoom-in-95 duration-200">
             <div className="flex items-start justify-between">
               <div>
-                <div className="w-10 h-10 rounded-2xl bg-[#0082fe]/10 text-[#0082fe] flex items-center justify-center mb-2">
+                <div className="w-10 h-10 rounded-2xl bg-[#003c80]/10 text-[#003c80] flex items-center justify-center mb-2">
                   <Smartphone className="w-5 h-5" />
                 </div>
                 <h3 className="text-lg font-black text-slate-900">
@@ -2634,7 +2634,7 @@ export default function ReviewPayPage() {
                       value={authPhone}
                       onChange={(e) => setAuthPhone(e.target.value.replace(/[^0-9]/g, "").slice(0, 10))}
                       placeholder="98765 43210"
-                      className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:bg-white focus:border-[#0082fe] outline-none"
+                      className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:bg-white focus:border-[#003c80] outline-none"
                     />
                   </div>
                 </div>
@@ -2643,7 +2643,7 @@ export default function ReviewPayPage() {
                   type="button"
                   disabled={authLoading || authPhone.length < 10}
                   onClick={() => sendOtpForAuth(authPhone)}
-                  className="w-full py-3 px-4 bg-[#0082fe] hover:bg-[#006ed6] disabled:opacity-50 text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2"
+                  className="w-full py-3 px-4 bg-[#003c80] hover:bg-[#01284f] disabled:opacity-50 text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2"
                 >
                   {authLoading ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -2665,7 +2665,7 @@ export default function ReviewPayPage() {
                     <button
                       type="button"
                       onClick={() => setAuthStep("phone")}
-                      className="text-[11px] font-bold text-[#0082fe] hover:underline"
+                      className="text-[11px] font-bold text-[#003c80] hover:underline"
                     >
                       Change Number
                     </button>
@@ -2677,7 +2677,7 @@ export default function ReviewPayPage() {
                     autoFocus
                     onChange={(e) => setAuthOtp(e.target.value.replace(/[^0-9]/g, ""))}
                     placeholder="• • • • • •"
-                    className="w-full text-center tracking-[0.4em] py-3 bg-slate-50 border border-slate-200 rounded-xl text-lg font-black text-slate-900 focus:bg-white focus:border-[#0082fe] outline-none"
+                    className="w-full text-center tracking-[0.4em] py-3 bg-slate-50 border border-slate-200 rounded-xl text-lg font-black text-slate-900 focus:bg-white focus:border-[#003c80] outline-none"
                   />
                 </div>
 
@@ -2689,7 +2689,7 @@ export default function ReviewPayPage() {
                     <button
                       type="button"
                       onClick={() => setAuthOtp(authDevOtp)}
-                      className="px-2 py-0.5 rounded bg-[#0082fe] text-white font-bold text-[10px] hover:bg-[#006ed6]"
+                      className="px-2 py-0.5 rounded bg-[#003c80] text-white font-bold text-[10px] hover:bg-[#01284f]"
                     >
                       Auto-fill
                     </button>
@@ -2704,7 +2704,7 @@ export default function ReviewPayPage() {
                     <button
                       type="button"
                       onClick={() => sendOtpForAuth(authPhone)}
-                      className="font-bold text-[#0082fe] hover:underline"
+                      className="font-bold text-[#003c80] hover:underline"
                     >
                       Resend OTP
                     </button>
@@ -2737,9 +2737,9 @@ export default function ReviewPayPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200 overflow-y-auto">
           <div className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto animate-in zoom-in-95 duration-200">
             {/* Modal Header */}
-            <div className="p-5 sm:p-6 bg-slate-900 text-white flex items-center justify-between">
+            <div className="p-5 sm:p-6 bg-[#ff850d] text-white flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#0082fe] text-white flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-[#003c80] text-white flex items-center justify-center font-bold">
                   {mobileUpiLaunched ? <CheckCircle2 className="w-5 h-5 text-white" /> : <QrCode className="w-5 h-5" />}
                 </div>
                 <div>
@@ -2820,7 +2820,7 @@ export default function ReviewPayPage() {
                       <button
                         type="button"
                         onClick={() => handleCopyUpi(upiConfig?.upiId)}
-                        className="text-[#0082fe] hover:text-[#006ed6] transition-colors cursor-pointer shrink-0"
+                        className="text-[#003c80] hover:text-[#01284f] transition-colors cursor-pointer shrink-0"
                         title="Copy UPI ID"
                       >
                         {copiedUpi ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
@@ -2832,7 +2832,7 @@ export default function ReviewPayPage() {
                   {upiConfig?.upiId && (
                     <a
                       href={getUpiDeepLink()}
-                      className="w-full inline-flex sm:hidden items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0082fe] text-white font-extrabold text-xs uppercase tracking-wider shadow-sm hover:bg-[#006ed6] transition-all"
+                      className="w-full inline-flex sm:hidden items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#003c80] text-white font-extrabold text-xs uppercase tracking-wider shadow-sm hover:bg-[#01284f] transition-all"
                     >
                       <Smartphone className="w-4 h-4" />
                       <span>Pay via UPI App</span>
@@ -2907,7 +2907,7 @@ export default function ReviewPayPage() {
 
                         <label
                           htmlFor="proof-upload-modal-input"
-                          className="px-2.5 py-1 text-[11px] font-bold text-[#0082fe] hover:text-[#006ed6] bg-white rounded-lg border border-blue-200 shadow-2xs cursor-pointer shrink-0"
+                          className="px-2.5 py-1 text-[11px] font-bold text-[#003c80] hover:text-[#01284f] bg-white rounded-lg border border-blue-200 shadow-2xs cursor-pointer shrink-0"
                         >
                           Change
                         </label>
@@ -2916,19 +2916,19 @@ export default function ReviewPayPage() {
                       <label
                         htmlFor="proof-upload-modal-input"
                         className={`w-full border-2 border-dashed rounded-2xl p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all ${uploadingProof
-                          ? "border-[#0082fe] bg-blue-50/40"
-                          : "border-slate-300 hover:border-[#0082fe] hover:bg-blue-50/20 bg-slate-50/50"
+                          ? "border-[#003c80] bg-blue-50/40"
+                          : "border-slate-300 hover:border-[#003c80] hover:bg-blue-50/20 bg-slate-50/50"
                           }`}
                       >
                         {uploadingProof ? (
-                          <div className="flex flex-col items-center gap-2 text-[#0082fe]">
+                          <div className="flex flex-col items-center gap-2 text-[#003c80]">
                             <Loader2 className="w-6 h-6 animate-spin" />
                             <span className="text-xs font-bold">Uploading receipt to secure cloud...</span>
                           </div>
                         ) : (
                           <div className="flex flex-col items-center gap-1.5">
                             <div className="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 shadow-2xs">
-                              <UploadCloud className="w-5 h-5 text-[#0082fe]" />
+                              <UploadCloud className="w-5 h-5 text-[#003c80]" />
                             </div>
                             <span className="text-xs font-black text-slate-800">
                               Click or drag receipt screenshot here
@@ -2962,7 +2962,7 @@ export default function ReviewPayPage() {
                       onChange={(e) => setPaymentUtrNumber(e.target.value.replace(/[^0-9a-zA-Z]/g, ""))}
                       placeholder="e.g. 412389123456"
                       maxLength={18}
-                      className="w-full text-xs font-mono font-bold border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0082fe]/20 focus:border-[#0082fe] tracking-wider"
+                      className="w-full text-xs font-mono font-bold border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#003c80]/20 focus:border-[#003c80] tracking-wider"
                     />
                     <p className="text-[10px] text-slate-500 font-medium">
                       Found in your payment app under &quot;UPI Transaction ID&quot; or &quot;UTR Number&quot;.
@@ -2991,7 +2991,7 @@ export default function ReviewPayPage() {
                   type="button"
                   onClick={handleConfirmUpiPayment}
                   disabled={submitting || uploadingProof}
-                  className="w-1/2 sm:w-auto px-6 py-2.5 rounded-xl bg-[#0082fe] hover:bg-[#006ed6] disabled:opacity-50 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md shadow-[#0082fe]/25 flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-1/2 sm:w-auto px-6 py-2.5 rounded-xl bg-[#003c80] hover:bg-[#01284f] disabled:opacity-50 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md shadow-[#003c80]/25 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {submitting ? (
                     <>

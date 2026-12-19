@@ -7,7 +7,7 @@ export default function VehicleCard({ vehicle }) {
       
       {/* Category Badge */}
       {vehicle.badge && (
-        <div className="absolute top-0 left-0 bg-brand-navy text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-br-lg z-10">
+        <div className="absolute top-0 left-0 bg-[#ff850d] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-br-lg z-10">
           {vehicle.badge}
         </div>
       )}

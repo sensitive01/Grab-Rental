@@ -285,7 +285,7 @@ export default function CustomerDashboard() {
               onClick={() => setActiveTab(tab.id)}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-2 shrink-0 ${
                 activeTab === tab.id
-                  ? "bg-slate-900 text-white shadow-sm"
+                  ? "bg-[#ff850d] text-white shadow-sm"
                   : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
               }`}
             >
@@ -481,7 +481,7 @@ export default function CustomerDashboard() {
                     <div className="space-y-2 pt-2">
                       <Link
                         href={`/account/bookings/${booking.id}`}
-                        className="w-full flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-2xs"
+                        className="w-full flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-[#ff850d] hover:bg-[#e67300] text-white text-xs font-bold transition-all shadow-2xs"
                       >
                         <span>Trip Details & Tracking</span>
                         <ChevronRight className="w-4 h-4 text-amber-400" />

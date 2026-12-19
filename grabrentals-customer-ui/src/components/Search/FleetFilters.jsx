@@ -48,7 +48,7 @@ export default function FleetFilters() {
       </div>
 
       {/* Zero Surprise Guarantee */}
-      <div className="bg-brand-navy rounded-xl p-5 text-white mt-8 shadow-lg relative overflow-hidden">
+      <div className="bg-[#ff850d] rounded-xl p-5 text-white mt-8 shadow-lg relative overflow-hidden">
         <div className="absolute -right-4 -bottom-4 opacity-10">
           <ShieldAlert className="w-24 h-24" />
         </div>
