@@ -698,11 +698,11 @@ export default function ReviewPayPage() {
   // Dynamic discount & Base fare (exclusive of taxes & driver allowance)
   const discountPercentage = Number(car.discountPercentage ?? car.pricing?.discountPercentage ?? 0);
 
-  // Airport slab sync: select-vehicle already includes slab fare + driver allowance in car.pricing.baseFare / originalPrice.
-  // If review-pay resolves a longer distance beyond the included slab, only add extraKmRate * extraKm.
-  const airportIncludedKm = Number(car.includedKms || car.pricing?.includedKms || 35);
+  // Fixed route sync (Airport slab or Fixed One-Way Route): preserve fixed route baseFare and only add extraKmRate beyond includedKms.
+  const isFixedOneWay = !isLocal && !isAirport && !isRoundTrip && Boolean(car.pricing?.isFixedRoute ?? car.pricing?.fixedRoute);
+  const airportIncludedKm = Number(car.includedKms || car.pricing?.includedKms || (isAirport ? 35 : 0));
   const airportBaselineKm = Math.max(airportIncludedKm, Number(bookingConfig?.distanceKm || 0));
-  const airportExtraKm = isAirport && customDistanceKm != null && customDistanceKm > airportBaselineKm
+  const airportExtraKm = (isAirport || isFixedOneWay) && customDistanceKm != null && customDistanceKm > airportBaselineKm
     ? Math.round(customDistanceKm - airportBaselineKm)
     : 0;
   const airportExtraFare = Math.round(airportExtraKm * extraKmRate);
@@ -711,7 +711,7 @@ export default function ReviewPayPage() {
   // Standard (undiscounted) Base Fare before route discount
   const standardBaseFare = isLocal
     ? (car.pricing?.originalPrice || car.baseFare || car.fare || 4047)
-    : isAirport
+    : (isAirport || isFixedOneWay)
       ? (Number(car.pricing?.originalPrice || airportPackageBase) + airportExtraFare)
       : (customDistanceKm != null && customDistanceKm > 0 && perKmRate > 0
         ? Math.round(perKmRate * distanceKm)
@@ -724,7 +724,7 @@ export default function ReviewPayPage() {
     : 0;
 
   // Route Tariff Discount Amount
-  const tariffDiscountAmount = isAirport
+  const tariffDiscountAmount = (isAirport || isFixedOneWay)
     ? Math.max(0, standardBaseFare - (airportPackageBase + airportExtraFare))
     : (discountPercentage > 0
       ? Math.round(standardBaseFare * (discountPercentage / 100))
@@ -2387,7 +2387,14 @@ export default function ReviewPayPage() {
                     />
                   </div>
                   <div>
-                    <h4 className="font-black text-slate-900 text-sm">{bookingConfig?.car?.title || "Fleet Vehicle"}</h4>
+                    <h4 className="font-black text-slate-900 text-sm">
+                      {bookingConfig?.car?.displayTitle || bookingConfig?.car?.title || "Fleet Vehicle"}
+                      {bookingConfig?.car?.titleTag && (
+                        <span className="italic font-normal text-slate-400 text-xs ml-1.5">
+                          {bookingConfig.car.titleTag}
+                        </span>
+                      )}
+                    </h4>
                     <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">
                       {bookingConfig?.car?.seating || 4} Seater AC Cab • {bookingConfig?.car?.fuel || "Petrol / Diesel"}
                     </p>

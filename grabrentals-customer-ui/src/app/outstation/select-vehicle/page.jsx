@@ -632,12 +632,14 @@ function SelectVehicleContent() {
     return () => {
       isCancelled = true;
     };
-  }, [trip.from, trip.to, trip.stops, trip.tripType, trip.date, trip.time, trip.serviceType, trip.dropDate, trip.returnDate]);
+  }, [trip.from, trip.to, trip.stops, trip.tripType, trip.date, trip.time, trip.serviceType, trip.dropDate, trip.returnDate, googleRouteDetails?.distanceKm]);
 
   // Format and calculate live pricing for real backend vehicles
   const fleetWithPricing = useMemo(() => {
     const seen = new Set();
     const uniqueVehicles = backendVehicles.filter((car) => {
+      const carIdentifier = `${car.title || car.model || car.name || ""} ${car.category || ""}`.toLowerCase();
+      if (carIdentifier.includes("hycross")) return false;
       const key = `${(car.title || car.model || car.name || "").trim().toLowerCase()}_${(car.category || "").trim().toLowerCase()}_${car.seatingCapacity || car.seating || 4}_${(car.fuelType || "").trim().toLowerCase()}`;
       if (seen.has(key)) return false;
       seen.add(key);
@@ -691,7 +693,8 @@ function SelectVehicleContent() {
         car.includedKms = effectiveTripKm;
       }
 
-      const standardRateFare = (isLocalBooking || isAirportBooking)
+      const isFixedOneWay = !isLocalBooking && !isAirportBooking && !isRoundTripBooking && Boolean(car.pricing?.isFixedRoute ?? car.pricing?.fixedRoute);
+      const standardRateFare = (isLocalBooking || isAirportBooking || isFixedOneWay)
         ? (car.pricing?.originalPrice || car.dailyPrice || car.baseFare || 2000)
         : (effectiveTripKm > 0 && perKmRate > 0
           ? Math.round(effectiveTripKm * perKmRate)
@@ -820,32 +823,75 @@ function SelectVehicleContent() {
           gstPercentage: pricingConfig.gstPercentage,
           driverAllowancePercentage: pricingConfig.driverAllowancePercentage,
           advanceAmount: advance,
-          perDayRate: dailyPrice
+          perDayRate: dailyPrice,
+          isFixedRoute: Boolean(car.pricing?.isFixedRoute ?? car.pricing?.fixedRoute)
         },
         inclusions: resolvedInclusions,
         exclusions: resolvedExclusions
       };
     });
 
-    // Group priced vehicles by model + category + seating so each model shows only its priced fuel options
+    // Group priced vehicles: by category+seating for fixed One-Way Hatchback/Sedan/SUV routes,
+    // while keeping Innova, Innova Crysta, Tempo, Urbania, and Bus as separate exact-model cards.
     const grouped = new Map();
     pricedList.forEach((item) => {
-      const modelKey = `${(item.title || "").trim().toLowerCase()}_${(item.category || "").trim().toLowerCase()}_${item.seatingCapacity || 4}`;
+      const isFixed = Boolean(item.pricing?.isFixedRoute ?? item.pricing?.fixedRoute);
+      const combinedLabel = `${item.category || ""} ${item.title || ""}`.toLowerCase();
+      const titleLower = (item.title || "").trim().toLowerCase();
+      const catLower = (item.category || "").trim().toLowerCase();
+      const seats = item.seatingCapacity || 4;
+
+      let modelKey;
+      if (titleLower.includes("crysta") || (catLower.includes("crysta") && !titleLower.includes("innova"))) {
+        modelKey = `exact_innova_crysta_${seats}`;
+      } else if (titleLower.includes("innova") || catLower === "innova") {
+        modelKey = `exact_innova_${seats}`;
+      } else if (/(tempo|bus|urbania)/i.test(combinedLabel)) {
+        modelKey = `exact_${titleLower}_${catLower}_${seats}`;
+      } else if (isFixed) {
+        modelKey = `fixed_${catLower}_${seats}`;
+      } else {
+        modelKey = `${titleLower}_${catLower}_${seats}`;
+      }
+
       if (!grouped.has(modelKey)) {
         grouped.set(modelKey, {
           ...item,
+          modelNames: item.title ? [item.title] : [],
           availableFuels: [item.fuelType],
           fuelVariants: { [item.fuelType]: item },
         });
       } else {
         const existing = grouped.get(modelKey);
+        if (item.title && !existing.modelNames.includes(item.title)) {
+          existing.modelNames.push(item.title);
+        }
         if (!existing.fuelVariants[item.fuelType]) {
           existing.fuelVariants[item.fuelType] = item;
           existing.availableFuels.push(item.fuelType);
         }
       }
     });
-    return Array.from(grouped.values());
+    return Array.from(grouped.values()).map((entry) => {
+      if (!(entry.pricing?.isFixedRoute ?? entry.pricing?.fixedRoute)) return entry;
+      const names = entry.modelNames || [entry.title];
+      const combinedEntry = `${entry.category || ""} ${entry.title || ""}`.toLowerCase();
+      const isExactCat = /(crysta|hycross|tempo|bus|urbania|innova)/i.test(combinedEntry);
+      const displayTitle = names.length > 1 ? names.slice(0, 2).join(", ") : (names[0] || entry.title);
+      const titleTag = (!isExactCat && names.length > 1) ? "or similar" : (isExactCat ? "exact model" : "or similar");
+      const enrichedVariants = Object.fromEntries(
+        Object.entries(entry.fuelVariants || {}).map(([fuelKey, variant]) => [
+          fuelKey,
+          { ...variant, displayTitle, titleTag },
+        ])
+      );
+      return {
+        ...entry,
+        displayTitle,
+        titleTag,
+        fuelVariants: enrichedVariants,
+      };
+    });
   }, [backendVehicles, activeDistance, effectiveTripDistance, isRoundTripBooking, isAirportBooking, tripDays, trip.from, trip.tripType, isLocalBooking, pricingConfig, googleRouteDetails]);
 
   // Dynamic Filter Counts based on live vehicles
@@ -1030,6 +1076,8 @@ function SelectVehicleContent() {
         car: {
           id: vehicle.id,
           title: vehicle.title,
+          displayTitle: vehicle.displayTitle || null,
+          titleTag: vehicle.titleTag || null,
           model: vehicle.model || vehicle.modelName || (vehicle.title ? vehicle.title.split(" ")[0] : "Swift"),
           modelName: vehicle.modelName || vehicle.model || (vehicle.title ? vehicle.title.split(" ")[0] : "Swift"),
           category: vehicle.category,
@@ -1675,7 +1723,12 @@ function SelectVehicleContent() {
                             onClick={() => setSelectedVehicleForDetail(activeCar)}
                             className="font-bold text-[#003c80] text-sm sm:text-base leading-tight line-clamp-2 hover:underline cursor-pointer"
                           >
-                            {activeCar.title}
+                            {car.displayTitle || activeCar.title}
+                            {car.titleTag && (
+                              <span className="italic font-normal text-slate-400 text-xs ml-1.5">
+                                {car.titleTag}
+                              </span>
+                            )}
                           </h4>
                         </div>
 
@@ -1804,7 +1857,12 @@ function SelectVehicleContent() {
                             onClick={() => setSelectedVehicleForDetail(activeCar)}
                             className="font-bold text-[#003c80] text-base hover:underline cursor-pointer"
                           >
-                            {activeCar.title}
+                            {car.displayTitle || activeCar.title}
+                            {car.titleTag && (
+                              <span className="italic font-normal text-slate-400 text-xs ml-1.5">
+                                {car.titleTag}
+                              </span>
+                            )}
                           </h4>
                           <span className="text-[11px] font-bold text-slate-500 uppercase">
                             ({activeCar.vehicleType || "Hatchback"})

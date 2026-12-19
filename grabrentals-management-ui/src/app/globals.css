@@ -5,10 +5,10 @@
   --foreground: #0f172a;
   --card-bg: #ffffff;
   --card-border: #e2e8f0;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
+  --primary: #003c80;
+  --primary-hover: #01284f;
   --primary-light: #eff6ff;
-  --accent-amber: #d97706;
+  --accent-amber: #ff850d;
 }
 
 body {

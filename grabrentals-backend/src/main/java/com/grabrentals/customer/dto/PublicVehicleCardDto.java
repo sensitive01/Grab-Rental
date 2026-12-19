@@ -73,5 +73,8 @@ public class PublicVehicleCardDto {
         private BigDecimal petCharge;
         private BigDecimal vendorPetCharge;
         private Integer baseIncludedKm;
+        @com.fasterxml.jackson.annotation.JsonProperty("isFixedRoute")
+        private Boolean isFixedRoute;
+        private BigDecimal routeVendorFare;
     }
 }

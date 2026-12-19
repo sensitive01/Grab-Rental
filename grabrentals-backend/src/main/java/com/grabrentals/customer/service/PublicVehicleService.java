@@ -35,6 +35,9 @@ public class PublicVehicleService {
     private final com.grabrentals.tariff.service.DriverAllowanceService driverAllowanceService;
     private final com.grabrentals.tariff.service.AirportTariffService airportTariffService;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.grabrentals.tariff.service.OneWayRouteTariffService oneWayRouteTariffService;
+
     public BookingResponse getBookingByReference(String bookingReference) {
         Booking booking = bookingRepository.findByBookingReference(bookingReference)
                 .orElseThrow(() -> new ResourceNotFoundException("Booking not found: " + bookingReference));
@@ -328,6 +331,10 @@ public class PublicVehicleService {
                 String model = (config.getModelName() != null && !config.getModelName().isBlank())
                         ? config.getModelName().trim()
                         : "Standard Fleet";
+                if (model.toLowerCase().contains("hycross")
+                        || (config.getCategory() != null && config.getCategory().toLowerCase().contains("hycross"))) {
+                    continue;
+                }
                 int seats = 4;
                 try {
                     if (config.getSeatingCapacity() != null && !config.getSeatingCapacity().isBlank()) {
@@ -349,8 +356,16 @@ public class PublicVehicleService {
                             pickupCity, pickupState, airportDir, config.getCategory(), model, String.valueOf(seats), distanceKm, pDate, pTime
                     ).isPresent();
                 }
+                boolean hasOneWayRoute = false;
+                if (isOneWay && oneWayRouteTariffService != null) {
+                    String resolvedToCity = (toCity != null && !toCity.isBlank()) ? toCity.trim() : extractCityAndState(cleanTo)[0];
+                    String candidateFuel = (config.getFuelType() != null && !config.getFuelType().isBlank()) ? config.getFuelType() : "Diesel";
+                    hasOneWayRoute = oneWayRouteTariffService.findMatchingRouteTariff(
+                            pickupCity, resolvedToCity, config.getCategory(), model, candidateFuel, parseDateSafely(pickupDate)
+                    ).isPresent();
+                }
 
-                if ((hasTariff == null || !hasTariff) && !hasAirportSlab) {
+                if ((hasTariff == null || !hasTariff) && !hasAirportSlab && !hasOneWayRoute) {
                     // Only show car models where pricing/tariff has been added by admin for this service type
                     continue;
                 }
@@ -579,6 +594,40 @@ public class PublicVehicleService {
                             "Extra KM Charge: ₹" + extraKm + "/km beyond " + airportKm + " km",
                             "Airport Toll & Parking (if applicable) at actuals"
                     ));
+                } else if (isOneWay && oneWayRouteTariffService != null) {
+                    String resolvedToCity = (toCity != null && !toCity.isBlank()) ? toCity.trim() : extractCityAndState(cleanTo)[0];
+                    var routeOpt = oneWayRouteTariffService.findMatchingRouteTariff(
+                            pickupCity, resolvedToCity, config.getCategory(), model, fuel, parseDateSafely(pickupDate)
+                    );
+                    if (routeOpt.isPresent()) {
+                        var rt = routeOpt.get();
+                        int routeKm = (rt.getIncludedKm() != null && rt.getIncludedKm() > 0) ? rt.getIncludedKm() : 350;
+                        BigDecimal routeExtraKm = rt.getExtraKmRate() != null ? rt.getExtraKmRate() : postRate;
+                        BigDecimal origRouteFare = rt.getCustomerFare();
+                        if (distanceKm > routeKm && routeExtraKm.compareTo(BigDecimal.ZERO) > 0) {
+                            origRouteFare = origRouteFare.add(routeExtraKm.multiply(BigDecimal.valueOf(distanceKm - routeKm))).setScale(0, RoundingMode.HALF_UP);
+                        }
+                        BigDecimal discRoutePct = (rt.getDiscountPercentage() != null && rt.getDiscountPercentage().compareTo(BigDecimal.ZERO) > 0)
+                                ? rt.getDiscountPercentage()
+                                : BigDecimal.ZERO;
+                        BigDecimal finalRouteFare = origRouteFare;
+                        if (discRoutePct.compareTo(BigDecimal.ZERO) > 0) {
+                            BigDecimal dRate = discRoutePct.divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP);
+                            finalRouteFare = origRouteFare.subtract(origRouteFare.multiply(dRate)).setScale(0, RoundingMode.HALF_UP);
+                        }
+                        card.setDailyPrice(finalRouteFare);
+                        card.setIncludedKms(routeKm);
+                        card.setPerKmRate(routeExtraKm);
+                        card.setExtraKmRate(routeExtraKm);
+                        if (card.getPricing() != null) {
+                            card.getPricing().setOriginalPrice(origRouteFare);
+                            card.getPricing().setDiscountedPrice(finalRouteFare);
+                            card.getPricing().setBaseFare(finalRouteFare);
+                            card.getPricing().setDiscountPercentage(discRoutePct);
+                            card.getPricing().setIsFixedRoute(Boolean.TRUE);
+                            card.getPricing().setRouteVendorFare(rt.getVendorFare());
+                        }
+                    }
                 }
 
                 if (card.getPricing() != null) {
@@ -593,6 +642,10 @@ public class PublicVehicleService {
             List<Vehicle> availableVehicles = vehicleRepository.findByStatus(VehicleStatus.AVAILABLE);
             for (Vehicle v : availableVehicles) {
                 String model = (v.getModel() != null && !v.getModel().isBlank()) ? v.getModel().trim() : "Standard Fleet";
+                if (model.toLowerCase().contains("hycross")
+                        || (v.getVehicleType() != null && v.getVehicleType().toLowerCase().contains("hycross"))) {
+                    continue;
+                }
                 int seats = v.getSeatingCapacity() != null ? v.getSeatingCapacity() : 4;
 
                 Map<String, Object> rateContext = vehicleTariffService.calculateRate(

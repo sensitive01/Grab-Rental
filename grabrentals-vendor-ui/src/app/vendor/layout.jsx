@@ -84,7 +84,7 @@ export default function VendorLayout({ children }) {
 
       {/* Main Content Area */}
       <div className="lg:pl-72 flex flex-col flex-1 min-w-0 max-w-full overflow-x-hidden">
-        <TopLanguageBar theme="slate" />
+        <TopLanguageBar theme="light" />
         <TopNavbar onMenuClick={() => setSidebarOpen(true)} />
 
         {/* Global Pending Admin Approval Notice Banner */}

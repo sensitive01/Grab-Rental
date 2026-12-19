@@ -104,6 +104,7 @@ export const ADMIN_NAV = [
       { label: "Search History", href: "/admin/search-history", icon: Navigation },
       { label: "Vehicles Models", href: "/admin/vehicle-models", icon: Layers },
       { label: "Pricing Matrix", href: "/admin/pricing", icon: IndianRupee },
+      { label: "One-Way Route Pricing", href: "/admin/one-way-routes", icon: Navigation },
       { label: "Driver Allowance", href: "/admin/driver-allowance", icon: UserCheck },
       { label: "GST & Add-on Pricing", href: "/admin/settings", icon: Sliders },
       { label: "Coupons & Offers", href: "/admin/coupons", icon: Ticket },
@@ -210,19 +211,21 @@ export function Sidebar({ role = "OPERATIONS", isOpen = true, onClose }) {
       {/* Sidebar container */}
       <aside
         className={cn(
-          "fixed top-0 bottom-0 left-0 z-40 w-64 bg-slate-900 text-slate-300 flex flex-col transition-transform duration-200 ease-in-out border-r border-slate-800",
+          "fixed top-0 bottom-0 left-0 z-40 w-64 bg-[#003c80] text-white/90 flex flex-col transition-transform duration-200 ease-in-out border-r border-[#01284f]",
           isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
       >
         {/* Brand Header */}
-        <div className="h-16 px-5 flex items-center justify-between border-b border-slate-800 bg-slate-950/60">
+        <div className="h-16 px-5 flex items-center justify-between border-b border-white/10 bg-[#01284f]/80">
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/brand-logo.png"
-              alt="Grab Rentals"
-              className="h-9 w-auto object-contain drop-shadow-sm shrink-0"
-            />
+            <div className="bg-white rounded-xl p-1 shadow-xs shrink-0">
+              <img
+                src="/images/brand-logo.png"
+                alt="Grab Rentals"
+                className="h-8 w-auto object-contain"
+              />
+            </div>
             <div>
               <div className="font-extrabold text-white text-sm tracking-tight flex items-center gap-1.5">
                 <span>Grab Rentals</span>
@@ -244,14 +247,14 @@ export function Sidebar({ role = "OPERATIONS", isOpen = true, onClose }) {
         </div>
 
         {/* Role Pill */}
-        <div className="px-4 py-2.5 bg-slate-950/30 border-b border-slate-800/80 flex items-center justify-between text-xs">
-          <span className="text-[11px] text-slate-400">Current Role</span>
+        <div className="px-4 py-2.5 bg-[#01284f]/50 border-b border-white/10 flex items-center justify-between text-xs">
+          <span className="text-[11px] text-white/75">Current Role</span>
           <span
             className={cn(
               "text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full border",
               isOps
-                ? "bg-amber-500/10 text-amber-400 border-amber-500/30"
-                : "bg-blue-500/10 text-blue-400 border-blue-500/30"
+                ? "bg-[#ff850d]/20 text-[#ff850d] border-[#ff850d]/40"
+                : "bg-white/15 text-white border-white/30"
             )}
           >
             {isOps ? "Operations Staff" : "System Admin"}
@@ -262,7 +265,7 @@ export function Sidebar({ role = "OPERATIONS", isOpen = true, onClose }) {
         <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-6 no-scrollbar">
           {navSections.map((section, idx) => (
             <div key={idx}>
-              <div className="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <div className="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-white/60">
                 {section.title}
               </div>
               <div className="space-y-0.5">
@@ -304,10 +307,8 @@ export function Sidebar({ role = "OPERATIONS", isOpen = true, onClose }) {
                       className={cn(
                         "group flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150",
                         isActive
-                          ? isOps
-                            ? "bg-amber-500/15 text-amber-300 font-semibold"
-                            : "bg-blue-500/15 text-blue-300 font-semibold"
-                          : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/60"
+                          ? "bg-[#ff850d] text-white font-semibold shadow-sm"
+                          : "text-white/80 hover:text-white hover:bg-white/10"
                       )}
                     >
                       <div className="flex items-center gap-2.5">
@@ -315,10 +316,8 @@ export function Sidebar({ role = "OPERATIONS", isOpen = true, onClose }) {
                           className={cn(
                             "w-4 h-4 shrink-0 transition-colors",
                             isActive
-                              ? isOps
-                                ? "text-amber-400"
-                                : "text-blue-400"
-                              : "text-slate-500 group-hover:text-slate-300"
+                              ? "text-white"
+                              : "text-white/65 group-hover:text-white"
                           )}
                         />
                         <span>{item.label}</span>
@@ -328,10 +327,8 @@ export function Sidebar({ role = "OPERATIONS", isOpen = true, onClose }) {
                           className={cn(
                             "text-[10px] font-bold px-1.5 py-0.2 rounded-full",
                             isActive
-                              ? isOps
-                                ? "bg-amber-500 text-slate-950"
-                                : "bg-blue-500 text-white"
-                              : "bg-slate-800 text-slate-400 group-hover:bg-slate-700"
+                              ? "bg-white/25 text-white"
+                              : "bg-white/15 text-white group-hover:bg-white/25"
                           )}
                         >
                           {badgeText}
@@ -346,7 +343,7 @@ export function Sidebar({ role = "OPERATIONS", isOpen = true, onClose }) {
         </nav>
 
         {/* Footer info */}
-        <div className="p-3 border-t border-slate-800 bg-slate-950/40 text-[11px] text-slate-500 flex items-center justify-between">
+        <div className="p-3 border-t border-white/10 bg-[#01284f]/70 text-[11px] text-white/75 flex items-center justify-between">
           <span>Grab Rentals v2.4</span>
           <span className="inline-flex items-center gap-1 text-emerald-400">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>

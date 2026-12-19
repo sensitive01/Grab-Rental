@@ -183,9 +183,9 @@ export default function Home() {
       </section>
 
       {/* 3. Choose Your Travel Class (Vehicle Cards Auto-Scroll Marquee) */}
-      <section className="bg-orange-600 py-12 sm:py-20 overflow-hidden">
+      <section className="bg-[#003c80] py-12 sm:py-20 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center mb-8 sm:mb-10">
-          <h2 className="text-2xl sm:text-3xl font-black text-[#003c80] mb-2 sm:mb-3">
+          <h2 className="text-2xl sm:text-3xl font-black text-white mb-2 sm:mb-3">
             {t("choose_travel_class") || "Choose Your Travel Class"}
           </h2>
           <p className="text-xs sm:text-sm text-white/90 font-medium max-w-2xl mx-auto">
@@ -269,10 +269,10 @@ export default function Home() {
       */}
 
       {/* 5. The Standard of Excellence (5 Circular Icon Pillars) */}
-      <section className="py-12 sm:py-20 bg-orange-600">
+      <section className="py-12 sm:py-20 bg-[#003c80]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10 sm:mb-14">
-            <h2 className="text-2xl sm:text-3xl font-black text-[#003c80] mb-2">
+            <h2 className="text-2xl sm:text-3xl font-black text-white mb-2">
               {t("standard_of_excellence") || "The Standard of Excellence"}
             </h2>
             <p className="text-xs sm:text-sm text-white/90 font-medium max-w-xl mx-auto">
@@ -404,10 +404,10 @@ export default function Home() {
       </section>
 
       {/* 7. What Our Customers Say (Testimonials) */}
-      <section className="py-12 sm:py-20 bg-orange-600">
+      <section className="py-12 sm:py-20 bg-[#003c80]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10 sm:mb-12">
-            <h2 className="text-2xl sm:text-3xl font-black text-[#003c80] mb-2">
+            <h2 className="text-2xl sm:text-3xl font-black text-white mb-2">
               What Our Customers Say
             </h2>
             <p className="text-xs sm:text-sm text-white font-medium">

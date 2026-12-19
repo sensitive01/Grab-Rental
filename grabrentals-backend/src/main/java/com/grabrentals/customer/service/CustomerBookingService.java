@@ -76,6 +76,9 @@ public class CustomerBookingService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private FareVerificationService fareVerificationService;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.grabrentals.tariff.service.OneWayRouteTariffService oneWayRouteTariffService;
+
     @Value("${app.invoice.scenario2-enabled:false}")
     private boolean scenario2Enabled;
 
@@ -2008,6 +2011,24 @@ public class CustomerBookingService {
             int distanceKm = extractDistanceKm(booking);
 
             BigDecimal finalPayout;
+            if ("OUTSTATION".equalsIgnoreCase(serviceType)
+                    && !rawTripType.contains("ROUND")
+                    && oneWayRouteTariffService != null) {
+                var routeOpt = oneWayRouteTariffService.findMatchingRouteTariff(
+                        city, booking.getDropCity(), category, model, fuelType,
+                        booking.getPickupDateTime() != null ? booking.getPickupDateTime().toLocalDate() : null
+                );
+                if (routeOpt.isPresent()) {
+                    var rt = routeOpt.get();
+                    int incKm = rt.getIncludedKm() != null && rt.getIncludedKm() > 0 ? rt.getIncludedKm() : 350;
+                    BigDecimal vFare = rt.getVendorFare() != null ? rt.getVendorFare() : BigDecimal.ZERO;
+                    BigDecimal vExtra = rt.getVendorExtraKmRate() != null ? rt.getVendorExtraKmRate() : BigDecimal.ZERO;
+                    if (distanceKm > incKm && vExtra.compareTo(BigDecimal.ZERO) > 0) {
+                        vFare = vFare.add(vExtra.multiply(BigDecimal.valueOf(distanceKm - incKm)));
+                    }
+                    return vFare.setScale(2, RoundingMode.HALF_UP);
+                }
+            }
             if ("AIRPORT".equalsIgnoreCase(serviceType)) {
                 BigDecimal airportVendorFare = (BigDecimal) rateContext.get("airportVendorFare");
                 Integer airportIncludedKm = (Integer) rateContext.get("airportIncludedKm");

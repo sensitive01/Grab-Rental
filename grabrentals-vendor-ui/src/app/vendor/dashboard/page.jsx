@@ -217,50 +217,50 @@ export default function VendorDashboard() {
 
 
       {/* Welcome Banner */}
-      <div className="bg-slate-900 rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg border border-slate-800">
+      <div className="bg-[#003c80] rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg border border-[#01284f]">
         <img
           src="/images/hero-bg.jpg"
           alt="Fleet Operations"
-          className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none"
+          className="absolute inset-0 w-full h-full object-cover opacity-15 pointer-events-none"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/90 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#003c80] via-[#003c80]/90 to-[#01284f]/70 pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 uppercase tracking-wider">
+              <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-[#ff850d] text-white uppercase tracking-wider">
                 Fleet Partner Hub
               </span>
-              <span className="text-xs text-slate-400 font-medium">
+              <span className="text-xs text-white/75 font-medium">
                 Vendor ID: {currentUser?.id ? `VND-${currentUser.id.slice(0, 8).toUpperCase()}` : "VND-PARTNER"}
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
               Welcome back, {currentUser?.name || "Vendor Partner"}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400 max-w-2xl">
-              {currentUser?.businessName || "Fleet Operations"} · {currentUser?.email || "vendor@grabrentals.com"}. You have <strong className="text-amber-400">{requests.length} incoming booking requests</strong> awaiting your approval.
+            <p className="text-xs sm:text-sm text-white/80 max-w-2xl">
+              {currentUser?.businessName || "Fleet Operations"} · {currentUser?.email || "vendor@grabrentals.com"}. You have <strong className="text-[#ff850d]">{requests.length} incoming booking requests</strong> awaiting your approval.
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 w-full sm:flex sm:w-auto items-center flex-wrap">
             <Link
               href="/vendor/bookings/requests"
-              className="px-3 sm:px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider transition-all shadow-md shadow-amber-500/20 flex items-center justify-center gap-1.5 text-center"
+              className="px-3 sm:px-4 py-2.5 rounded-xl bg-[#ff850d] hover:bg-[#e67300] text-white text-xs font-black uppercase tracking-wider transition-all shadow-md shadow-black/15 flex items-center justify-center gap-1.5 text-center"
             >
               <Sparkles className="w-4 h-4 shrink-0" /> View Requests ({loading ? "..." : requests.length})
             </Link>
             <Link
               href="/vendor/vehicles/add"
-              className="px-3 sm:px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-colors border border-slate-700 flex items-center justify-center text-center"
+              className="px-3 sm:px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition-colors border border-white/20 flex items-center justify-center text-center"
             >
               + Add Vehicle
             </Link>
             <button
               type="button"
               onClick={() => setResetPasswordOpen(true)}
-              className="px-3 sm:px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-colors border border-slate-700 flex items-center justify-center gap-1.5 text-center cursor-pointer shadow-xs"
+              className="px-3 sm:px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition-colors border border-white/20 flex items-center justify-center gap-1.5 text-center cursor-pointer shadow-xs"
             >
-              <KeyRound className="w-4 h-4 text-amber-400 shrink-0" />
+              <KeyRound className="w-4 h-4 text-[#ff850d] shrink-0" />
               <span>Reset Password</span>
             </button>
             <button
@@ -268,9 +268,9 @@ export default function VendorDashboard() {
               onClick={loadData}
               disabled={loading}
               title="Refresh Dashboard"
-              className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition-colors border border-slate-700 flex items-center justify-center disabled:opacity-50 cursor-pointer"
+              className="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white transition-colors border border-white/20 flex items-center justify-center disabled:opacity-50 cursor-pointer"
             >
-              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-amber-400" : ""}`} />
+              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-[#ff850d]" : ""}`} />
             </button>
           </div>
         </div>

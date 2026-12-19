@@ -27,19 +27,19 @@ export const Button = forwardRef(function Button(
 
   const variants = {
     primary:
-      "bg-blue-600 hover:bg-blue-700 text-white shadow-sm focus:ring-blue-500",
+      "bg-[#003c80] hover:bg-[#01284f] text-white shadow-sm focus:ring-[#003c80]",
     secondary:
       "bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-xs focus:ring-slate-400",
     danger:
       "bg-rose-600 hover:bg-rose-700 text-white shadow-sm focus:ring-rose-500",
     amber:
-      "bg-amber-600 hover:bg-amber-700 text-white shadow-sm focus:ring-amber-500",
+      "bg-[#ff850d] hover:bg-[#e67300] text-white shadow-sm focus:ring-[#ff850d]",
     emerald:
       "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm focus:ring-emerald-500",
     ghost:
       "bg-transparent hover:bg-slate-100 text-slate-700 focus:ring-slate-300",
     outline:
-      "bg-transparent hover:bg-blue-50 text-blue-600 border border-blue-600 focus:ring-blue-500",
+      "bg-transparent hover:bg-[#003c80]/5 text-[#003c80] border border-[#003c80] focus:ring-[#003c80]",
     dark:
       "bg-slate-900 hover:bg-slate-800 text-white shadow-sm focus:ring-slate-900",
   };

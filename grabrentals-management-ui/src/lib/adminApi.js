@@ -779,6 +779,32 @@ export const adminApi = {
     return res.data?.data || [];
   },
 
+  // === ONE-WAY ROUTE TARIFFS ===
+  async getOneWayRoutes(params = {}) {
+    try {
+      const res = await axiosClient.get("/api/admin/one-way-routes", { params });
+      return res.data?.data || [];
+    } catch (err) {
+      console.warn("Failed to fetch one-way route tariffs:", err.message);
+      return [];
+    }
+  },
+
+  async saveOneWayRoute(data) {
+    const res = await axiosClient.post("/api/admin/one-way-routes", data);
+    return res.data;
+  },
+
+  async deleteOneWayRoute(id) {
+    const res = await axiosClient.delete(`/api/admin/one-way-routes/${id}`);
+    return res.data;
+  },
+
+  async toggleOneWayRouteStatus(id, status) {
+    const res = await axiosClient.put(`/api/admin/one-way-routes/${id}/status`, { status });
+    return res.data;
+  },
+
   async calculateRate(params) {
     const res = await axiosClient.get("/api/vehicles/rate-calculator", { params });
     return res.data;

@@ -126,7 +126,9 @@ export function TopLanguageBar({ theme = "slate", className = "" }) {
       className={`w-full py-1.5 sm:py-2 px-3 sm:px-6 flex items-center justify-center sm:justify-end border-b transition-colors relative z-50 notranslate ${
         theme === "amber"
           ? "bg-gradient-to-r from-amber-500 via-amber-500 to-amber-600 text-slate-950 border-amber-600/80 shadow-xs"
-          : "bg-slate-900/95 backdrop-blur-md text-white border-slate-800/80 shadow-xs"
+          : theme === "light"
+            ? "bg-white/95 backdrop-blur-md text-slate-700 border-slate-200 shadow-2xs"
+            : "bg-slate-900/95 backdrop-blur-md text-white border-slate-800/80 shadow-xs"
       } ${className}`}
       translate="no"
     >
@@ -142,10 +144,14 @@ export function TopLanguageBar({ theme = "slate", className = "" }) {
                   isActive
                     ? theme === "amber"
                       ? "text-slate-950 font-black underline underline-offset-4 decoration-2"
-                      : "text-amber-400 font-extrabold underline underline-offset-4 decoration-2"
+                      : theme === "light"
+                        ? "text-[#003c80] font-extrabold underline underline-offset-4 decoration-2"
+                        : "text-amber-400 font-extrabold underline underline-offset-4 decoration-2"
                     : theme === "amber"
                       ? "text-slate-900/80 hover:text-slate-950 font-semibold"
-                      : "text-slate-300 hover:text-amber-300 font-semibold"
+                      : theme === "light"
+                        ? "text-slate-500 hover:text-[#003c80] font-semibold"
+                        : "text-slate-300 hover:text-amber-300 font-semibold"
                 }`}
                 title={lang.name}
               >
@@ -154,7 +160,7 @@ export function TopLanguageBar({ theme = "slate", className = "" }) {
               {idx < TOP_LANGUAGES.length - 1 && (
                 <span
                   className={`${
-                    theme === "amber" ? "text-amber-900/40" : "text-slate-600"
+                    theme === "amber" ? "text-amber-900/40" : theme === "light" ? "text-slate-300" : "text-slate-600"
                   } font-bold select-none text-[10px]`}
                 >
                   |

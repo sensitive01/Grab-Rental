@@ -152,8 +152,8 @@ export default function VehicleClassSelector({ onSelect, defaultSelected = null 
   return (
     <div className="relative w-full overflow-hidden marquee-container py-2">
       {/* Edge Gradient Fades */}
-      <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-12 sm:w-28 bg-gradient-to-r from-orange-600 via-orange-600/80 to-transparent z-10" />
-      <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-12 sm:w-28 bg-gradient-to-l from-orange-600 via-orange-600/80 to-transparent z-10" />
+      <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-12 sm:w-28 bg-gradient-to-r from-[#003c80] via-[#003c80]/80 to-transparent z-10" />
+      <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-12 sm:w-28 bg-gradient-to-l from-[#003c80] via-[#003c80]/80 to-transparent z-10" />
 
       {/* Infinite Auto-Scroll Track */}
       <div className="animate-marquee-infinite">

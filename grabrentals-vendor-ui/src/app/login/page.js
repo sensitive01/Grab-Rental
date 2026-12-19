@@ -174,14 +174,14 @@ function LoginContent() {
   };
 
   return (
-    <div className="min-h-screen min-h-dvh relative flex flex-col justify-between bg-slate-950 text-white selection:bg-amber-500 selection:text-slate-950 overflow-x-hidden">
+    <div className="min-h-screen min-h-dvh relative flex flex-col justify-between bg-slate-50 text-slate-900 selection:bg-[#ff850d] selection:text-white overflow-x-hidden">
       
       {/* Ambient background glows */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] h-[540px] bg-amber-500/10 rounded-full blur-[130px] pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] opacity-25 pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] h-[540px] bg-[#003c80]/5 rounded-full blur-[130px] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px] opacity-35 pointer-events-none" />
 
-      {/* Top Language Navigation Bar matching Vendor Slate Theme */}
-      <TopLanguageBar theme="slate" />
+      {/* Top Language Navigation Bar */}
+      <TopLanguageBar theme="light" />
 
       {/* Main Navigation Header */}
       <header className="w-full max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-5 flex items-center justify-between gap-2 sm:gap-3 relative z-50">
@@ -189,16 +189,16 @@ function LoginContent() {
           <img
             src="/images/brand-logo.png"
             alt="Grab Rentals"
-            className="h-8 sm:h-10 w-auto object-contain drop-shadow-md group-hover:scale-105 transition-transform shrink-0"
+            className="h-8 sm:h-10 w-auto object-contain drop-shadow-xs group-hover:scale-105 transition-transform shrink-0"
           />
-          <span className="hidden sm:inline-block font-black text-xs sm:text-sm tracking-wider uppercase text-amber-400 whitespace-nowrap notranslate" translate="no">
+          <span className="hidden sm:inline-block font-black text-xs sm:text-sm tracking-wider uppercase text-[#003c80] whitespace-nowrap notranslate" translate="no">
             {t("portal_brand") || "Partner Portal"}
           </span>
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {/* WhatsApp & Phone Helpline Buttons */}
-          <div className="flex items-center gap-1.5 sm:gap-2 bg-slate-900/90 border border-slate-800 hover:border-slate-700 px-2 sm:px-2.5 py-1.5 rounded-full transition-all shadow-xs shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 bg-white border border-slate-200 hover:border-slate-300 px-2 sm:px-2.5 py-1.5 rounded-full transition-all shadow-xs shrink-0">
             <a
               href="https://wa.me/919071100200?text=Hi,%20I%20have%20an%20enquiry%20regarding%20Grab%20Rentals%20Fleet%20Partner."
               target="_blank"
@@ -213,13 +213,13 @@ function LoginContent() {
             <a
               href="tel:+919071100200"
               title="Call Fleet Desk (+91 9071 100 200)"
-              className="w-6 h-6 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center justify-center transition-all hover:scale-105 shrink-0"
+              className="w-6 h-6 rounded-full bg-[#ff850d] hover:bg-[#e67300] text-white flex items-center justify-center transition-all hover:scale-105 shrink-0"
             >
               <Phone className="w-3 h-3" />
             </a>
             <a
               href="tel:+919071100200"
-              className="font-bold text-xs text-slate-200 hover:text-amber-400 transition-colors tracking-tight hidden md:inline whitespace-nowrap"
+              className="font-bold text-xs text-slate-700 hover:text-[#003c80] transition-colors tracking-tight hidden md:inline whitespace-nowrap"
             >
               9071 100 200
             </a>
@@ -227,7 +227,7 @@ function LoginContent() {
 
           <Link
             href="/register"
-            className="text-xs font-bold text-amber-400 hover:text-amber-300 transition-colors px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 whitespace-nowrap shrink-0"
+            className="text-xs font-bold text-[#003c80] hover:text-white transition-colors px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#003c80]/10 hover:bg-[#003c80] border border-[#003c80]/20 whitespace-nowrap shrink-0"
           >
             <span className="sm:hidden">{t("partner_register_short") || "Register"}</span>
             <span className="hidden sm:inline">{t("become_partner")}</span>
@@ -236,7 +236,7 @@ function LoginContent() {
             href="https://grabrentals.in/"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:flex text-xs font-medium text-slate-400 hover:text-amber-400 transition-colors items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-900/60 border border-transparent hover:border-slate-800 whitespace-nowrap"
+            className="hidden sm:flex text-xs font-medium text-slate-600 hover:text-[#003c80] transition-colors items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-100 border border-transparent hover:border-slate-200 whitespace-nowrap"
           >
             <span>{t("customer_app")}</span>
             <span className="text-[10px]">↗</span>
@@ -246,23 +246,23 @@ function LoginContent() {
 
       {/* Centered Sign-In Card */}
       <main className="flex-1 flex items-center justify-center px-3 sm:px-4 py-3 sm:py-8 relative z-10 w-full">
-        <div className="w-full max-w-[420px] bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-9 shadow-2xl shadow-black/70 space-y-4 sm:space-y-6">
+        <div className="w-full max-w-[420px] bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-9 shadow-xl shadow-slate-200/70 space-y-4 sm:space-y-6">
           
           {/* Header */}
           <div className="space-y-1 sm:space-y-2 text-center">
-            <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-500/10 border border-amber-500/25 text-amber-400 mx-auto flex items-center justify-center shadow-inner">
+            <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-[#003c80]/10 border border-[#003c80]/20 text-[#003c80] mx-auto flex items-center justify-center">
               <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <h1 className="text-base sm:text-2xl font-black text-white tracking-tight">
+            <h1 className="text-base sm:text-2xl font-black text-[#003c80] tracking-tight">
               {t("sign_in_title")}
             </h1>
-            <p className="text-[11px] sm:text-xs text-slate-400 max-w-xs mx-auto leading-relaxed">
+            <p className="text-[11px] sm:text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">
               {t("sign_in_subtitle")}
             </p>
           </div>
 
           {/* Sign-in Method Tabs */}
-          <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-950 border border-slate-800 text-[11px] sm:text-xs font-bold notranslate" translate="no">
+          <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200 text-[11px] sm:text-xs font-bold notranslate" translate="no">
             <button
               type="button"
               onClick={() => {
@@ -271,8 +271,8 @@ function LoginContent() {
               }}
               className={`py-2 px-1 rounded-lg transition-all flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer text-center ${
                 authMethod === "PHONE"
-                  ? "bg-amber-500 text-slate-950 shadow-sm font-extrabold"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-[#ff850d] text-white shadow-sm font-extrabold"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               <Phone className="w-3.5 h-3.5 shrink-0" />
@@ -286,8 +286,8 @@ function LoginContent() {
               }}
               className={`py-2 px-1 rounded-lg transition-all flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer text-center ${
                 authMethod === "EMAIL"
-                  ? "bg-amber-500 text-slate-950 shadow-sm font-extrabold"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-[#ff850d] text-white shadow-sm font-extrabold"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               <Lock className="w-3.5 h-3.5 shrink-0" />
@@ -297,16 +297,16 @@ function LoginContent() {
 
           {/* Error Alert */}
           {error && (
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-300 text-xs flex items-center gap-2.5 animate-in fade-in duration-150">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2.5 animate-in fade-in duration-150">
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
               <span className="leading-snug">{error}</span>
             </div>
           )}
 
           {/* Success Alert */}
           {successNotice && (
-            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs flex items-center gap-2.5 animate-in fade-in duration-150">
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs flex items-center gap-2.5 animate-in fade-in duration-150">
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
               <span className="leading-snug">{successNotice}</span>
             </div>
           )}
@@ -317,7 +317,7 @@ function LoginContent() {
               {!otpSent ? (
                 <form onSubmit={handleSendOtp} className="space-y-4">
                   <div className="space-y-1.5">
-                    <label className="block font-bold text-slate-300 notranslate" translate="no">
+                    <label className="block font-bold text-slate-700 notranslate" translate="no">
                       {t("mobile_number")}
                     </label>
                     <div className="relative">
@@ -333,7 +333,7 @@ function LoginContent() {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value.replace(/[^0-9]/g, ""))}
                         placeholder="98765 43210"
-                        className="w-full pl-14 pr-4 py-3 sm:py-2.5 bg-slate-950/80 border border-slate-800 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all text-base sm:text-xs font-bold tracking-wider"
+                        className="w-full pl-14 pr-4 py-3 sm:py-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#003c80] focus:ring-1 focus:ring-[#003c80] transition-all text-base sm:text-xs font-bold tracking-wider"
                       />
                     </div>
                   </div>
@@ -341,10 +341,10 @@ function LoginContent() {
                   <button
                     type="submit"
                     disabled={loading || phone.length < 10}
-                    className="w-full h-12 sm:h-11 py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] disabled:opacity-50 cursor-pointer bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-amber-500/25"
+                    className="w-full h-12 sm:h-11 py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md active:scale-[0.98] disabled:opacity-50 cursor-pointer bg-[#003c80] hover:bg-[#01284f] text-white"
                   >
                     {loading ? (
-                      <Loader2 className="w-4 h-4 animate-spin text-slate-950" />
+                      <Loader2 className="w-4 h-4 animate-spin text-white" />
                     ) : (
                       <>
                         <span className="notranslate" translate="no">{t("get_otp")}</span>
@@ -355,15 +355,15 @@ function LoginContent() {
                 </form>
               ) : (
                 <form onSubmit={handleVerifyOtp} className="space-y-4">
-                  <div className="p-3 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between text-xs">
+                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs">
                     <div>
-                      <span className="text-slate-400">Mobile: </span>
-                      <strong className="text-white">+91 {phone}</strong>
+                      <span className="text-slate-500">Mobile: </span>
+                      <strong className="text-slate-900">+91 {phone}</strong>
                     </div>
                     <button
                       type="button"
                       onClick={() => setOtpSent(false)}
-                      className="text-amber-400 font-bold hover:underline"
+                      className="text-[#ff850d] font-bold hover:underline"
                     >
                       Change
                     </button>
@@ -371,11 +371,11 @@ function LoginContent() {
 
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <label className="font-bold text-slate-300 notranslate" translate="no">
+                      <label className="font-bold text-slate-700 notranslate" translate="no">
                         {t("enter_otp")}
                       </label>
                       {devOtp && (
-                        <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800">
+                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                           Code: {devOtp}
                         </span>
                       )}
@@ -390,7 +390,7 @@ function LoginContent() {
                       value={otp}
                       onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ""))}
                       placeholder="• • • • • •"
-                      className="w-full text-center text-xl tracking-widest font-black py-3 sm:py-2.5 bg-slate-950/80 border border-slate-800 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all"
+                      className="w-full text-center text-xl tracking-widest font-black py-3 sm:py-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#003c80] focus:ring-1 focus:ring-[#003c80] transition-all"
                     />
                   </div>
 
@@ -402,7 +402,7 @@ function LoginContent() {
                       <button
                         type="button"
                         onClick={handleSendOtp}
-                        className="font-bold text-amber-400 hover:underline notranslate"
+                        className="font-bold text-[#ff850d] hover:underline notranslate"
                         translate="no"
                       >
                         {t("resend")}
@@ -413,10 +413,10 @@ function LoginContent() {
                   <button
                     type="submit"
                     disabled={loading || otp.length !== 6}
-                    className="w-full h-12 sm:h-11 py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] disabled:opacity-50 cursor-pointer bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-amber-500/25"
+                    className="w-full h-12 sm:h-11 py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md active:scale-[0.98] disabled:opacity-50 cursor-pointer bg-[#003c80] hover:bg-[#01284f] text-white"
                   >
                     {loading ? (
-                      <Loader2 className="w-4 h-4 animate-spin text-slate-950" />
+                      <Loader2 className="w-4 h-4 animate-spin text-white" />
                     ) : (
                       <>
                         <span className="notranslate" translate="no">{t("verify_otp")}</span>
@@ -433,7 +433,7 @@ function LoginContent() {
           {authMethod === "EMAIL" && (
             <form onSubmit={handlePasswordSubmit} className="space-y-4 text-xs">
               <div className="space-y-1.5">
-                <label className="block font-bold text-slate-300 notranslate" translate="no">
+                <label className="block font-bold text-slate-700 notranslate" translate="no">
                   {t("vendor_email")}
                 </label>
                 <div className="relative">
@@ -449,25 +449,25 @@ function LoginContent() {
                     value={loginPhone}
                     onChange={(e) => setLoginPhone(e.target.value.replace(/[^0-9]/g, "").slice(0, 10))}
                     placeholder="98765 43210"
-                    className="w-full pl-14 pr-4 py-3 sm:py-2.5 bg-slate-950/80 border border-slate-800 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all text-base sm:text-xs font-bold tracking-wider"
+                    className="w-full pl-14 pr-4 py-3 sm:py-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#003c80] focus:ring-1 focus:ring-[#003c80] transition-all text-base sm:text-xs font-bold tracking-wider"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="font-bold text-slate-300 notranslate" translate="no">
+                  <label className="font-bold text-slate-700 notranslate" translate="no">
                     {t("password_label")}
                   </label>
                   <Link
                     href="/reset-password"
-                    className="text-[11px] text-amber-400 hover:text-amber-300 font-semibold cursor-pointer hover:underline"
+                    className="text-[11px] text-[#ff850d] hover:text-[#e67300] font-semibold cursor-pointer hover:underline"
                   >
                     {t("forgot_password")}
                   </Link>
                 </div>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
@@ -475,12 +475,12 @@ function LoginContent() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full pl-10 pr-10 py-3 sm:py-2.5 bg-slate-950/80 border border-slate-800 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all text-base sm:text-xs"
+                    className="w-full pl-10 pr-10 py-3 sm:py-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#003c80] focus:ring-1 focus:ring-[#003c80] transition-all text-base sm:text-xs"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 cursor-pointer"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -493,19 +493,19 @@ function LoginContent() {
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="rounded border-slate-800 bg-slate-950 text-amber-500 focus:ring-amber-500"
+                    className="rounded border-slate-300 bg-white text-[#003c80] focus:ring-[#003c80]"
                   />
-                  <span className="text-slate-400 font-medium">{t("remember_session")}</span>
+                  <span className="text-slate-600 font-medium">{t("remember_session")}</span>
                 </label>
               </div>
 
               <button
                 type="submit"
                 disabled={loading || loginPhone.length < 10}
-                className="w-full h-12 sm:h-11 py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] disabled:opacity-50 cursor-pointer bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-amber-500/25"
+                className="w-full h-12 sm:h-11 py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md active:scale-[0.98] disabled:opacity-50 cursor-pointer bg-[#003c80] hover:bg-[#01284f] text-white"
               >
                 {loading ? (
-                  <Loader2 className="w-5 h-5 animate-spin text-slate-950" />
+                  <Loader2 className="w-5 h-5 animate-spin text-white" />
                 ) : (
                   <>
                     <span className="notranslate" translate="no">{t("use_password") || "Sign In"}</span>
@@ -520,7 +520,7 @@ function LoginContent() {
           <div className="pt-2 text-center">
             <Link
               href="/driver/login"
-              className="inline-block py-1 px-3 text-xs font-semibold text-slate-400 hover:text-amber-400 hover:bg-slate-800/40 rounded-lg transition-colors"
+              className="inline-block py-1 px-3 text-xs font-semibold text-slate-600 hover:text-[#003c80] hover:bg-slate-100 rounded-lg transition-colors"
             >
               Login as driver
             </Link>
@@ -528,11 +528,11 @@ function LoginContent() {
 
           {/* Registration Link */}
           <div className="pt-1 text-center">
-            <span className="text-slate-400 text-[11.5px]">
+            <span className="text-slate-500 text-[11.5px]">
               {t("dont_have_account")}{" "}
               <Link
                 href="/register"
-                className="text-amber-400 hover:text-amber-300 font-bold hover:underline"
+                className="text-[#ff850d] hover:text-[#e67300] font-bold hover:underline"
               >
                 {t("register_fleet")}
               </Link>
@@ -545,12 +545,12 @@ function LoginContent() {
       {/* Footer */}
       <footer className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[10.5px] sm:text-[11px] text-slate-500 text-center relative z-10">
         <span>© {new Date().getFullYear()} Grab Rentals • Partner Fleet Network</span>
-        <div className="flex items-center gap-3 text-slate-400">
-          <Link href="/terms" className="hover:text-amber-400 hover:underline">
+        <div className="flex items-center gap-3 text-slate-600">
+          <Link href="/terms" className="hover:text-[#003c80] hover:underline">
             Partner Terms & Conditions
           </Link>
           <span>•</span>
-          <Link href="/terms#code-of-conduct" className="hover:text-amber-400 hover:underline">
+          <Link href="/terms#code-of-conduct" className="hover:text-[#003c80] hover:underline">
             Chauffeur Conduct
           </Link>
         </div>
@@ -562,7 +562,7 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-950 flex items-center justify-center text-white text-xs">Loading portal...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-600 text-xs">Loading portal...</div>}>
       <LoginContent />
     </Suspense>
   );
