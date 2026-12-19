@@ -794,8 +794,7 @@ export default function ReviewPayPage() {
     (selectedAddons.expressway ? expresswayFee : 0) +
     (selectedAddons.languageChauffeur ? languageChauffeurFee : 0) +
     (selectedAddons.luggageCarrier ? luggageCarrierFee : 0) +
-    (selectedAddons.lessThan3Years ? lessThan3YearsFee : 0) +
-    (isPetrolOrCng && selectedAddons.dieselVehicle ? dieselVehicleFee : 0);
+    (selectedAddons.lessThan3Years ? lessThan3YearsFee : 0);
 
   // Dynamic GST (e.g. 5% or Flat amount)
   const isGstFlat = gstType === "FLAT" && gstAmount > 0;
@@ -1219,7 +1218,7 @@ export default function ReviewPayPage() {
         petCount: isPetFriendly ? petCount : null,
         petCharge: isPetFriendly ? petCharge : 0,
         vendorPetPayout: isPetFriendly ? vendorPetPayout : 0,
-        specialInstructions: `${specialInstructions ? specialInstructions.trim() + " | " : ""}${isPetFriendly ? `🐾 Pet Friendly Cab (${petType} × ${petCount}, Pet Fee: ₹${petCharge}) | ` : ""}${isLocal ? "Package: " + packageLabel + " | " : ""}${stopsVal ? "Intermediate Stops: " + stopsVal.replace(/\|/g, ", ") + " | " : ""}Vehicle: ${bookingConfig?.car?.title || "Fleet"} | Image: ${bookingConfig?.car?.image || ""} | Fuel: ${bookingConfig?.car?.fuel || "CNG"} | Distance: ${distanceKm} km${tollPrice > 0 ? " | FASTag Toll: ₹" + tollPrice : ""}${duration ? " | Est. Duration: " + duration : ""} | Rate: ₹${perKmRate}/km | ExtraKM: ₹${extraKmRate}/km${tariffDiscountAmount > 0 ? ` | Standard Rate: ₹${standardBaseFare} | Route Discount: ₹${tariffDiscountAmount} (${discountPercentage}% OFF)` : ""} | BaseFare: ₹${baseFare}${!isAirport ? ` | DriverAllowance: ₹${driverAllowance} (${driverAllowanceLabel})` : ""} | Taxes: ₹${taxes} (${gstLabel})${selectedAddons.expressway ? ` | Expressway Fastag Included (₹${expresswayFee})` : ""}${selectedAddons.languageChauffeur ? ` | Language Chauffeur (${chauffeurLanguage}) (₹${languageChauffeurFee})` : ""}${selectedAddons.luggageCarrier ? ` | Luggage Carrier Added (₹${luggageCarrierFee})` : ""}${selectedAddons.lessThan3Years ? ` | Less than 3 years Old Vehicle (₹${lessThan3YearsFee})` : ""}${isPetrolOrCng && selectedAddons.dieselVehicle ? ` | Diesel Vehicle (₹${dieselVehicleFee})` : ""}${appliedCouponData ? ` | Coupon Applied: ${appliedCouponData.code} (Saved ₹${couponDiscount})` : ""}`,
+        specialInstructions: `${specialInstructions ? specialInstructions.trim() + " | " : ""}${isPetFriendly ? `🐾 Pet Friendly Cab (${petType} × ${petCount}, Pet Fee: ₹${petCharge}) | ` : ""}${isLocal ? "Package: " + packageLabel + " | " : ""}${stopsVal ? "Intermediate Stops: " + stopsVal.replace(/\|/g, ", ") + " | " : ""}Vehicle: ${bookingConfig?.car?.title || "Fleet"} | Image: ${bookingConfig?.car?.image || ""} | Fuel: ${bookingConfig?.car?.fuel || "CNG"} | Distance: ${distanceKm} km${tollPrice > 0 ? " | FASTag Toll: ₹" + tollPrice : ""}${duration ? " | Est. Duration: " + duration : ""} | Rate: ₹${perKmRate}/km | ExtraKM: ₹${extraKmRate}/km${tariffDiscountAmount > 0 ? ` | Standard Rate: ₹${standardBaseFare} | Route Discount: ₹${tariffDiscountAmount} (${discountPercentage}% OFF)` : ""} | BaseFare: ₹${baseFare}${!isAirport ? ` | DriverAllowance: ₹${driverAllowance} (${driverAllowanceLabel})` : ""} | Taxes: ₹${taxes} (${gstLabel})${selectedAddons.expressway ? ` | Expressway Fastag Included (₹${expresswayFee})` : ""}${selectedAddons.languageChauffeur ? ` | Language Chauffeur (${chauffeurLanguage}) (₹${languageChauffeurFee})` : ""}${selectedAddons.luggageCarrier ? ` | Luggage Carrier Added (₹${luggageCarrierFee})` : ""}${selectedAddons.lessThan3Years ? ` | Less than 3 years Old Vehicle (₹${lessThan3YearsFee})` : ""}${appliedCouponData ? ` | Coupon Applied: ${appliedCouponData.code} (Saved ₹${couponDiscount})` : ""}`,
       };
 
       const orderRes = await customerApi.createRazorpayOrder({
@@ -1276,7 +1275,6 @@ export default function ReviewPayPage() {
               addonsTotal,
               selectedAddons: {
                 ...selectedAddons,
-                dieselVehicle: isPetrolOrCng && selectedAddons.dieselVehicle,
               },
               chauffeurLanguage,
               lessThan3YearsFee,
@@ -1506,7 +1504,7 @@ export default function ReviewPayPage() {
         petCount: isPetFriendly ? petCount : null,
         petCharge: isPetFriendly ? petCharge : 0,
         vendorPetPayout: isPetFriendly ? vendorPetPayout : 0,
-        specialInstructions: `${specialInstructions ? specialInstructions.trim() + " | " : ""}${isPetFriendly ? `🐾 Pet Friendly Cab (${petType} × ${petCount}, Pet Fee: ₹${petCharge}) | ` : ""}${isLocal ? "Package: " + packageLabel + " | " : ""}${stopsVal ? "Intermediate Stops: " + stopsVal.replace(/\|/g, ", ") + " | " : ""}Vehicle: ${bookingConfig?.car?.title || "Fleet"} | Image: ${bookingConfig?.car?.image || ""} | Fuel: ${bookingConfig?.car?.fuel || "CNG"} | Distance: ${distanceKm} km${tollPrice > 0 ? " | FASTag Toll: ₹" + tollPrice : ""}${duration ? " | Est. Duration: " + duration : ""} | Rate: ₹${perKmRate}/km | ExtraKM: ₹${extraKmRate}/km${tariffDiscountAmount > 0 ? ` | Standard Rate: ₹${standardBaseFare} | Route Discount: ₹${tariffDiscountAmount} (${discountPercentage}% OFF)` : ""} | BaseFare: ₹${baseFare}${!isAirport ? ` | DriverAllowance: ₹${driverAllowance} (${driverAllowanceLabel})` : ""} | Taxes: ₹${taxes} (${gstLabel})${selectedAddons.expressway ? ` | Expressway Fastag Included (₹${expresswayFee})` : ""}${selectedAddons.languageChauffeur ? ` | Language Chauffeur (${chauffeurLanguage}) (₹${languageChauffeurFee})` : ""}${selectedAddons.luggageCarrier ? ` | Luggage Carrier Added (₹${luggageCarrierFee})` : ""}${selectedAddons.lessThan3Years ? ` | Less than 3 years Old Vehicle (₹${lessThan3YearsFee})` : ""}${isPetrolOrCng && selectedAddons.dieselVehicle ? ` | Diesel Vehicle (₹${dieselVehicleFee})` : ""}${appliedCouponData ? ` | Coupon Applied: ${appliedCouponData.code} (Saved ₹${couponDiscount})` : ""}`,
+        specialInstructions: `${specialInstructions ? specialInstructions.trim() + " | " : ""}${isPetFriendly ? `🐾 Pet Friendly Cab (${petType} × ${petCount}, Pet Fee: ₹${petCharge}) | ` : ""}${isLocal ? "Package: " + packageLabel + " | " : ""}${stopsVal ? "Intermediate Stops: " + stopsVal.replace(/\|/g, ", ") + " | " : ""}Vehicle: ${bookingConfig?.car?.title || "Fleet"} | Image: ${bookingConfig?.car?.image || ""} | Fuel: ${bookingConfig?.car?.fuel || "CNG"} | Distance: ${distanceKm} km${tollPrice > 0 ? " | FASTag Toll: ₹" + tollPrice : ""}${duration ? " | Est. Duration: " + duration : ""} | Rate: ₹${perKmRate}/km | ExtraKM: ₹${extraKmRate}/km${tariffDiscountAmount > 0 ? ` | Standard Rate: ₹${standardBaseFare} | Route Discount: ₹${tariffDiscountAmount} (${discountPercentage}% OFF)` : ""} | BaseFare: ₹${baseFare}${!isAirport ? ` | DriverAllowance: ₹${driverAllowance} (${driverAllowanceLabel})` : ""} | Taxes: ₹${taxes} (${gstLabel})${selectedAddons.expressway ? ` | Expressway Fastag Included (₹${expresswayFee})` : ""}${selectedAddons.languageChauffeur ? ` | Language Chauffeur (${chauffeurLanguage}) (₹${languageChauffeurFee})` : ""}${selectedAddons.luggageCarrier ? ` | Luggage Carrier Added (₹${luggageCarrierFee})` : ""}${selectedAddons.lessThan3Years ? ` | Less than 3 years Old Vehicle (₹${lessThan3YearsFee})` : ""}${appliedCouponData ? ` | Coupon Applied: ${appliedCouponData.code} (Saved ₹${couponDiscount})` : ""}`,
       };
 
       const res = await customerApi.createBooking(bookingPayload);
@@ -1540,7 +1538,6 @@ export default function ReviewPayPage() {
           addonsTotal,
           selectedAddons: {
             ...selectedAddons,
-            dieselVehicle: isPetrolOrCng && selectedAddons.dieselVehicle,
           },
           chauffeurLanguage,
           lessThan3YearsFee,
@@ -2178,22 +2175,6 @@ export default function ReviewPayPage() {
                   </div>
                   <span className="font-extrabold text-slate-900 text-sm">₹{lessThan3YearsFee}</span>
                 </label>
-
-                {/* Add-on 5: Diesel Vehicle (only when Petrol or CNG is selected) */}
-                {isPetrolOrCng && (
-                  <label className={`flex items-center justify-between p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer ${selectedAddons.dieselVehicle ? 'border-[#0082fe] bg-blue-50/20 shadow-2xs' : 'border-slate-200 hover:border-slate-300'}`}>
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="checkbox"
-                        checked={selectedAddons.dieselVehicle}
-                        onChange={(e) => setSelectedAddons(prev => ({ ...prev, dieselVehicle: e.target.checked }))}
-                        className="w-4 h-4 accent-[#0082fe] rounded cursor-pointer"
-                      />
-                      <span className="text-xs sm:text-sm font-bold text-slate-900">Diesel Vehicle</span>
-                    </div>
-                    <span className="font-extrabold text-slate-900 text-sm">₹{dieselVehicleFee}</span>
-                  </label>
-                )}
               </div>
             </div>
 
@@ -2474,13 +2455,6 @@ export default function ReviewPayPage() {
                     <div className="flex justify-between items-center text-blue-800">
                       <span>Vehicle &lt; 3 Years Old</span>
                       <span className="font-bold">+ ₹{lessThan3YearsFee}</span>
-                    </div>
-                  )}
-
-                  {isPetrolOrCng && selectedAddons.dieselVehicle && (
-                    <div className="flex justify-between items-center text-blue-800">
-                      <span>Diesel Vehicle</span>
-                      <span className="font-bold">+ ₹{dieselVehicleFee}</span>
                     </div>
                   )}
 

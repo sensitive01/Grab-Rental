@@ -296,25 +296,6 @@ export default function AdminSettingsPage() {
                     </p>
                   </div>
 
-                  {/* Diesel Vehicle */}
-                  <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-1">
-                    <label className="block text-xs font-bold text-slate-900">
-                      Diesel Vehicle Upgrade Fee (₹) *
-                    </label>
-                    <input
-                      type="number"
-                      step="1"
-                      min="0"
-                      required
-                      value={dieselVehicleFee}
-                      onChange={(e) => setDieselVehicleFee(e.target.value)}
-                      className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:border-amber-500 focus:outline-none transition"
-                    />
-                    <p className="text-[10px] text-slate-500">
-                      Amount charged when customer upgrades a Petrol/CNG vehicle to Diesel.
-                    </p>
-                  </div>
-
                   {/* Expressway Toll (Commented out for now - based on routes, not common) */}
                   {/*
                   <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-1">
