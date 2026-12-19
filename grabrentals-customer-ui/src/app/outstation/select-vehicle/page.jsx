@@ -808,6 +808,7 @@ function SelectVehicleContent() {
         rating: car.rating || 4.85,
         badge: car.badge || "Verified Fleet",
         distanceKm: effectiveTripKm,
+        includedKms: car.includedKms,
         pricing: {
           originalPrice: isAirportBooking ? originalFare + resolvedAllowance : originalFare,
           discountedPrice: displayFare,
