@@ -150,16 +150,16 @@ export default function PageHeroSection({
           className={`font-extrabold tracking-tight mb-1 sm:mb-1.5 drop-shadow-2xl w-full max-w-7xl mx-auto px-2 sm:px-4 leading-tight hero-title ${
             isLongScript
               ? "text-lg sm:text-xl md:text-[22px] lg:text-[25px] xl:text-[28px] 2xl:text-[32px]"
-              : "text-xl sm:text-2xl md:text-[26px] lg:text-[28px] xl:text-[32px] 2xl:text-[36px]"
+              : "text-[clamp(14px,4.1vw,20px)] sm:text-2xl md:text-[26px] lg:text-[28px] xl:text-[32px] 2xl:text-[36px]"
           }`}
         >
           {title1 && (
-            <span className={`block ${isLongScript ? "lg:whitespace-normal xl:whitespace-nowrap" : "lg:whitespace-nowrap"}`}>
+            <span className={`block ${isLongScript ? "lg:whitespace-normal xl:whitespace-nowrap" : "whitespace-nowrap"}`}>
               {title1}
             </span>
           )}
           {title2 && (
-            <span className={`${accentColorClass} drop-shadow-lg block mt-0.5 lg:whitespace-nowrap`}>
+            <span className={`${accentColorClass} drop-shadow-lg block mt-0.5 ${isLongScript ? "lg:whitespace-nowrap" : "whitespace-nowrap"}`}>
               {title2}
             </span>
           )}

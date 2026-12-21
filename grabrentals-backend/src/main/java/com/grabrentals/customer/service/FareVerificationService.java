@@ -280,10 +280,6 @@ public class FareVerificationService {
         }
 
         if (pricing.getDriverAllowance() != null) {
-            if ("FLAT".equalsIgnoreCase(pricing.getDriverAllowanceType())) {
-                BigDecimal raw = pricing.getDriverAllowance();
-                return raw.multiply(BigDecimal.valueOf(isRoundTrip ? tripDays : 1)).setScale(0, RoundingMode.HALF_UP);
-            }
             return pricing.getDriverAllowance().setScale(0, RoundingMode.HALF_UP);
         }
 

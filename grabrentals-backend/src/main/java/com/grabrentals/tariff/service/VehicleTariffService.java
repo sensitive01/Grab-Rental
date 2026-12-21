@@ -84,6 +84,15 @@ public class VehicleTariffService {
     }
 
     @Transactional
+    public VehicleModelConfigResponse toggleModelConfigStatus(UUID id) {
+        VehicleModelConfig entity = modelConfigRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicle model config not found: " + id));
+        entity.setActive(!Boolean.TRUE.equals(entity.getActive()));
+        VehicleModelConfig saved = modelConfigRepository.save(entity);
+        return VehicleModelConfigResponse.fromEntity(saved);
+    }
+
+    @Transactional
     public void deleteModelConfig(UUID id) {
         if (!modelConfigRepository.existsById(id)) {
             throw new ResourceNotFoundException("Vehicle model config not found: " + id);

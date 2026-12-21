@@ -629,7 +629,7 @@ export default function AdminMasterBookingsPage() {
                         {/* Line 1: One Way - Model */}
                         <div className="font-bold text-xs text-slate-900 flex items-center gap-1.5 flex-wrap">
                           <span>
-                            {formatTripService(b.tripType, b.serviceType)} - {formatModelName(b.vehicleModel, b.vehicleCategory, b.vehicleType)}
+                            {formatTripService(b.tripType, b.serviceType)} - {b.vehicleDisplayName || formatModelName(b.vehicleModel, b.vehicleCategory, b.vehicleType)}
                           </span>
                           {Boolean(b.isPetFriendly) && (
                             <span className="inline-flex items-center gap-1 text-[10px] font-black text-amber-800 bg-amber-100 px-1.5 py-0.2 rounded border border-amber-300">
@@ -863,8 +863,13 @@ export default function AdminMasterBookingsPage() {
               <div>
                 <span className="text-slate-500 font-medium block">Vehicle Class & Fare</span>
                 <span className="font-bold text-amber-700 uppercase block mt-0.5">
-                  {selectedBooking.vehicleCategory || "Standard"}
+                  {selectedBooking.vehicleDisplayName || selectedBooking.vehicleCategory || "Standard"}
                 </span>
+                {selectedBooking.vehicleDisplayName && selectedBooking.vehicleCategory && (
+                  <span className="text-[10px] font-semibold text-slate-500 uppercase block">
+                    Category: {selectedBooking.vehicleCategory}
+                  </span>
+                )}
                 <span className="font-bold text-slate-900 text-[11px]">
                   {formatINR(selectedBooking.fare || selectedBooking.totalFare || 0)}
                 </span>

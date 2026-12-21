@@ -39,7 +39,8 @@ import {
   X,
   AlertCircle,
   LayoutList,
-  LayoutGrid
+  LayoutGrid,
+  Power
 } from "lucide-react";
 
 const SEATING_PRESETS = [
@@ -415,6 +416,20 @@ export default function AdminVehicleModelsPage() {
     }
   }
 
+  async function handleToggleStatus(item) {
+    try {
+      await adminApi.toggleModelConfigStatus(item.id);
+      const nextActive = item.active === false;
+      setToast({
+        type: "success",
+        message: `Model "${item.modelName}" ${nextActive ? "enabled" : "disabled"} in Customer Booking`,
+      });
+      loadModels();
+    } catch (err) {
+      setToast({ type: "error", message: err.response?.data?.message || "Failed to update model status" });
+    }
+  }
+
   function handleDelete(item) {
     setConfirmDialog({
       title: `Delete Model: "${item.modelName}"`,
@@ -657,14 +672,33 @@ export default function AdminVehicleModelsPage() {
 
                   {/* Booking Visibility Column */}
                   <TableCell>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
-                      <Check className="w-3 h-3 stroke-[2.5]" /> Live in Customer Booking
-                    </span>
+                    {item.active !== false ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                        <Check className="w-3 h-3 stroke-[2.5]" /> Live in Customer Booking
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full">
+                        <X className="w-3 h-3 stroke-[2.5]" /> Disabled (Hidden)
+                      </span>
+                    )}
                   </TableCell>
 
                   {/* Actions Column */}
                   <TableCell className="text-right pr-6">
                     <div className="inline-flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleToggleStatus(item)}
+                        className={`text-xs gap-1.5 h-8 ${
+                          item.active !== false
+                            ? "text-amber-700 border-amber-200 hover:bg-amber-50 hover:border-amber-300"
+                            : "text-emerald-700 border-emerald-200 hover:bg-emerald-50 hover:border-emerald-300"
+                        }`}
+                        title={item.active !== false ? "Disable in Customer Booking" : "Enable in Customer Booking"}
+                      >
+                        <Power className="w-3.5 h-3.5" /> {item.active !== false ? "Disable" : "Enable"}
+                      </Button>
                       <Button
                         size="sm"
                         variant="outline"
@@ -718,9 +752,15 @@ export default function AdminVehicleModelsPage() {
                   </div>
 
                   <div className="absolute top-3 right-3 flex items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                      <Check className="w-3 h-3" /> Common Photo
-                    </span>
+                    {item.active !== false ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                        <Check className="w-3 h-3" /> Live
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">
+                        <X className="w-3 h-3" /> Disabled
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -758,8 +798,21 @@ export default function AdminVehicleModelsPage() {
                 <Button
                   size="sm"
                   variant="outline"
+                  onClick={() => handleToggleStatus(item)}
+                  className={`text-xs gap-1.5 ${
+                    item.active !== false
+                      ? "text-amber-700 border-amber-200 hover:bg-amber-50"
+                      : "text-emerald-700 border-emerald-200 hover:bg-emerald-50"
+                  }`}
+                  title={item.active !== false ? "Disable in Customer Booking" : "Enable in Customer Booking"}
+                >
+                  <Power className="w-3.5 h-3.5" /> {item.active !== false ? "Disable" : "Enable"}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
                   onClick={() => handleStartEdit(item)}
-                  className="w-full text-xs gap-1.5 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200"
+                  className="flex-1 text-xs gap-1.5 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200"
                 >
                   <Edit3 className="w-3.5 h-3.5" /> Edit & Photo
                 </Button>

@@ -1527,7 +1527,7 @@ export default function AdminBookingDetailPage({ params }) {
                   <div>
                     <span className="text-[10px] font-bold uppercase text-slate-400 block">Requested Model & Class</span>
                     <h4 className="font-extrabold text-sm text-slate-900 mt-0.5">
-                      {booking.vehicleModel || specParsed.vehicleModel || booking.preferredVehicle || booking.vehicleCategory || "Commercial Fleet"}
+                      {booking.vehicleDisplayName || booking.vehicleModel || specParsed.vehicleModel || booking.preferredVehicle || booking.vehicleCategory || "Commercial Fleet"}
                     </h4>
                     <span className="text-[10px] uppercase font-bold text-slate-600 bg-slate-200 px-1.5 py-0.5 rounded inline-block mt-1">
                       {booking.vehicleCategory || "HATCHBACK"} • {specParsed.fuelType || "Diesel / Petrol"}

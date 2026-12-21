@@ -108,6 +108,9 @@ public class Booking {
     @Column(name = "vehicle_category", nullable = false, length = 50)
     private String vehicleCategory;
 
+    @Column(name = "vehicle_display_name", length = 150)
+    private String vehicleDisplayName;
+
     @Column(name = "passenger_count")
     private Integer passengerCount;
 

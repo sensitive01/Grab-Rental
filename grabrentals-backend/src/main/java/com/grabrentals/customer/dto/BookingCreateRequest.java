@@ -96,6 +96,7 @@ public class BookingCreateRequest {
     private Double distanceKm;
     private String serviceType;
     private String vehicleModel;
+    private String vehicleDisplayName;
     private String fuelType;
     private java.util.List<String> selectedAddons;
     private BigDecimal tollPrice;

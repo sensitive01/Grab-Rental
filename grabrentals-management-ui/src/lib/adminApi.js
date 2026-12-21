@@ -637,6 +637,11 @@ export const adminApi = {
     return res.data;
   },
 
+  async toggleModelConfigStatus(id) {
+    const res = await axiosClient.patch(`/api/admin/models/${id}/toggle-status`);
+    return res.data;
+  },
+
   async uploadModelPhoto(file) {
     const formData = new FormData();
     formData.append("file", file);

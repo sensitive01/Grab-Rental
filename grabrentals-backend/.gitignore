@@ -17,6 +17,8 @@ target/
 *.iws
 *.iml
 *.ipr
+*.docx
+*.md
 
 ### NetBeans ###
 /nbproject/private/

@@ -889,6 +889,56 @@ export default function ReviewPayPage() {
           } catch {
             // Ignore session write errors
           }
+
+          // For Airport transfers, re-resolve the matching Airport slab for the new distance
+          if (isAirport && bookingConfig?.trip?.from && bookingConfig?.trip?.to) {
+            try {
+              const pDate = bookingConfig.trip?.date || "";
+              const pTime = bookingConfig.trip?.time || "";
+              const searchUrl = `${API_BASE_URL}/api/vehicles/search?from=${encodeURIComponent(bookingConfig.trip.from)}&to=${encodeURIComponent(bookingConfig.trip.to)}&tripType=ONE_WAY&serviceType=AIRPORT&distanceKm=${Math.round(res.distanceKm)}${pDate ? `&pickupDate=${encodeURIComponent(pDate)}` : ""}${pTime ? `&pickupTime=${encodeURIComponent(pTime)}` : ""}`;
+              const slabRes = await fetch(searchUrl).then((r) => r.json());
+              if (!cancelled && slabRes?.data?.vehicles && Array.isArray(slabRes.data.vehicles)) {
+                const carModel = (bookingConfig.car?.model || bookingConfig.car?.modelName || (bookingConfig.car?.title ? bookingConfig.car.title.split(" ")[0] : "")).toLowerCase();
+                const carFuel = (bookingConfig.car?.fuel || "").toLowerCase();
+                const match = slabRes.data.vehicles.find((v) => {
+                  const vFuel = (v.fuelType || "").toLowerCase();
+                  const fuelOk = !carFuel || !vFuel || carFuel === vFuel;
+                  if (!fuelOk) return false;
+                  if (v.id && bookingConfig.car?.id && v.id === bookingConfig.car.id) return true;
+                  if (v.title && bookingConfig.car?.title && v.title.toLowerCase() === bookingConfig.car.title.toLowerCase()) return true;
+                  const vModel = (v.modelName || (v.title ? v.title.split(" ")[0] : "")).toLowerCase();
+                  return carModel && vModel && carModel === vModel;
+                });
+                if (match?.pricing) {
+                  setBookingConfig((prev) => {
+                    if (!prev) return prev;
+                    const updated = {
+                      ...prev,
+                      distanceKm: res.distanceKm,
+                      car: {
+                        ...prev.car,
+                        includedKms: match.includedKms ?? prev.car?.includedKms,
+                        extraKmRate: match.extraKmRate != null ? Number(match.extraKmRate) : prev.car?.extraKmRate,
+                        baseFare: match.pricing.baseFare != null ? Number(match.pricing.baseFare) : prev.car?.baseFare,
+                        fare: match.pricing.displayFare != null ? Number(match.pricing.displayFare) : prev.car?.fare,
+                        originalPrice: match.pricing.originalPrice != null ? Number(match.pricing.originalPrice) : prev.car?.originalPrice,
+                        pricing: {
+                          ...(prev.car?.pricing || {}),
+                          ...match.pricing,
+                        },
+                      },
+                    };
+                    try {
+                      sessionStorage.setItem("grab_selected_booking", JSON.stringify(updated));
+                    } catch { }
+                    return updated;
+                  });
+                }
+              }
+            } catch (slabErr) {
+              console.warn("Could not re-resolve airport slab on address change:", slabErr);
+            }
+          }
         }
       } catch (err) {
         console.warn("Could not recalculate route distance on address change:", err);
@@ -1227,6 +1277,9 @@ export default function ReviewPayPage() {
         returnDateTime: returnIso,
         vehicleCategory: bookingConfig?.car?.category || "SEDAN",
         vehicleModel: bookingConfig?.car?.model || bookingConfig?.car?.modelName || bookingConfig?.car?.title || null,
+        vehicleDisplayName: bookingConfig?.car?.displayTitle
+          ? `${bookingConfig.car.displayTitle}${bookingConfig.car.titleTag ? ` ${bookingConfig.car.titleTag}` : ""}`
+          : null,
         fuelType: bookingConfig?.car?.fuel || bookingConfig?.car?.fuelType || null,
         distanceKm: distanceKm > 0 ? Number(distanceKm) : null,
         rentalDays: isRoundTripBooking ? tripDays : 1,
@@ -1517,6 +1570,9 @@ export default function ReviewPayPage() {
         returnDateTime: returnIso,
         vehicleCategory: bookingConfig?.car?.category || "SEDAN",
         vehicleModel: bookingConfig?.car?.model || bookingConfig?.car?.modelName || bookingConfig?.car?.title || null,
+        vehicleDisplayName: bookingConfig?.car?.displayTitle
+          ? `${bookingConfig.car.displayTitle}${bookingConfig.car.titleTag ? ` ${bookingConfig.car.titleTag}` : ""}`
+          : null,
         fuelType: bookingConfig?.car?.fuel || bookingConfig?.car?.fuelType || null,
         distanceKm: distanceKm > 0 ? Number(distanceKm) : null,
         rentalDays: isRoundTripBooking ? tripDays : 1,

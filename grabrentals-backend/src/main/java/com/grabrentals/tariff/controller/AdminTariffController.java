@@ -44,6 +44,12 @@ public class AdminTariffController {
         return ResponseEntity.ok(ApiResponse.success("Vehicle model saved successfully", saved));
     }
 
+    @PatchMapping("/models/{id}/toggle-status")
+    public ResponseEntity<ApiResponse<VehicleModelConfigResponse>> toggleModelStatus(@PathVariable UUID id) {
+        VehicleModelConfigResponse updated = tariffService.toggleModelConfigStatus(id);
+        return ResponseEntity.ok(ApiResponse.success("Vehicle model status updated successfully", updated));
+    }
+
     @PostMapping(value = "/models/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<Map<String, String>>> uploadModelPhoto(
             @RequestParam("file") MultipartFile file

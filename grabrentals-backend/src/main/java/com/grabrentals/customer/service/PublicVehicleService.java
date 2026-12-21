@@ -235,9 +235,25 @@ public class PublicVehicleService {
         }
 
         // Priority 1: Use active Vehicle Models configured by Admin in the catalog
-        List<VehicleModelConfigResponse> activeConfigs = new ArrayList<>(
-                vehicleTariffService.getActiveModelConfigs() != null ? vehicleTariffService.getActiveModelConfigs() : Collections.emptyList()
-        );
+        List<VehicleModelConfigResponse> allCatalogConfigs = vehicleTariffService.getAllModelConfigs() != null
+                ? vehicleTariffService.getAllModelConfigs()
+                : Collections.emptyList();
+        List<VehicleModelConfigResponse> activeConfigs = new ArrayList<>();
+        Set<String> disabledModelKeys = new HashSet<>();
+        Set<String> disabledModelSeatKeys = new HashSet<>();
+        for (VehicleModelConfigResponse c : allCatalogConfigs) {
+            String m = c.getModelName() != null ? c.getModelName().trim().toLowerCase() : "";
+            String cat = c.getCategory() != null ? c.getCategory().trim().toLowerCase() : "";
+            String seats = c.getSeatingCapacity() != null ? c.getSeatingCapacity().trim() : "";
+            String fuel = c.getFuelType() != null ? c.getFuelType().trim().toLowerCase() : "";
+            if (Boolean.TRUE.equals(c.getActive())) {
+                activeConfigs.add(c);
+            } else if (!m.isEmpty()) {
+                disabledModelKeys.add(m + "_" + cat + "_" + seats + "_" + fuel);
+                disabledModelKeys.add(m + "_" + cat + "_" + seats);
+                disabledModelSeatKeys.add(m + "_" + seats);
+            }
+        }
 
         // Auto-include any models configured in active tariffs for this service that are not yet in vehicle_model_configs
         Set<String> existingModelKeys = new HashSet<>();
@@ -264,9 +280,14 @@ public class PublicVehicleService {
 
                 String seats = (t.getSeatingCapacity() != null && !t.getSeatingCapacity().isBlank()) ? t.getSeatingCapacity().trim() : "4";
                 String tariffFuel = (t.getFuelType() != null && !t.getFuelType().isBlank()) ? t.getFuelType().trim().toLowerCase() : "diesel";
-                String modelKey = t.getModelName().trim().toLowerCase() + "_"
-                        + (t.getCategory() != null ? t.getCategory().trim().toLowerCase() : "") + "_"
-                        + seats + "_" + tariffFuel;
+                String mLower = t.getModelName().trim().toLowerCase();
+                String catLower = t.getCategory() != null ? t.getCategory().trim().toLowerCase() : "";
+                String modelKey = mLower + "_" + catLower + "_" + seats + "_" + tariffFuel;
+                if (disabledModelKeys.contains(modelKey)
+                        || disabledModelKeys.contains(mLower + "_" + catLower + "_" + seats)
+                        || disabledModelSeatKeys.contains(mLower + "_" + seats)) {
+                    continue;
+                }
                 if (!existingModelKeys.contains(modelKey)) {
                     existingModelKeys.add(modelKey);
                     VehicleModelConfigResponse synthetic = VehicleModelConfigResponse.builder()
@@ -303,6 +324,9 @@ public class PublicVehicleService {
                         ? at.getModelName().trim()
                         : getDefaultModelNameForCategory(cat);
                 String modelKey = model.trim().toLowerCase() + "_" + cat.trim().toLowerCase() + "_" + seats;
+                if (disabledModelKeys.contains(modelKey) || disabledModelSeatKeys.contains(model.trim().toLowerCase() + "_" + seats)) {
+                    continue;
+                }
                 if (!existingModelKeys.contains(modelKey)) {
                     existingModelKeys.add(modelKey);
                     String fuel = (at.getFuelType() != null && !at.getFuelType().isBlank() && !"ALL".equalsIgnoreCase(at.getFuelType()))
@@ -647,6 +671,9 @@ public class PublicVehicleService {
                     continue;
                 }
                 int seats = v.getSeatingCapacity() != null ? v.getSeatingCapacity() : 4;
+                if (disabledModelSeatKeys.contains(model.toLowerCase() + "_" + seats)) {
+                    continue;
+                }
 
                 Map<String, Object> rateContext = vehicleTariffService.calculateRate(
                         v.getVehicleType(), model, String.valueOf(seats), v.getFuelType(), pickupDate, pickupTime, resolvedServiceType, pickupCity, pickupState, tariffs

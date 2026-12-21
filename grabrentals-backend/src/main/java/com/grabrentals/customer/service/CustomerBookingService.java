@@ -147,6 +147,7 @@ public class CustomerBookingService {
                 .pickupDateTime(request.getPickupDateTime())
                 .returnDateTime(request.getReturnDateTime())
                 .vehicleCategory(request.getVehicleCategory())
+                .vehicleDisplayName(request.getVehicleDisplayName())
                 .passengerCount(request.getPassengerCount() != null ? request.getPassengerCount() : 1)
                 .passengerName(request.getPassengerName() != null && !request.getPassengerName().isBlank() ? request.getPassengerName() : customer.getName())
                 .passengerPhone(request.getPassengerPhone() != null && !request.getPassengerPhone().isBlank() ? request.getPassengerPhone() : customer.getPhone())
@@ -168,6 +169,13 @@ public class CustomerBookingService {
                 .status(initialStatus)
                 .specialInstructions(request.getSpecialInstructions())
                 .build();
+
+        if (booking.getVehicleDisplayName() == null || booking.getVehicleDisplayName().isBlank()) {
+            String fallbackDisplay = resolveFallbackVehicleDisplayName(booking, request.getFuelType());
+            if (fallbackDisplay != null) {
+                booking.setVehicleDisplayName(fallbackDisplay);
+            }
+        }
 
         if (request.getVendorPayout() == null) {
             try {
@@ -361,6 +369,7 @@ public class CustomerBookingService {
                 .pickupDateTime(request.getPickupDateTime())
                 .returnDateTime(request.getReturnDateTime())
                 .vehicleCategory(request.getVehicleCategory())
+                .vehicleDisplayName(request.getVehicleDisplayName())
                 .passengerCount(request.getPassengerCount() != null ? request.getPassengerCount() : 1)
                 .passengerName(name)
                 .passengerPhone(safeCustomerPhone(customer, normalizedPhone, phone))
@@ -1208,6 +1217,12 @@ public class CustomerBookingService {
     }
 
     private BookingResponse enrichAdminBookingResponse(BookingResponse resp, Booking booking) {
+        if (resp.getVehicleDisplayName() == null || resp.getVehicleDisplayName().isBlank()) {
+            String fallbackDisplay = resolveFallbackVehicleDisplayName(booking, null);
+            if (fallbackDisplay != null) {
+                resp.setVehicleDisplayName(fallbackDisplay);
+            }
+        }
         List<BookingResponse.VendorAcceptanceItem> items = buildVendorAcceptanceItems(booking);
         resp.setVendorAcceptances(items);
         int acceptedCount = (int) items.stream()
@@ -2003,7 +2018,7 @@ public class CustomerBookingService {
             String state = (rawCity != null && rawCity.contains(",")) ? rawCity.split(",")[1].trim() : null;
 
             var tariffs = vehicleTariffService.getTariffsForService(serviceType);
-            String fuelType = vehicle != null ? vehicle.getFuelType() : null;
+            String fuelType = vehicle != null ? vehicle.getFuelType() : extractFuelType(booking);
             Map<String, Object> rateContext = vehicleTariffService.calculateRate(
                     category, model, seating, fuelType, pickupDateStr, pickupTimeStr, serviceType, city, state, tariffs
             );
@@ -2086,6 +2101,39 @@ public class CustomerBookingService {
             log.warn("Could not calculate tariff vendor payout: {}", ex.getMessage());
             return null;
         }
+    }
+
+    private String extractFuelType(Booking booking) {
+        if (booking == null || booking.getSpecialInstructions() == null) return null;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Fuel:\\s*([^|]+)", java.util.regex.Pattern.CASE_INSENSITIVE)
+                .matcher(booking.getSpecialInstructions());
+        if (m.find()) {
+            String f = m.group(1).trim();
+            return f.isEmpty() ? null : f;
+        }
+        return null;
+    }
+
+    private String resolveFallbackVehicleDisplayName(Booking booking, String requestFuel) {
+        if (booking == null || oneWayRouteTariffService == null) return null;
+        String rawTrip = booking.getTripType() != null ? booking.getTripType().toUpperCase() : "";
+        if (rawTrip.contains("LOCAL") || rawTrip.contains("HOURLY") || rawTrip.contains("AIRPORT") || rawTrip.contains("ROUND")) {
+            return null;
+        }
+        String cat = booking.getVehicleCategory() != null ? booking.getVehicleCategory().trim() : "";
+        String fuel = (requestFuel != null && !requestFuel.isBlank()) ? requestFuel.trim() : extractFuelType(booking);
+        var routeOpt = oneWayRouteTariffService.findMatchingRouteTariff(
+                booking.getPickupCity(), booking.getDropCity(), cat, null, fuel,
+                booking.getPickupDateTime() != null ? booking.getPickupDateTime().toLocalDate() : null
+        );
+        if (routeOpt.isEmpty()) return null;
+        String catLower = cat.toLowerCase();
+        if (catLower.contains("hatchback")) return "WagonR, Swift or similar";
+        if (catLower.contains("sedan")) return "Dzire, Etios or similar";
+        if (catLower.equals("suv")) return "Ertiga or similar";
+        if (catLower.contains("crysta")) return "Innova Crysta exact model";
+        if (catLower.contains("innova")) return "Innova exact model";
+        return null;
     }
 
     private int extractDistanceKm(Booking booking) {

@@ -35,6 +35,7 @@ public class BookingResponse {
     // Vehicle details
     private UUID vehicleId;
     private String vehicleModel;
+    private String vehicleDisplayName;
     private String vehicleNumber;
     private String vehicleType;
 
@@ -356,6 +357,7 @@ public class BookingResponse {
 
         builder.manualVehicleNumber(b.getManualVehicleNumber())
                .manualVehicleModel(b.getManualVehicleModel())
+               .vehicleDisplayName(b.getVehicleDisplayName())
                .manualDriverName(b.getManualDriverName())
                .manualDriverPhone(b.getManualDriverPhone())
                .manualVendorName(b.getManualVendorName());
