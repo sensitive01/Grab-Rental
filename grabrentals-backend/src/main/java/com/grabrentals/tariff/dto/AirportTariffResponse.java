@@ -24,7 +24,6 @@ public class AirportTariffResponse {
     private Integer minKm;
     private Integer maxKm;
     private String category;
-    private String modelName;
     private String seatingCapacity;
     private String fuelType;
     private BigDecimal customerFare;

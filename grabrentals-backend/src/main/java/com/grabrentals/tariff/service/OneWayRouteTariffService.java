@@ -68,8 +68,6 @@ public class OneWayRouteTariffService {
         entity.setBidirectional(Boolean.TRUE.equals(req.getBidirectional()));
         entity.setPricingType(req.getPricingType() != null && !req.getPricingType().isBlank()
                 ? req.getPricingType().trim().toUpperCase() : "REGULAR");
-        String cleanModel = (req.getModelName() != null && !req.getModelName().isBlank())
-                ? req.getModelName().trim() : "ALL";
         String cleanFuel = req.getFuelType() != null ? req.getFuelType().trim() : "";
         String cleanSeats = req.getSeatingCapacity() != null ? req.getSeatingCapacity().trim() : "";
         if (cleanFuel.isEmpty() || "ALL".equalsIgnoreCase(cleanFuel)
@@ -92,7 +90,6 @@ public class OneWayRouteTariffService {
         }
 
         entity.setCategory(req.getCategory().trim());
-        entity.setModelName(cleanModel);
         entity.setFuelType(cleanFuel);
         entity.setSeatingCapacity(cleanSeats);
         entity.setCustomerFare(customerFare);
@@ -164,11 +161,6 @@ public class OneWayRouteTariffService {
                 continue;
             }
 
-            String tModel = normalizeModel(t.getModelName());
-            if (!tModel.equals("all") && !tModel.equals(normModel)) {
-                continue;
-            }
-
             String tFuel = t.getFuelType() != null ? t.getFuelType().trim().toLowerCase() : "all";
             if (!tFuel.equals("all") && !tFuel.equals(normFuel)) {
                 continue;
@@ -182,7 +174,6 @@ public class OneWayRouteTariffService {
 
             int score = 0;
             if (isSeasonal) score += 100;
-            if (!tModel.equals("all")) score += 20;
             if (!tFuel.equals("all")) score += 10;
             if (forward) score += 2;
 

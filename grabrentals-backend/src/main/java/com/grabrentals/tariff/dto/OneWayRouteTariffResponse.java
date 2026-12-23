@@ -22,7 +22,6 @@ public class OneWayRouteTariffResponse {
     private Boolean bidirectional;
     private String pricingType;
     private String category;
-    private String modelName;
     private String fuelType;
     private String seatingCapacity;
     private BigDecimal customerFare;
@@ -49,7 +48,6 @@ public class OneWayRouteTariffResponse {
                 .bidirectional(Boolean.TRUE.equals(entity.getBidirectional()))
                 .pricingType(entity.getPricingType())
                 .category(entity.getCategory())
-                .modelName(entity.getModelName())
                 .fuelType(entity.getFuelType())
                 .seatingCapacity(entity.getSeatingCapacity())
                 .customerFare(entity.getCustomerFare())

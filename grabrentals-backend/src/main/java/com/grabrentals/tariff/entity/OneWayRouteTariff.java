@@ -16,7 +16,7 @@ import java.util.UUID;
     name = "one_way_route_tariffs",
     indexes = {
         @Index(name = "idx_owrt_route", columnList = "from_city, to_city"),
-        @Index(name = "idx_owrt_vehicle", columnList = "category, model_name, fuel_type"),
+        @Index(name = "idx_owrt_vehicle", columnList = "category, fuel_type"),
         @Index(name = "idx_owrt_status", columnList = "status")
     }
 )
@@ -55,10 +55,6 @@ public class OneWayRouteTariff {
 
     @Column(name = "category", nullable = false, length = 100)
     private String category;
-
-    @Column(name = "model_name", length = 150)
-    @Builder.Default
-    private String modelName = "ALL";
 
     @Column(name = "fuel_type", length = 50)
     @Builder.Default

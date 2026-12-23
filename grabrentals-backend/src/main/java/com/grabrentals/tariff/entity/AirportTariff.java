@@ -70,10 +70,6 @@ public class AirportTariff {
     @Column(name = "category", nullable = false, length = 100)
     private String category; // e.g. "Sedan", "Hatchback", "SUV", "Innova"
 
-    @Column(name = "model_name", length = 150)
-    @Builder.Default
-    private String modelName = "ALL";
-
     @Column(name = "seating_capacity", length = 50)
     @Builder.Default
     private String seatingCapacity = "4";

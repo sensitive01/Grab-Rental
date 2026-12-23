@@ -90,7 +90,6 @@ public class TariffDataSeeder implements CommandLineRunner {
                 // Hatchbacks
                 VehicleModelConfigRequest.builder()
                         .category("Hatchback")
-                        .modelName("WagonR")
                         .seatingCapacity("4")
                         .fuelType("Petrol + CNG")
                         .commonPhotoUrl("/images/cars/wagon_r.jpg")
@@ -108,7 +107,6 @@ public class TariffDataSeeder implements CommandLineRunner {
                 // SUVs
                 VehicleModelConfigRequest.builder()
                         .category("SUV")
-                        .modelName("Ertiga")
                         .seatingCapacity("6")
                         .fuelType("Diesel")
                         .commonPhotoUrl("/images/cars/ertiga.jpg")
@@ -142,7 +140,6 @@ public class TariffDataSeeder implements CommandLineRunner {
                         .build(),
                 VehicleModelConfigRequest.builder()
                         .category("Innovacrysta")
-                        .modelName("Innova Crysta")
                         .seatingCapacity("7")
                         .fuelType("Diesel")
                         .commonPhotoUrl("/images/cars/innova.jpg")
@@ -191,7 +188,6 @@ public class TariffDataSeeder implements CommandLineRunner {
                 // Sedan Dzire 4 Seater Standard
                 VehicleTariffRequest.builder()
                         .category("Sedan")
-                        .modelName("Dzire")
                         .seatingCapacity("4")
                         .seasonal(false)
                         .weekdayDayRate(new BigDecimal("12.00"))
@@ -207,7 +203,6 @@ public class TariffDataSeeder implements CommandLineRunner {
                 // Sedan Etios 4 Seater Standard
                 VehicleTariffRequest.builder()
                         .category("Sedan")
-                        .modelName("Etios")
                         .seatingCapacity("4")
                         .seasonal(false)
                         .weekdayDayRate(new BigDecimal("12.50"))
@@ -223,7 +218,6 @@ public class TariffDataSeeder implements CommandLineRunner {
                 // Hatchback WagonR 4 Seater Standard
                 VehicleTariffRequest.builder()
                         .category("Hatchback")
-                        .modelName("WagonR")
                         .seatingCapacity("4")
                         .fuelType("Petrol + CNG")
                         .seasonal(false)
@@ -240,7 +234,6 @@ public class TariffDataSeeder implements CommandLineRunner {
                 // SUV Ertiga 6 Seater Standard
                 VehicleTariffRequest.builder()
                         .category("SUV")
-                        .modelName("Ertiga")
                         .seatingCapacity("6")
                         .seasonal(false)
                         .weekdayDayRate(new BigDecimal("15.50"))
@@ -256,7 +249,6 @@ public class TariffDataSeeder implements CommandLineRunner {
                 // Innova Crysta 7 Seater Standard
                 VehicleTariffRequest.builder()
                         .category("Innovacrysta")
-                        .modelName("Innova Crysta")
                         .seatingCapacity("7")
                         .seasonal(false)
                         .weekdayDayRate(new BigDecimal("19.50"))
@@ -272,7 +264,6 @@ public class TariffDataSeeder implements CommandLineRunner {
                 // Seasonal Tariff Example: Diwali / Festival Peak
                 VehicleTariffRequest.builder()
                         .category("Sedan")
-                        .modelName("Dzire")
                         .seatingCapacity("4")
                         .seasonal(true)
                         .seasonName("Diwali & Holiday Peak Season")

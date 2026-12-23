@@ -971,8 +971,8 @@ export default function AdminPricingPage() {
       setToast({ type: "error", message: "Discount percentage cannot be negative" });
       return;
     }
-    if (!formData.category || !formData.modelName || !formData.seatingCapacity) {
-      setToast({ type: "error", message: "Please choose Category, Model, and Seater" });
+    if (!formData.category || !formData.seatingCapacity) {
+      setToast({ type: "error", message: "Please choose Category and Seater" });
       return;
     }
 
@@ -2051,8 +2051,8 @@ export default function AdminPricingPage() {
             <TableHeader>
               <TableRow>
                 <SortableHeader
-                  columnKey="modelName"
-                  label="Vehicle & Model"
+                  columnKey="category"
+                  label="Vehicle Category"
                   currentSort={sortConfig}
                   onSort={handleSort}
                 />
@@ -2187,13 +2187,12 @@ export default function AdminPricingPage() {
                     key={t.id}
                     className={`transition-colors ${rowDisabled ? "bg-slate-50/70 opacity-65 hover:opacity-90" : "hover:bg-slate-50/80"}`}
                   >
-                    {/* Category / Model */}
+                    {/* Category */}
                     <TableCell>
-                      <div className="font-bold text-slate-900 text-sm">{t.modelName}</div>
+                      <div className="font-bold text-slate-900 text-sm">
+                        {t.category}
+                      </div>
                       <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                        <Badge variant="primary" size="sm">
-                          {t.category}
-                        </Badge>
                         <span className="text-[11px] text-slate-500 font-medium">
                           {t.seatingCapacity} Seater
                         </span>
@@ -2481,7 +2480,7 @@ export default function AdminPricingPage() {
               <Car className="w-3.5 h-3.5 text-blue-600" />
               Step 2: Choose Vehicle
             </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 mb-1">
                   Vehicle Category <span className="text-rose-500">*</span>
@@ -2491,13 +2490,12 @@ export default function AdminPricingPage() {
                   onChange={(e) => {
                     const cat = e.target.value;
                     const matchedModel = models.find((m) => m.category === cat);
-                    const firstModel = matchedModel?.modelName || (cat === "SUV" ? "Ertiga" : cat === "Hatchback" ? "WagonR" : "Dzire");
-                    const seat = matchedModel?.seatingCapacity || (cat === "SUV" ? "6" : "4");
+                    const seat = matchedModel?.seatingCapacity || (cat === "SUV" ? "6" : (cat.toLowerCase().includes("innova") ? "7" : "4"));
                     const fuel = matchedModel?.fuelType || "Diesel";
                     setFormData((prev) => ({
                       ...prev,
                       category: cat,
-                      modelName: firstModel,
+                      modelName: "ALL",
                       seatingCapacity: seat,
                       fuelType: fuel,
                     }));
@@ -2507,34 +2505,6 @@ export default function AdminPricingPage() {
                   {dynamicCategories.map((c) => (
                     <option key={c} value={c}>
                       {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                  Car Model <span className="text-rose-500">*</span>
-                </label>
-                <select
-                  value={formData.modelName}
-                  onChange={(e) => {
-                    const mod = e.target.value;
-                    const matched = models.find((m) => m.modelName === mod);
-                    setFormData((prev) => ({
-                      ...prev,
-                      modelName: mod,
-                      ...(matched?.seatingCapacity ? { seatingCapacity: matched.seatingCapacity } : {}),
-                      ...(matched?.fuelType ? { fuelType: matched.fuelType } : {}),
-                    }));
-                  }}
-                  className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-semibold cursor-pointer text-slate-900"
-                  required
-                >
-                  <option value="">-- Choose Car Model --</option>
-                  {availableModelsForForm.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
                     </option>
                   ))}
                 </select>

@@ -2115,18 +2115,8 @@ public class CustomerBookingService {
     }
 
     private String resolveFallbackVehicleDisplayName(Booking booking, String requestFuel) {
-        if (booking == null || oneWayRouteTariffService == null) return null;
-        String rawTrip = booking.getTripType() != null ? booking.getTripType().toUpperCase() : "";
-        if (rawTrip.contains("LOCAL") || rawTrip.contains("HOURLY") || rawTrip.contains("AIRPORT") || rawTrip.contains("ROUND")) {
-            return null;
-        }
+        if (booking == null) return null;
         String cat = booking.getVehicleCategory() != null ? booking.getVehicleCategory().trim() : "";
-        String fuel = (requestFuel != null && !requestFuel.isBlank()) ? requestFuel.trim() : extractFuelType(booking);
-        var routeOpt = oneWayRouteTariffService.findMatchingRouteTariff(
-                booking.getPickupCity(), booking.getDropCity(), cat, null, fuel,
-                booking.getPickupDateTime() != null ? booking.getPickupDateTime().toLocalDate() : null
-        );
-        if (routeOpt.isEmpty()) return null;
         String catLower = cat.toLowerCase();
         if (catLower.contains("hatchback")) return "WagonR, Swift or similar";
         if (catLower.contains("sedan")) return "Dzire, Etios or similar";

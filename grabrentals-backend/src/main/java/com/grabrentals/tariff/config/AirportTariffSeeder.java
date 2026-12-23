@@ -149,7 +149,6 @@ public class AirportTariffSeeder implements CommandLineRunner {
                         .tripDirection(r.getTripDirection())
                         .pricingType("REGULAR")
                         .category(r.getCategory())
-                        .modelName(r.getModelName() != null && !r.getModelName().isBlank() ? r.getModelName().trim() : "ALL")
                         .seatingCapacity(r.getSeatingCapacity())
                         .fuelType("ALL")
                         .minKm(r.getMinKm())

@@ -15,7 +15,7 @@ import java.util.UUID;
 @Table(
     name = "vehicle_tariffs",
     indexes = {
-        @Index(name = "idx_vt_cat_model_seat", columnList = "category, model_name, seating_capacity"),
+        @Index(name = "idx_vt_cat_seat", columnList = "category, seating_capacity"),
         @Index(name = "idx_vt_fuel", columnList = "fuel_type"),
         @Index(name = "idx_vt_dates", columnList = "is_seasonal, start_date, end_date")
     }
@@ -35,9 +35,6 @@ public class VehicleTariff {
 
     @Column(name = "category", nullable = false, length = 100)
     private String category;
-
-    @Column(name = "model_name", nullable = false, length = 150)
-    private String modelName;
 
     @Column(name = "seating_capacity", nullable = false, length = 50)
     private String seatingCapacity;

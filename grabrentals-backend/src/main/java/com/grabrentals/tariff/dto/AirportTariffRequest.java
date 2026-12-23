@@ -40,8 +40,6 @@ public class AirportTariffRequest {
     @NotBlank(message = "Vehicle category is required")
     private String category;
 
-    private String modelName;
-
     private String seatingCapacity;
 
     private String fuelType;

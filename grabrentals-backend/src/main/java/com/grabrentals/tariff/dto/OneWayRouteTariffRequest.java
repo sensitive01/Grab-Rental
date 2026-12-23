@@ -35,8 +35,6 @@ public class OneWayRouteTariffRequest {
     @NotBlank(message = "Vehicle category is required")
     private String category;
 
-    private String modelName;
-
     @NotBlank(message = "Fuel type is required")
     private String fuelType;
 

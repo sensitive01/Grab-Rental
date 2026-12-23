@@ -267,7 +267,6 @@ public class ChargesTariffSeeder implements CommandLineRunner {
                             .state(r.getState())
                             .city(r.getCity())
                             .category(mapping.category)
-                            .modelName(mapping.modelName)
                             .seatingCapacity(mapping.seatingCapacity)
                             .fuelType(mapping.fuelType)
                             .weekdayDayRate(oneWayRate)
@@ -294,7 +293,6 @@ public class ChargesTariffSeeder implements CommandLineRunner {
                             .state(r.getState())
                             .city(r.getCity())
                             .category(mapping.category)
-                            .modelName(mapping.modelName)
                             .seatingCapacity(mapping.seatingCapacity)
                             .fuelType(mapping.fuelType)
                             .weekdayDayRate(outstationRate)
@@ -317,14 +315,14 @@ public class ChargesTariffSeeder implements CommandLineRunner {
             }
 
             String sql = "INSERT INTO vehicle_tariffs (" +
-                    "id, category, model_name, seating_capacity, fuel_type, is_seasonal, " +
+                    "id, category, seating_capacity, fuel_type, is_seasonal, " +
                     "service_type, state, city, weekday_day_rate, weekday_night_rate, " +
                     "weekend_day_rate, weekend_night_rate, base_fare, base_included_km, " +
                     "driver_batta_day, driver_batta_night, toll_included, discount_percentage, " +
                     "vendor_weekday_day_rate, vendor_weekday_night_rate, vendor_weekend_day_rate, vendor_weekend_night_rate, " +
                     "vendor_base_fare, vendor_driver_batta_day, vendor_driver_batta_night, " +
                     "created_at, updated_at" +
-                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             long startMs = System.currentTimeMillis();
             Timestamp now = Timestamp.from(Instant.now());
@@ -332,32 +330,31 @@ public class ChargesTariffSeeder implements CommandLineRunner {
             jdbcTemplate.batchUpdate(sql, tariffsToSave, 500, (ps, t) -> {
                 ps.setObject(1, t.getId());
                 ps.setString(2, t.getCategory());
-                ps.setString(3, t.getModelName());
-                ps.setString(4, t.getSeatingCapacity());
-                ps.setString(5, t.getFuelType());
-                ps.setBoolean(6, false);
-                ps.setString(7, t.getServiceType());
-                ps.setString(8, t.getState());
-                ps.setString(9, t.getCity());
-                ps.setBigDecimal(10, t.getWeekdayDayRate());
-                ps.setBigDecimal(11, t.getWeekdayNightRate());
-                ps.setBigDecimal(12, t.getWeekendDayRate());
-                ps.setBigDecimal(13, t.getWeekendNightRate());
-                ps.setBigDecimal(14, t.getBaseFare());
-                ps.setInt(15, t.getBaseIncludedKm() != null ? t.getBaseIncludedKm() : 250);
-                ps.setBigDecimal(16, t.getDriverBattaDay());
-                ps.setBigDecimal(17, t.getDriverBattaNight());
-                ps.setBoolean(18, false);
-                ps.setBigDecimal(19, BigDecimal.ZERO);
-                ps.setBigDecimal(20, t.getVendorWeekdayDayRate());
-                ps.setBigDecimal(21, t.getVendorWeekdayNightRate());
-                ps.setBigDecimal(22, t.getVendorWeekendDayRate());
-                ps.setBigDecimal(23, t.getVendorWeekendNightRate());
-                ps.setBigDecimal(24, t.getVendorBaseFare());
-                ps.setBigDecimal(25, t.getVendorDriverBattaDay());
-                ps.setBigDecimal(26, t.getVendorDriverBattaNight());
+                ps.setString(3, t.getSeatingCapacity());
+                ps.setString(4, t.getFuelType());
+                ps.setBoolean(5, false);
+                ps.setString(6, t.getServiceType());
+                ps.setString(7, t.getState());
+                ps.setString(8, t.getCity());
+                ps.setBigDecimal(9, t.getWeekdayDayRate());
+                ps.setBigDecimal(10, t.getWeekdayNightRate());
+                ps.setBigDecimal(11, t.getWeekendDayRate());
+                ps.setBigDecimal(12, t.getWeekendNightRate());
+                ps.setBigDecimal(13, t.getBaseFare());
+                ps.setInt(14, t.getBaseIncludedKm() != null ? t.getBaseIncludedKm() : 250);
+                ps.setBigDecimal(15, t.getDriverBattaDay());
+                ps.setBigDecimal(16, t.getDriverBattaNight());
+                ps.setBoolean(17, false);
+                ps.setBigDecimal(18, BigDecimal.ZERO);
+                ps.setBigDecimal(19, t.getVendorWeekdayDayRate());
+                ps.setBigDecimal(20, t.getVendorWeekdayNightRate());
+                ps.setBigDecimal(21, t.getVendorWeekendDayRate());
+                ps.setBigDecimal(22, t.getVendorWeekendNightRate());
+                ps.setBigDecimal(23, t.getVendorBaseFare());
+                ps.setBigDecimal(24, t.getVendorDriverBattaDay());
+                ps.setBigDecimal(25, t.getVendorDriverBattaNight());
+                ps.setTimestamp(26, now);
                 ps.setTimestamp(27, now);
-                ps.setTimestamp(28, now);
             });
 
             long elapsed = System.currentTimeMillis() - startMs;

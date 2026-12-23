@@ -90,8 +90,6 @@ public class DatabaseSchemaFixer implements CommandLineRunner {
         executeSafe("UPDATE vehicle_tariffs SET vendor_weekend_night_rate = ROUND(weekend_night_rate * 0.80, 2) WHERE vendor_weekend_night_rate IS NULL AND weekend_night_rate IS NOT NULL");
         executeSafe("UPDATE vehicle_tariffs SET vendor_base_fare = ROUND(base_fare * 0.80, 2) WHERE vendor_base_fare IS NULL AND base_fare IS NOT NULL");
 
-        // Ensure distinct dynamic rates for vehicle categories in tariffs
-        executeSafe("UPDATE vehicle_tariffs SET weekday_day_rate = 16.00, weekday_night_rate = 18.00, weekend_day_rate = 18.00, weekend_night_rate = 20.00, base_fare = 4500.00 WHERE LOWER(model_name) LIKE '%ertiga%' AND is_seasonal = false");
         // Ensure coupon columns exist on bookings
         executeSafe("ALTER TABLE bookings ADD COLUMN IF NOT EXISTS coupon_code VARCHAR(100)");
         executeSafe("ALTER TABLE bookings ADD COLUMN IF NOT EXISTS coupon_discount NUMERIC(10,2)");

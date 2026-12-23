@@ -273,49 +273,49 @@ public class VehicleTariffService {
             String reqFuel = (req.getFuelType() != null && !req.getFuelType().isBlank()) ? req.getFuelType().trim() : "Diesel";
             Integer reqPackageHours = "LOCAL".equalsIgnoreCase(sType) ? req.getPackageHours() : null;
 
-            if (!Boolean.TRUE.equals(req.getSeasonal()) && req.getCategory() != null && req.getModelName() != null && req.getSeatingCapacity() != null) {
+            if (!Boolean.TRUE.equals(req.getSeasonal()) && req.getCategory() != null && req.getSeatingCapacity() != null) {
                 if (reqCity != null && !"all".equalsIgnoreCase(reqCity)) {
                     if (reqPackageHours != null) {
                         existing = tariffRepository.findStandardByModelAndCityAndFuelAndPackageHours(
-                                sType, req.getCategory().trim(), req.getModelName().trim(), req.getSeatingCapacity().trim(), reqFuel, reqCity, reqPackageHours
+                                sType, req.getCategory().trim(), req.getSeatingCapacity().trim(), reqFuel, reqCity, reqPackageHours
                         );
                     } else {
                         existing = tariffRepository.findStandardByModelAndCityAndFuel(
-                                sType, req.getCategory().trim(), req.getModelName().trim(), req.getSeatingCapacity().trim(), reqFuel, reqCity
+                                sType, req.getCategory().trim(), req.getSeatingCapacity().trim(), reqFuel, reqCity
                         );
                         if (existing.isEmpty()) {
                             existing = tariffRepository.findStandardByModelAndCity(
-                                    sType, req.getCategory().trim(), req.getModelName().trim(), req.getSeatingCapacity().trim(), reqCity
+                                    sType, req.getCategory().trim(), req.getSeatingCapacity().trim(), reqCity
                             );
                         }
                     }
                 } else if (reqState != null && !"all".equalsIgnoreCase(reqState)) {
                     if (reqPackageHours != null) {
                         existing = tariffRepository.findStandardByModelAndStateAndFuelAndPackageHours(
-                                sType, req.getCategory().trim(), req.getModelName().trim(), req.getSeatingCapacity().trim(), reqFuel, reqState, reqPackageHours
+                                sType, req.getCategory().trim(), req.getSeatingCapacity().trim(), reqFuel, reqState, reqPackageHours
                         );
                     } else {
                         existing = tariffRepository.findStandardByModelAndStateAndFuel(
-                                sType, req.getCategory().trim(), req.getModelName().trim(), req.getSeatingCapacity().trim(), reqFuel, reqState
+                                sType, req.getCategory().trim(), req.getSeatingCapacity().trim(), reqFuel, reqState
                         );
                         if (existing.isEmpty()) {
                             existing = tariffRepository.findStandardByModelAndState(
-                                    sType, req.getCategory().trim(), req.getModelName().trim(), req.getSeatingCapacity().trim(), reqState
+                                    sType, req.getCategory().trim(), req.getSeatingCapacity().trim(), reqState
                             );
                         }
                     }
                 } else {
                     if (reqPackageHours != null) {
                         existing = tariffRepository.findStandardAllCitiesByModelAndFuelAndPackageHours(
-                                sType, req.getCategory().trim(), req.getModelName().trim(), req.getSeatingCapacity().trim(), reqFuel, reqPackageHours
+                                sType, req.getCategory().trim(), req.getSeatingCapacity().trim(), reqFuel, reqPackageHours
                         );
                     } else {
-                        existing = tariffRepository.findFirstByServiceTypeIgnoreCaseAndCategoryIgnoreCaseAndModelNameIgnoreCaseAndSeatingCapacityAndFuelTypeIgnoreCaseAndSeasonalFalse(
-                                sType, req.getCategory().trim(), req.getModelName().trim(), req.getSeatingCapacity().trim(), reqFuel
+                        existing = tariffRepository.findFirstByServiceTypeIgnoreCaseAndCategoryIgnoreCaseAndSeatingCapacityAndFuelTypeIgnoreCaseAndSeasonalFalse(
+                                sType, req.getCategory().trim(), req.getSeatingCapacity().trim(), reqFuel
                         );
                         if (existing.isEmpty()) {
-                            existing = tariffRepository.findFirstByServiceTypeIgnoreCaseAndCategoryIgnoreCaseAndModelNameIgnoreCaseAndSeatingCapacityAndSeasonalFalse(
-                                    sType, req.getCategory().trim(), req.getModelName().trim(), req.getSeatingCapacity().trim()
+                            existing = tariffRepository.findFirstByServiceTypeIgnoreCaseAndCategoryIgnoreCaseAndSeatingCapacityAndSeasonalFalse(
+                                    sType, req.getCategory().trim(), req.getSeatingCapacity().trim()
                             );
                         }
                     }
@@ -328,7 +328,6 @@ public class VehicleTariffService {
         entity.setState(reqState);
         entity.setCity(reqCity);
         entity.setCategory(req.getCategory().trim());
-        entity.setModelName(req.getModelName().trim());
         entity.setSeatingCapacity(req.getSeatingCapacity().trim());
         entity.setFuelType((req.getFuelType() != null && !req.getFuelType().isBlank()) ? req.getFuelType().trim() : "Diesel");
         entity.setSeasonal(Boolean.TRUE.equals(req.getSeasonal()));
@@ -473,10 +472,6 @@ public class VehicleTariffService {
 
         List<VehicleTariff> toUpdate = new ArrayList<>();
         for (VehicleTariff t : all) {
-            if (!normalizedModels.isEmpty()) {
-                String tModel = t.getModelName() != null ? t.getModelName().trim().toLowerCase() : "";
-                if (!normalizedModels.contains(tModel)) continue;
-            }
             if (!normalizedServices.isEmpty()) {
                 String tService = t.getServiceType() != null ? t.getServiceType().trim().toUpperCase() : "OUTSTATION";
                 boolean matchesService = normalizedServices.contains(tService)
@@ -572,11 +567,10 @@ public class VehicleTariffService {
         String city = (t.getCity() != null && !t.getCity().isBlank()) ? t.getCity().trim().toLowerCase() : "all";
         String state = (t.getState() != null && !t.getState().isBlank()) ? t.getState().trim().toLowerCase() : "all";
         String category = (t.getCategory() != null && !t.getCategory().isBlank()) ? t.getCategory().trim().toLowerCase() : "all";
-        String model = (t.getModelName() != null && !t.getModelName().isBlank()) ? t.getModelName().trim().toLowerCase() : "all";
         String fuel = (t.getFuelType() != null && !t.getFuelType().isBlank()) ? t.getFuelType().trim().toLowerCase() : "all";
         String seats = (t.getSeatingCapacity() != null && !t.getSeatingCapacity().isBlank()) ? t.getSeatingCapacity().trim() : "all";
         String pkg = (t.getPackageHours() != null) ? ("_pkg" + t.getPackageHours()) : "";
-        return prefix + "_" + state + "_" + city + "_" + category + "_" + model + "_" + fuel + "_" + seats + pkg;
+        return prefix + "_" + state + "_" + city + "_" + category + "_" + fuel + "_" + seats + pkg;
     }
 
     @Transactional(readOnly = true)
@@ -699,16 +693,15 @@ public class VehicleTariffService {
                 .filter(t -> !Boolean.FALSE.equals(t.getActive()))
                 .toList();
 
-        // 1. Check for active Seasonal Tariff first
+        // 1. Check for active Seasonal Tariff first (category-wise)
         Optional<VehicleTariff> seasonalOpt = Optional.empty();
-        if (category != null && modelName != null && seatingCapacity != null) {
+        if (category != null && seatingCapacity != null) {
             seasonalOpt = safeTariffs.stream().filter(t ->
                     Boolean.TRUE.equals(t.getSeasonal())
                     && sType.equalsIgnoreCase(t.getServiceType())
                     && t.getStartDate() != null && t.getEndDate() != null
                     && !date.isBefore(t.getStartDate()) && !date.isAfter(t.getEndDate())
-                    && category.trim().equalsIgnoreCase(t.getCategory())
-                    && modelName.trim().equalsIgnoreCase(t.getModelName())
+                    && areCategoriesEqual(category, t.getCategory())
                     && areSeatsCompatible(seatingCapacity, t.getSeatingCapacity())
                     && isFuelCompatible(fuelType, t.getFuelType())
             ).findFirst();
@@ -719,14 +712,13 @@ public class VehicleTariffService {
 
         final boolean isLocal = "LOCAL".equalsIgnoreCase(sType);
 
-        // 2a. Priority 1: City-specific standard tariff
-        if (activeTariff == null && category != null && modelName != null && seatingCapacity != null && city != null && !city.isBlank()) {
+        // 2a. Priority 1: City-specific standard tariff (category-wise)
+        if (activeTariff == null && category != null && seatingCapacity != null && city != null && !city.isBlank()) {
             if (packageHours != null && isLocal) {
                 activeTariff = safeTariffs.stream().filter(t ->
                         !Boolean.TRUE.equals(t.getSeasonal())
                         && sType.equalsIgnoreCase(t.getServiceType())
-                        && category.trim().equalsIgnoreCase(t.getCategory())
-                        && modelName.trim().equalsIgnoreCase(t.getModelName())
+                        && areCategoriesEqual(category, t.getCategory())
                         && areSeatsCompatible(seatingCapacity, t.getSeatingCapacity())
                         && isFuelCompatible(fuelType, t.getFuelType())
                         && t.getCity() != null && areCitiesEqual(city, t.getCity())
@@ -737,22 +729,9 @@ public class VehicleTariffService {
                 activeTariff = safeTariffs.stream().filter(t ->
                         !Boolean.TRUE.equals(t.getSeasonal())
                         && sType.equalsIgnoreCase(t.getServiceType())
-                        && category.trim().equalsIgnoreCase(t.getCategory())
-                        && modelName.trim().equalsIgnoreCase(t.getModelName())
+                        && areCategoriesEqual(category, t.getCategory())
                         && areSeatsCompatible(seatingCapacity, t.getSeatingCapacity())
                         && t.getFuelType() != null && fuelType.trim().equalsIgnoreCase(t.getFuelType())
-                        && t.getCity() != null && areCitiesEqual(city, t.getCity())
-                        && (!isLocal || packageHours == null || t.getPackageHours() == null || t.getPackageHours().equals(packageHours))
-                ).findFirst().orElse(null);
-            }
-            if (activeTariff == null) {
-                activeTariff = safeTariffs.stream().filter(t ->
-                        !Boolean.TRUE.equals(t.getSeasonal())
-                        && sType.equalsIgnoreCase(t.getServiceType())
-                        && category.trim().equalsIgnoreCase(t.getCategory())
-                        && modelName.trim().equalsIgnoreCase(t.getModelName())
-                        && areSeatsCompatible(seatingCapacity, t.getSeatingCapacity())
-                        && isFuelCompatible(fuelType, t.getFuelType())
                         && t.getCity() != null && areCitiesEqual(city, t.getCity())
                         && (!isLocal || packageHours == null || t.getPackageHours() == null || t.getPackageHours().equals(packageHours))
                 ).findFirst().orElse(null);
@@ -771,13 +750,12 @@ public class VehicleTariffService {
         }
 
         // 2b. Priority 2: State-level standard tariff (where city = 'ALL' or null)
-        if (activeTariff == null && category != null && modelName != null && seatingCapacity != null && state != null && !state.isBlank()) {
+        if (activeTariff == null && category != null && seatingCapacity != null && state != null && !state.isBlank()) {
             if (packageHours != null && isLocal) {
                 activeTariff = safeTariffs.stream().filter(t ->
                         !Boolean.TRUE.equals(t.getSeasonal())
                         && sType.equalsIgnoreCase(t.getServiceType())
-                        && category.trim().equalsIgnoreCase(t.getCategory())
-                        && modelName.trim().equalsIgnoreCase(t.getModelName())
+                        && areCategoriesEqual(category, t.getCategory())
                         && areSeatsCompatible(seatingCapacity, t.getSeatingCapacity())
                         && isFuelCompatible(fuelType, t.getFuelType())
                         && (t.getCity() == null || t.getCity().isBlank() || "all".equalsIgnoreCase(t.getCity().trim()))
@@ -789,8 +767,7 @@ public class VehicleTariffService {
                 activeTariff = safeTariffs.stream().filter(t ->
                         !Boolean.TRUE.equals(t.getSeasonal())
                         && sType.equalsIgnoreCase(t.getServiceType())
-                        && category.trim().equalsIgnoreCase(t.getCategory())
-                        && modelName.trim().equalsIgnoreCase(t.getModelName())
+                        && areCategoriesEqual(category, t.getCategory())
                         && areSeatsCompatible(seatingCapacity, t.getSeatingCapacity())
                         && t.getFuelType() != null && fuelType.trim().equalsIgnoreCase(t.getFuelType())
                         && (t.getCity() == null || t.getCity().isBlank() || "all".equalsIgnoreCase(t.getCity().trim()))
@@ -802,8 +779,7 @@ public class VehicleTariffService {
                 activeTariff = safeTariffs.stream().filter(t ->
                         !Boolean.TRUE.equals(t.getSeasonal())
                         && sType.equalsIgnoreCase(t.getServiceType())
-                        && category.trim().equalsIgnoreCase(t.getCategory())
-                        && modelName.trim().equalsIgnoreCase(t.getModelName())
+                        && areCategoriesEqual(category, t.getCategory())
                         && areSeatsCompatible(seatingCapacity, t.getSeatingCapacity())
                         && isFuelCompatible(fuelType, t.getFuelType())
                         && (t.getCity() == null || t.getCity().isBlank() || "all".equalsIgnoreCase(t.getCity().trim()))
@@ -814,13 +790,12 @@ public class VehicleTariffService {
         }
 
         // 2c. Fallback: If no city/state filter specified, look up tariff for this EXACT serviceType
-        if (activeTariff == null && category != null && modelName != null && seatingCapacity != null && (city == null || city.isBlank())) {
+        if (activeTariff == null && category != null && seatingCapacity != null && (city == null || city.isBlank())) {
             if (packageHours != null && isLocal) {
                 activeTariff = safeTariffs.stream().filter(t ->
                         !Boolean.TRUE.equals(t.getSeasonal())
                         && sType.equalsIgnoreCase(t.getServiceType())
-                        && category.trim().equalsIgnoreCase(t.getCategory())
-                        && modelName.trim().equalsIgnoreCase(t.getModelName())
+                        && areCategoriesEqual(category, t.getCategory())
                         && areSeatsCompatible(seatingCapacity, t.getSeatingCapacity())
                         && isFuelCompatible(fuelType, t.getFuelType())
                         && t.getPackageHours() != null && t.getPackageHours().equals(packageHours)
@@ -830,8 +805,7 @@ public class VehicleTariffService {
                 activeTariff = safeTariffs.stream().filter(t ->
                         !Boolean.TRUE.equals(t.getSeasonal())
                         && sType.equalsIgnoreCase(t.getServiceType())
-                        && category.trim().equalsIgnoreCase(t.getCategory())
-                        && modelName.trim().equalsIgnoreCase(t.getModelName())
+                        && areCategoriesEqual(category, t.getCategory())
                         && areSeatsCompatible(seatingCapacity, t.getSeatingCapacity())
                         && t.getFuelType() != null && fuelType.trim().equalsIgnoreCase(t.getFuelType())
                         && (!isLocal || packageHours == null || t.getPackageHours() == null || t.getPackageHours().equals(packageHours))
@@ -841,8 +815,7 @@ public class VehicleTariffService {
                 activeTariff = safeTariffs.stream().filter(t ->
                         !Boolean.TRUE.equals(t.getSeasonal())
                         && sType.equalsIgnoreCase(t.getServiceType())
-                        && category.trim().equalsIgnoreCase(t.getCategory())
-                        && modelName.trim().equalsIgnoreCase(t.getModelName())
+                        && areCategoriesEqual(category, t.getCategory())
                         && areSeatsCompatible(seatingCapacity, t.getSeatingCapacity())
                         && isFuelCompatible(fuelType, t.getFuelType())
                         && (!isLocal || packageHours == null || t.getPackageHours() == null || t.getPackageHours().equals(packageHours))
@@ -855,7 +828,7 @@ public class VehicleTariffService {
             activeTariff = safeTariffs.stream().filter(t ->
                     !Boolean.TRUE.equals(t.getSeasonal())
                     && sType.equalsIgnoreCase(t.getServiceType())
-                    && category.trim().equalsIgnoreCase(t.getCategory())
+                    && areCategoriesEqual(category, t.getCategory())
                     && areSeatsCompatible(seatingCapacity, t.getSeatingCapacity())
                     && isFuelCompatible(fuelType, t.getFuelType())
             ).findFirst().orElse(null);
@@ -868,7 +841,6 @@ public class VehicleTariffService {
                         !Boolean.TRUE.equals(t.getSeasonal())
                         && isCompatibleServiceType(sType, t.getServiceType())
                         && (category == null || category.trim().equalsIgnoreCase(t.getCategory()))
-                        && (modelName == null || modelName.trim().equalsIgnoreCase(t.getModelName()))
                         && areSeatsCompatible(seatingCapacity, t.getSeatingCapacity())
                         && isFuelCompatible(fuelType, t.getFuelType())
                         && t.getCity() != null && areCitiesEqual(city, t.getCity())
@@ -879,7 +851,6 @@ public class VehicleTariffService {
                         !Boolean.TRUE.equals(t.getSeasonal())
                         && isCompatibleServiceType(sType, t.getServiceType())
                         && (category == null || category.trim().equalsIgnoreCase(t.getCategory()))
-                        && (modelName == null || modelName.trim().equalsIgnoreCase(t.getModelName()))
                         && areSeatsCompatible(seatingCapacity, t.getSeatingCapacity())
                         && isFuelCompatible(fuelType, t.getFuelType())
                 ).findFirst().orElse(null);
@@ -969,11 +940,8 @@ public class VehicleTariffService {
         if (seasonalOpt.isPresent()) {
             hasModelTariff = true;
         } else if (activeTariff != null) {
-            boolean modelMatches = (activeTariff.getModelName() == null || activeTariff.getModelName().isBlank()
-                    || "all".equalsIgnoreCase(activeTariff.getModelName().trim())
-                    || activeTariff.getModelName().trim().equalsIgnoreCase(modelName != null ? modelName.trim() : ""));
             boolean seatsMatch = areSeatsCompatible(seatingCapacity, activeTariff.getSeatingCapacity());
-            hasModelTariff = modelMatches && seatsMatch;
+            hasModelTariff = seatsMatch;
         }
         result.put("hasTariff", hasModelTariff);
         result.put("discountPercentage", activeTariff != null && activeTariff.getDiscountPercentage() != null ? activeTariff.getDiscountPercentage() : BigDecimal.ZERO);

@@ -71,7 +71,6 @@ public class AirportTariffService {
         entity.setMinKm(req.getMinKm() != null ? req.getMinKm() : 0);
         entity.setMaxKm(req.getMaxKm() != null ? req.getMaxKm() : 35);
         entity.setCategory(req.getCategory() != null ? req.getCategory().trim() : "Sedan");
-        entity.setModelName(req.getModelName() != null && !req.getModelName().isBlank() ? req.getModelName().trim() : "ALL");
         entity.setSeatingCapacity(req.getSeatingCapacity() != null && !req.getSeatingCapacity().isBlank() ? req.getSeatingCapacity().trim() : "4");
         entity.setFuelType(req.getFuelType() != null && !req.getFuelType().isBlank() ? req.getFuelType().trim() : "ALL");
         entity.setCustomerFare(req.getCustomerFare());
@@ -229,15 +228,7 @@ public class AirportTariffService {
     }
 
     private boolean isModelMatching(AirportTariff t, String modelName) {
-        if (t.getModelName() == null || t.getModelName().isBlank() || "ALL".equalsIgnoreCase(t.getModelName().trim())) {
-            return true;
-        }
-        if (modelName == null || modelName.isBlank()) {
-            return true;
-        }
-        String tModel = t.getModelName().trim().toLowerCase();
-        String m = modelName.trim().toLowerCase();
-        return m.contains(tModel) || tModel.contains(m);
+        return true; // Category-wise pricing: match by Category + Seating
     }
 
     private boolean isDateValid(AirportTariff t, LocalDate date) {
@@ -327,7 +318,7 @@ public class AirportTariffService {
     private boolean isCategoryMatching(AirportTariff t, String category) {
         if (category == null || category.isBlank()) return true;
         if (t.getCategory() == null || t.getCategory().isBlank() || "ALL".equalsIgnoreCase(t.getCategory().trim())) return true;
-        return t.getCategory().trim().equalsIgnoreCase(category.trim());
+        return VehicleTariffService.areCategoriesEqual(t.getCategory(), category);
     }
 
     private boolean isDistanceMatching(AirportTariff t, int distanceKm) {
@@ -433,7 +424,6 @@ public class AirportTariffService {
                 .city(city)
                 .airportName(airportName)
                 .category(category)
-                .modelName("ALL")
                 .seatingCapacity(seats)
                 .fuelType("ALL")
                 .minKm(minKm)
@@ -467,7 +457,6 @@ public class AirportTariffService {
                 .minKm(t.getMinKm())
                 .maxKm(t.getMaxKm())
                 .category(t.getCategory())
-                .modelName(t.getModelName())
                 .seatingCapacity(t.getSeatingCapacity())
                 .fuelType(t.getFuelType())
                 .customerFare(t.getCustomerFare())

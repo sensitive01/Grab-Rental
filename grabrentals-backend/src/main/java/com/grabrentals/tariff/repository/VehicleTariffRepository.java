@@ -20,20 +20,20 @@ public interface VehicleTariffRepository extends JpaRepository<VehicleTariff, UU
 
     List<VehicleTariff> findByServiceTypeIgnoreCase(String serviceType);
 
-    Optional<VehicleTariff> findFirstByCategoryIgnoreCaseAndModelNameIgnoreCaseAndSeatingCapacityAndSeasonalFalse(
-            String category, String modelName, String seatingCapacity
+    Optional<VehicleTariff> findFirstByCategoryIgnoreCaseAndSeatingCapacityAndSeasonalFalse(
+            String category, String seatingCapacity
     );
 
-    Optional<VehicleTariff> findFirstByCategoryIgnoreCaseAndModelNameIgnoreCaseAndSeatingCapacityAndFuelTypeIgnoreCaseAndSeasonalFalse(
-            String category, String modelName, String seatingCapacity, String fuelType
+    Optional<VehicleTariff> findFirstByCategoryIgnoreCaseAndSeatingCapacityAndFuelTypeIgnoreCaseAndSeasonalFalse(
+            String category, String seatingCapacity, String fuelType
     );
 
-    Optional<VehicleTariff> findFirstByServiceTypeIgnoreCaseAndCategoryIgnoreCaseAndModelNameIgnoreCaseAndSeatingCapacityAndSeasonalFalse(
-            String serviceType, String category, String modelName, String seatingCapacity
+    Optional<VehicleTariff> findFirstByServiceTypeIgnoreCaseAndCategoryIgnoreCaseAndSeatingCapacityAndSeasonalFalse(
+            String serviceType, String category, String seatingCapacity
     );
 
-    Optional<VehicleTariff> findFirstByServiceTypeIgnoreCaseAndCategoryIgnoreCaseAndModelNameIgnoreCaseAndSeatingCapacityAndFuelTypeIgnoreCaseAndSeasonalFalse(
-            String serviceType, String category, String modelName, String seatingCapacity, String fuelType
+    Optional<VehicleTariff> findFirstByServiceTypeIgnoreCaseAndCategoryIgnoreCaseAndSeatingCapacityAndFuelTypeIgnoreCaseAndSeasonalFalse(
+            String serviceType, String category, String seatingCapacity, String fuelType
     );
 
     Optional<VehicleTariff> findFirstByServiceTypeIgnoreCaseAndCategoryIgnoreCaseAndSeasonalFalse(
@@ -44,12 +44,10 @@ public interface VehicleTariffRepository extends JpaRepository<VehicleTariff, UU
            "AND LOWER(t.serviceType) = LOWER(:serviceType) " +
            "AND :targetDate BETWEEN t.startDate AND t.endDate " +
            "AND LOWER(t.category) = LOWER(:category) " +
-           "AND LOWER(t.modelName) = LOWER(:modelName) " +
            "AND t.seatingCapacity = :seatingCapacity")
     Optional<VehicleTariff> findSeasonalTariff(
             @Param("serviceType") String serviceType,
             @Param("category") String category,
-            @Param("modelName") String modelName,
             @Param("seatingCapacity") String seatingCapacity,
             @Param("targetDate") LocalDate targetDate
     );
@@ -67,13 +65,11 @@ public interface VehicleTariffRepository extends JpaRepository<VehicleTariff, UU
     @Query("SELECT t FROM VehicleTariff t WHERE t.seasonal = false " +
            "AND LOWER(t.serviceType) = LOWER(:serviceType) " +
            "AND LOWER(t.category) = LOWER(:category) " +
-           "AND LOWER(t.modelName) = LOWER(:modelName) " +
            "AND t.seatingCapacity = :seatingCapacity " +
            "AND LOWER(t.city) = LOWER(:city)")
     Optional<VehicleTariff> findStandardByModelAndCity(
             @Param("serviceType") String serviceType,
             @Param("category") String category,
-            @Param("modelName") String modelName,
             @Param("seatingCapacity") String seatingCapacity,
             @Param("city") String city
     );
@@ -81,14 +77,12 @@ public interface VehicleTariffRepository extends JpaRepository<VehicleTariff, UU
     @Query("SELECT t FROM VehicleTariff t WHERE t.seasonal = false " +
            "AND LOWER(t.serviceType) = LOWER(:serviceType) " +
            "AND LOWER(t.category) = LOWER(:category) " +
-           "AND LOWER(t.modelName) = LOWER(:modelName) " +
            "AND t.seatingCapacity = :seatingCapacity " +
            "AND (LOWER(t.fuelType) = LOWER(:fuelType) OR (:fuelType = 'Diesel' AND t.fuelType IS NULL)) " +
            "AND LOWER(t.city) = LOWER(:city)")
     Optional<VehicleTariff> findStandardByModelAndCityAndFuel(
             @Param("serviceType") String serviceType,
             @Param("category") String category,
-            @Param("modelName") String modelName,
             @Param("seatingCapacity") String seatingCapacity,
             @Param("fuelType") String fuelType,
             @Param("city") String city
@@ -97,14 +91,12 @@ public interface VehicleTariffRepository extends JpaRepository<VehicleTariff, UU
     @Query("SELECT t FROM VehicleTariff t WHERE t.seasonal = false " +
            "AND LOWER(t.serviceType) = LOWER(:serviceType) " +
            "AND LOWER(t.category) = LOWER(:category) " +
-           "AND LOWER(t.modelName) = LOWER(:modelName) " +
            "AND t.seatingCapacity = :seatingCapacity " +
            "AND (LOWER(t.city) = 'all' OR t.city IS NULL OR t.city = '') " +
            "AND LOWER(t.state) = LOWER(:state)")
     Optional<VehicleTariff> findStandardByModelAndState(
             @Param("serviceType") String serviceType,
             @Param("category") String category,
-            @Param("modelName") String modelName,
             @Param("seatingCapacity") String seatingCapacity,
             @Param("state") String state
     );
@@ -112,7 +104,6 @@ public interface VehicleTariffRepository extends JpaRepository<VehicleTariff, UU
     @Query("SELECT t FROM VehicleTariff t WHERE t.seasonal = false " +
            "AND LOWER(t.serviceType) = LOWER(:serviceType) " +
            "AND LOWER(t.category) = LOWER(:category) " +
-           "AND LOWER(t.modelName) = LOWER(:modelName) " +
            "AND t.seatingCapacity = :seatingCapacity " +
            "AND (LOWER(t.fuelType) = LOWER(:fuelType) OR (:fuelType = 'Diesel' AND t.fuelType IS NULL)) " +
            "AND (LOWER(t.city) = 'all' OR t.city IS NULL OR t.city = '') " +
@@ -120,7 +111,6 @@ public interface VehicleTariffRepository extends JpaRepository<VehicleTariff, UU
     Optional<VehicleTariff> findStandardByModelAndStateAndFuel(
             @Param("serviceType") String serviceType,
             @Param("category") String category,
-            @Param("modelName") String modelName,
             @Param("seatingCapacity") String seatingCapacity,
             @Param("fuelType") String fuelType,
             @Param("state") String state
@@ -129,7 +119,6 @@ public interface VehicleTariffRepository extends JpaRepository<VehicleTariff, UU
     @Query("SELECT t FROM VehicleTariff t WHERE t.seasonal = false " +
            "AND LOWER(t.serviceType) = LOWER(:serviceType) " +
            "AND LOWER(t.category) = LOWER(:category) " +
-           "AND LOWER(t.modelName) = LOWER(:modelName) " +
            "AND t.seatingCapacity = :seatingCapacity " +
            "AND (LOWER(t.fuelType) = LOWER(:fuelType) OR (:fuelType = 'Diesel' AND t.fuelType IS NULL)) " +
            "AND LOWER(t.city) = LOWER(:city) " +
@@ -137,7 +126,6 @@ public interface VehicleTariffRepository extends JpaRepository<VehicleTariff, UU
     Optional<VehicleTariff> findStandardByModelAndCityAndFuelAndPackageHours(
             @Param("serviceType") String serviceType,
             @Param("category") String category,
-            @Param("modelName") String modelName,
             @Param("seatingCapacity") String seatingCapacity,
             @Param("fuelType") String fuelType,
             @Param("city") String city,
@@ -147,7 +135,6 @@ public interface VehicleTariffRepository extends JpaRepository<VehicleTariff, UU
     @Query("SELECT t FROM VehicleTariff t WHERE t.seasonal = false " +
            "AND LOWER(t.serviceType) = LOWER(:serviceType) " +
            "AND LOWER(t.category) = LOWER(:category) " +
-           "AND LOWER(t.modelName) = LOWER(:modelName) " +
            "AND t.seatingCapacity = :seatingCapacity " +
            "AND (LOWER(t.fuelType) = LOWER(:fuelType) OR (:fuelType = 'Diesel' AND t.fuelType IS NULL)) " +
            "AND (LOWER(t.city) = 'all' OR t.city IS NULL OR t.city = '') " +
@@ -156,7 +143,6 @@ public interface VehicleTariffRepository extends JpaRepository<VehicleTariff, UU
     Optional<VehicleTariff> findStandardByModelAndStateAndFuelAndPackageHours(
             @Param("serviceType") String serviceType,
             @Param("category") String category,
-            @Param("modelName") String modelName,
             @Param("seatingCapacity") String seatingCapacity,
             @Param("fuelType") String fuelType,
             @Param("state") String state,
@@ -166,7 +152,6 @@ public interface VehicleTariffRepository extends JpaRepository<VehicleTariff, UU
     @Query("SELECT t FROM VehicleTariff t WHERE t.seasonal = false " +
            "AND LOWER(t.serviceType) = LOWER(:serviceType) " +
            "AND LOWER(t.category) = LOWER(:category) " +
-           "AND LOWER(t.modelName) = LOWER(:modelName) " +
            "AND t.seatingCapacity = :seatingCapacity " +
            "AND (LOWER(t.fuelType) = LOWER(:fuelType) OR (:fuelType = 'Diesel' AND t.fuelType IS NULL)) " +
            "AND (t.city IS NULL OR LOWER(t.city) = 'all' OR t.city = '') " +
@@ -175,7 +160,6 @@ public interface VehicleTariffRepository extends JpaRepository<VehicleTariff, UU
     Optional<VehicleTariff> findStandardAllCitiesByModelAndFuelAndPackageHours(
             @Param("serviceType") String serviceType,
             @Param("category") String category,
-            @Param("modelName") String modelName,
             @Param("seatingCapacity") String seatingCapacity,
             @Param("fuelType") String fuelType,
             @Param("packageHours") Integer packageHours

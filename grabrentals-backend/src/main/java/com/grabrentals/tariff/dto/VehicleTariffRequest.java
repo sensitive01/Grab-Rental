@@ -21,9 +21,6 @@ public class VehicleTariffRequest {
     @NotBlank(message = "Vehicle category is required")
     private String category;
 
-    @NotBlank(message = "Model name is required")
-    private String modelName;
-
     @NotBlank(message = "Seating capacity is required")
     private String seatingCapacity;
 

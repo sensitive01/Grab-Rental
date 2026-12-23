@@ -17,7 +17,6 @@ public class VehicleTariffResponse {
 
     private UUID id;
     private String category;
-    private String modelName;
     private String seatingCapacity;
     private String fuelType;
     private Boolean seasonal;
@@ -90,7 +89,6 @@ public class VehicleTariffResponse {
         return VehicleTariffResponse.builder()
                 .id(entity.getId())
                 .category(entity.getCategory())
-                .modelName(entity.getModelName())
                 .seatingCapacity(entity.getSeatingCapacity())
                 .fuelType(entity.getFuelType() != null && !entity.getFuelType().isBlank() ? entity.getFuelType() : "Diesel")
                 .seasonal(entity.getSeasonal())

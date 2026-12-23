@@ -197,9 +197,12 @@ function cleanCityName(fullString, cityHint = "") {
   if (cityHint && typeof cityHint === "string" && cityHint.trim()) {
     const hint = cityHint.trim();
     const hintLower = hint.toLowerCase();
-    if (hintLower === "bengaluru") return "Bangalore";
-    if (hintLower === "mysuru") return "Mysore";
-    return hint;
+    if (hintLower === "bengaluru" || hintLower === "bangalore") return "Bangalore";
+    if (hintLower === "mysuru" || hintLower === "mysore") return "Mysore";
+    const looksLikeStreet = /^\d|\/|\b(rd|road|street|st|cross|main|nagar|colony|layout|phase|sector|block)\b/i.test(hint);
+    if (!looksLikeStreet) {
+      return hint;
+    }
   }
   if (!fullString) return "";
   const lower = fullString.toLowerCase();
@@ -640,6 +643,7 @@ function SelectVehicleContent() {
     const uniqueVehicles = backendVehicles.filter((car) => {
       const carIdentifier = `${car.title || car.model || car.name || ""} ${car.category || ""}`.toLowerCase();
       if (carIdentifier.includes("hycross")) return false;
+      if ((car.title || "").trim().toUpperCase() === "ALL") return false;
       const key = `${(car.title || car.model || car.name || "").trim().toLowerCase()}_${(car.category || "").trim().toLowerCase()}_${car.seatingCapacity || car.seating || 4}_${(car.fuelType || "").trim().toLowerCase()}`;
       if (seen.has(key)) return false;
       seen.add(key);
@@ -832,11 +836,10 @@ function SelectVehicleContent() {
       };
     });
 
-    // Group priced vehicles: by category+seating for fixed One-Way Hatchback/Sedan/SUV routes,
+    // Group priced vehicles by category+seating for Hatchback/Sedan/SUV across all trip types,
     // while keeping Innova, Innova Crysta, Tempo, Urbania, and Bus as separate exact-model cards.
     const grouped = new Map();
     pricedList.forEach((item) => {
-      const isFixed = Boolean(item.pricing?.isFixedRoute ?? item.pricing?.fixedRoute);
       const combinedLabel = `${item.category || ""} ${item.title || ""}`.toLowerCase();
       const titleLower = (item.title || "").trim().toLowerCase();
       const catLower = (item.category || "").trim().toLowerCase();
@@ -849,41 +852,44 @@ function SelectVehicleContent() {
         modelKey = `exact_innova_${seats}`;
       } else if (/(tempo|bus|urbania)/i.test(combinedLabel)) {
         modelKey = `exact_${titleLower}_${catLower}_${seats}`;
-      } else if (isFixed) {
-        modelKey = `fixed_${catLower}_${seats}`;
       } else {
-        modelKey = `${titleLower}_${catLower}_${seats}`;
+        modelKey = `cat_${catLower}_${seats}`;
       }
 
+      const itemTitleClean = (item.title || "").trim();
+      const isValidTitle = itemTitleClean && itemTitleClean.toUpperCase() !== "ALL";
       if (!grouped.has(modelKey)) {
         grouped.set(modelKey, {
           ...item,
-          modelNames: item.title ? [item.title] : [],
+          modelNames: isValidTitle ? [itemTitleClean] : [],
           availableFuels: [item.fuelType],
           fuelVariants: { [item.fuelType]: item },
         });
       } else {
         const existing = grouped.get(modelKey);
-        if (item.title && !existing.modelNames.includes(item.title)) {
-          existing.modelNames.push(item.title);
+        if (isValidTitle && !existing.modelNames.includes(itemTitleClean)) {
+          existing.modelNames.push(itemTitleClean);
         }
-        if (!existing.fuelVariants[item.fuelType]) {
+        const prevVariant = existing.fuelVariants[item.fuelType];
+        if (!prevVariant) {
           existing.fuelVariants[item.fuelType] = item;
           existing.availableFuels.push(item.fuelType);
+        } else if (Number(item.tripFare || 0) > 0 && Number(item.tripFare) < Number(prevVariant.tripFare || Infinity)) {
+          existing.fuelVariants[item.fuelType] = item;
         }
       }
     });
     return Array.from(grouped.values()).map((entry) => {
-      if (!(entry.pricing?.isFixedRoute ?? entry.pricing?.fixedRoute)) return entry;
       const names = entry.modelNames || [entry.title];
       const combinedEntry = `${entry.category || ""} ${entry.title || ""}`.toLowerCase();
       const isExactCat = /(crysta|hycross|tempo|bus|urbania|innova)/i.test(combinedEntry);
       const displayTitle = names.length > 1 ? names.slice(0, 2).join(", ") : (names[0] || entry.title);
       const titleTag = (!isExactCat && names.length > 1) ? "or similar" : (isExactCat ? "exact model" : "or similar");
+      const cardImage = entry.image;
       const enrichedVariants = Object.fromEntries(
         Object.entries(entry.fuelVariants || {}).map(([fuelKey, variant]) => [
           fuelKey,
-          { ...variant, displayTitle, titleTag },
+          { ...variant, image: cardImage, displayTitle, titleTag },
         ])
       );
       return {
@@ -1697,12 +1703,12 @@ function SelectVehicleContent() {
                     style={{ animationDelay: `${Math.min(idx * 40, 400)}ms` }}
                     className="bg-white rounded-2xl border border-slate-200 p-4 hover:border-[#003c80] hover:shadow-md transition-all flex flex-col justify-between group animate-vehicle-card"
                   >
-                    {/* Top Row: Left Image + Right Info */}
+      {/* Top Row: Left Image + Right Info */}
                     <div className="flex gap-4 items-start">
 
                       {/* Vehicle Image */}
                       <div
-                        onClick={() => setSelectedVehicleForDetail(activeCar)}
+                        onClick={() => setSelectedVehicleForDetail({ ...activeCar, displayTitle: car.displayTitle, titleTag: car.titleTag })}
                         className="relative w-44 sm:w-48 h-32 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 flex-shrink-0 cursor-pointer"
                       >
                         <Image
@@ -1721,7 +1727,7 @@ function SelectVehicleContent() {
                         {/* Title - Clickable to View */}
                         <div>
                           <h4
-                            onClick={() => setSelectedVehicleForDetail(activeCar)}
+                            onClick={() => setSelectedVehicleForDetail({ ...activeCar, displayTitle: car.displayTitle, titleTag: car.titleTag })}
                             className="font-bold text-[#003c80] text-sm sm:text-base leading-tight line-clamp-2 hover:underline cursor-pointer"
                           >
                             {car.displayTitle || activeCar.title}
@@ -1839,7 +1845,7 @@ function SelectVehicleContent() {
                   >
                     <div className="flex items-center gap-4 flex-1">
                       <div
-                        onClick={() => setSelectedVehicleForDetail(activeCar)}
+                        onClick={() => setSelectedVehicleForDetail({ ...activeCar, displayTitle: car.displayTitle, titleTag: car.titleTag })}
                         className="relative w-40 h-28 rounded-xl bg-slate-50 border border-slate-100 overflow-hidden shrink-0 cursor-pointer"
                       >
                         <Image
@@ -1855,7 +1861,7 @@ function SelectVehicleContent() {
                       <div className="space-y-1.5 min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <h4
-                            onClick={() => setSelectedVehicleForDetail(activeCar)}
+                            onClick={() => setSelectedVehicleForDetail({ ...activeCar, displayTitle: car.displayTitle, titleTag: car.titleTag })}
                             className="font-bold text-[#003c80] text-base hover:underline cursor-pointer"
                           >
                             {car.displayTitle || activeCar.title}

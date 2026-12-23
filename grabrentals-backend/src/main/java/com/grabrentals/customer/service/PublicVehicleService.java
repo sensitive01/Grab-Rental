@@ -141,8 +141,14 @@ public class PublicVehicleService {
 
         long tDist = System.currentTimeMillis();
 
-        String lookupString = (fromCity != null && !fromCity.isBlank()) ? fromCity.trim() : cleanFrom;
-        String[] cityAndState = extractCityAndState(lookupString);
+        String[] cityAndState = extractCityAndState(cleanFrom);
+        if (fromCity != null && !fromCity.isBlank()) {
+            String[] hintCityState = extractCityAndState(fromCity.trim());
+            // Prefer fromCity only if it isn't a street/door-number fragment when cleanFrom already resolved a known hub
+            if (!fromCity.trim().matches("^\\d.*") && !fromCity.trim().contains("/")) {
+                cityAndState = hintCityState;
+            }
+        }
         String pickupCity = cityAndState[0];
         String pickupState = cityAndState[1];
 
@@ -266,9 +272,11 @@ public class PublicVehicleService {
             existingModelKeys.add(k);
         }
 
+        List<VehicleModelConfigResponse> baseCatalogConfigs = new ArrayList<>(activeConfigs);
+
         if (tariffs != null) {
             for (VehicleTariff t : tariffs) {
-                if (t.getModelName() == null || t.getModelName().isBlank()) continue;
+                if (t.getCategory() == null || t.getCategory().isBlank()) continue;
                 // Only consider tariffs matching this city/state
                 boolean matchesCity = (t.getCity() != null && VehicleTariffService.areCitiesEqual(pickupCity, t.getCity()));
                 boolean matchesState = (t.getState() != null && pickupState != null && t.getState().trim().equalsIgnoreCase(pickupState.trim()));
@@ -279,26 +287,43 @@ public class PublicVehicleService {
                 }
 
                 String seats = (t.getSeatingCapacity() != null && !t.getSeatingCapacity().isBlank()) ? t.getSeatingCapacity().trim() : "4";
-                String tariffFuel = (t.getFuelType() != null && !t.getFuelType().isBlank()) ? t.getFuelType().trim().toLowerCase() : "diesel";
-                String mLower = t.getModelName().trim().toLowerCase();
-                String catLower = t.getCategory() != null ? t.getCategory().trim().toLowerCase() : "";
-                String modelKey = mLower + "_" + catLower + "_" + seats + "_" + tariffFuel;
-                if (disabledModelKeys.contains(modelKey)
-                        || disabledModelKeys.contains(mLower + "_" + catLower + "_" + seats)
-                        || disabledModelSeatKeys.contains(mLower + "_" + seats)) {
-                    continue;
-                }
-                if (!existingModelKeys.contains(modelKey)) {
-                    existingModelKeys.add(modelKey);
-                    VehicleModelConfigResponse synthetic = VehicleModelConfigResponse.builder()
-                            .modelName(t.getModelName().trim())
-                            .category(t.getCategory() != null ? t.getCategory().trim() : "Hatchback")
-                            .seatingCapacity(seats)
-                            .fuelType(t.getFuelType() != null ? t.getFuelType().trim() : "Diesel")
-                            .active(true)
-                            .commonPhotoUrl(vehicleTariffService.resolveCommonPhoto(t.getCategory(), t.getModelName(), seats))
-                            .build();
-                    activeConfigs.add(synthetic);
+                String tariffFuel = (t.getFuelType() != null && !t.getFuelType().isBlank()) ? t.getFuelType().trim() : "Diesel";
+                String cat = t.getCategory().trim();
+
+                addCategoryFuelVariantIfMissing(
+                        baseCatalogConfigs, cat, seats, tariffFuel, Collections.emptySet(),
+                        activeConfigs, existingModelKeys, disabledModelKeys, disabledModelSeatKeys);
+            }
+        }
+
+        if (isOneWay && oneWayRouteTariffService != null) {
+            String routeToCity = (toCity != null && !toCity.isBlank()) ? toCity.trim() : extractCityAndState(cleanTo)[0];
+            if (routeToCity != null && !routeToCity.isBlank()) {
+                java.time.LocalDate travelDate = parseDateSafely(pickupDate);
+                List<com.grabrentals.tariff.dto.OneWayRouteTariffResponse> activeRoutes =
+                        oneWayRouteTariffService.getAllRoutes(null, null, null, null, "ACTIVE");
+                if (activeRoutes != null && !activeRoutes.isEmpty()) {
+                    List<com.grabrentals.tariff.dto.OneWayRouteTariffResponse> matchingRoutes = new ArrayList<>();
+                    Set<String> routeFuels = new HashSet<>();
+                    for (com.grabrentals.tariff.dto.OneWayRouteTariffResponse r : activeRoutes) {
+                        if (!matchesOneWayRoute(r, pickupCity, routeToCity, travelDate)) {
+                            continue;
+                        }
+                        matchingRoutes.add(r);
+                        if (r.getFuelType() != null && !r.getFuelType().isBlank() && !"ALL".equalsIgnoreCase(r.getFuelType().trim())) {
+                            routeFuels.add(r.getFuelType().trim().toLowerCase());
+                        }
+                    }
+                    for (com.grabrentals.tariff.dto.OneWayRouteTariffResponse r : matchingRoutes) {
+                        if (r.getCategory() == null || r.getCategory().isBlank()) continue;
+                        if (r.getFuelType() == null || r.getFuelType().isBlank() || "ALL".equalsIgnoreCase(r.getFuelType().trim())) continue;
+                        String seats = (r.getSeatingCapacity() != null && !r.getSeatingCapacity().isBlank())
+                                ? r.getSeatingCapacity().trim()
+                                : getDefaultSeatsForCategory(r.getCategory().trim());
+                        addCategoryFuelVariantIfMissing(
+                                baseCatalogConfigs, r.getCategory().trim(), seats, r.getFuelType().trim(), routeFuels,
+                                activeConfigs, existingModelKeys, disabledModelKeys, disabledModelSeatKeys);
+                    }
                 }
             }
         }
@@ -311,18 +336,13 @@ public class PublicVehicleService {
                 String seats = (at.getSeatingCapacity() != null && !at.getSeatingCapacity().isBlank())
                         ? at.getSeatingCapacity().trim()
                         : getDefaultSeatsForCategory(cat);
-                boolean isGenericModel = at.getModelName() == null || at.getModelName().isBlank() || "ALL".equalsIgnoreCase(at.getModelName().trim());
-                if (isGenericModel) {
-                    boolean categorySeatAlreadyPresent = activeConfigs.stream().anyMatch(c ->
-                            c.getCategory() != null && c.getCategory().trim().equalsIgnoreCase(cat)
-                                    && (c.getSeatingCapacity() == null || c.getSeatingCapacity().trim().equalsIgnoreCase(seats)));
-                    if (categorySeatAlreadyPresent) {
-                        continue;
-                    }
+                boolean categorySeatAlreadyPresent = activeConfigs.stream().anyMatch(c ->
+                        c.getCategory() != null && c.getCategory().trim().equalsIgnoreCase(cat)
+                                && (c.getSeatingCapacity() == null || c.getSeatingCapacity().trim().equalsIgnoreCase(seats)));
+                if (categorySeatAlreadyPresent) {
+                    continue;
                 }
-                String model = !isGenericModel
-                        ? at.getModelName().trim()
-                        : getDefaultModelNameForCategory(cat);
+                String model = getDefaultModelNameForCategory(cat);
                 String modelKey = model.trim().toLowerCase() + "_" + cat.trim().toLowerCase() + "_" + seats;
                 if (disabledModelKeys.contains(modelKey) || disabledModelSeatKeys.contains(model.trim().toLowerCase() + "_" + seats)) {
                     continue;
@@ -904,6 +924,8 @@ public class PublicVehicleService {
                     cards.add(card);
                 }
             }
+
+        includeSiblingModelsForGroupedCategories(cards, baseCatalogConfigs);
 
         long tDone = System.currentTimeMillis();
         log.info("[PERF] searchVehicles completed in {} ms (cards={})", (tDone - t0), cards.size());
@@ -1514,5 +1536,201 @@ public class PublicVehicleService {
         if (c.contains("INNOVA")) return "7";
         if (c.contains("SUV")) return "6";
         return "4";
+    }
+
+    private void addSyntheticModelIfMissing(
+            String modelName,
+            String category,
+            String seats,
+            String fuel,
+            List<VehicleModelConfigResponse> activeConfigs,
+            Set<String> existingModelKeys,
+            Set<String> disabledModelKeys,
+            Set<String> disabledModelSeatKeys
+    ) {
+        if (modelName == null || modelName.isBlank() || "ALL".equalsIgnoreCase(modelName.trim())) return;
+        String mTrim = modelName.trim();
+        String catTrim = (category != null && !category.isBlank()) ? category.trim() : "Hatchback";
+        String seatsTrim = (seats != null && !seats.isBlank()) ? seats.trim() : "4";
+        String fuelTrim = (fuel != null && !fuel.isBlank()) ? fuel.trim() : "Diesel";
+        String mLower = mTrim.toLowerCase();
+        String catLower = catTrim.toLowerCase();
+        String fuelLower = fuelTrim.toLowerCase();
+        String modelKey = mLower + "_" + catLower + "_" + seatsTrim + "_" + fuelLower;
+        if (disabledModelKeys.contains(modelKey)
+                || disabledModelKeys.contains(mLower + "_" + catLower + "_" + seatsTrim)
+                || disabledModelSeatKeys.contains(mLower + "_" + seatsTrim)) {
+            return;
+        }
+        if (!existingModelKeys.contains(modelKey)) {
+            existingModelKeys.add(modelKey);
+            VehicleModelConfigResponse synthetic = VehicleModelConfigResponse.builder()
+                    .modelName(mTrim)
+                    .category(catTrim)
+                    .seatingCapacity(seatsTrim)
+                    .fuelType(fuelTrim)
+                    .active(true)
+                    .commonPhotoUrl(vehicleTariffService.resolveCommonPhoto(catTrim, mTrim, seatsTrim))
+                    .build();
+            activeConfigs.add(synthetic);
+        }
+    }
+
+    private void addCategoryFuelVariantIfMissing(
+            List<VehicleModelConfigResponse> baseCatalogConfigs,
+            String category,
+            String seats,
+            String fuel,
+            Set<String> coveredFuels,
+            List<VehicleModelConfigResponse> activeConfigs,
+            Set<String> existingModelKeys,
+            Set<String> disabledModelKeys,
+            Set<String> disabledModelSeatKeys
+    ) {
+        if (fuel == null || fuel.isBlank() || "ALL".equalsIgnoreCase(fuel.trim())) return;
+        String fuelTrim = fuel.trim();
+        String fuelLower = fuelTrim.toLowerCase();
+
+        List<VehicleModelConfigResponse> matching = new ArrayList<>();
+        for (VehicleModelConfigResponse c : baseCatalogConfigs) {
+            if (c.getModelName() == null || c.getModelName().isBlank()) continue;
+            if (c.getModelName().toLowerCase().contains("hycross")) continue;
+            if (VehicleTariffService.areCategoriesEqual(c.getCategory(), category)
+                    && VehicleTariffService.areSeatsCompatible(c.getSeatingCapacity(), seats)) {
+                matching.add(c);
+            }
+        }
+        if (matching.isEmpty()) return;
+
+        for (VehicleModelConfigResponse c : matching) {
+            String cSeats = (c.getSeatingCapacity() != null && !c.getSeatingCapacity().isBlank()) ? c.getSeatingCapacity().trim() : seats;
+            String cCat = (c.getCategory() != null && !c.getCategory().isBlank()) ? c.getCategory().trim() : category;
+            String key = c.getModelName().trim().toLowerCase() + "_" + cCat.toLowerCase() + "_" + cSeats + "_" + fuelLower;
+            if (existingModelKeys.contains(key)) {
+                return;
+            }
+        }
+
+        VehicleModelConfigResponse chosen = matching.get(0);
+        if (coveredFuels != null && !coveredFuels.isEmpty()) {
+            for (VehicleModelConfigResponse c : matching) {
+                String cFuel = c.getFuelType() != null ? c.getFuelType().trim().toLowerCase() : "";
+                if (!coveredFuels.contains(cFuel)) {
+                    chosen = c;
+                    break;
+                }
+            }
+        }
+
+        String chosenSeats = (chosen.getSeatingCapacity() != null && !chosen.getSeatingCapacity().isBlank())
+                ? chosen.getSeatingCapacity().trim() : seats;
+        String chosenCat = (chosen.getCategory() != null && !chosen.getCategory().isBlank())
+                ? chosen.getCategory().trim() : category;
+        addSyntheticModelIfMissing(
+                chosen.getModelName(), chosenCat, chosenSeats, fuelTrim,
+                activeConfigs, existingModelKeys, disabledModelKeys, disabledModelSeatKeys);
+    }
+
+    private boolean matchesOneWayRoute(
+            com.grabrentals.tariff.dto.OneWayRouteTariffResponse r,
+            String fromCity,
+            String toCity,
+            LocalDate travelDate
+    ) {
+        if (r == null) return false;
+        boolean forward = VehicleTariffService.areCitiesEqual(fromCity, r.getFromCity())
+                && VehicleTariffService.areCitiesEqual(toCity, r.getToCity());
+        boolean reverse = Boolean.TRUE.equals(r.getBidirectional())
+                && VehicleTariffService.areCitiesEqual(fromCity, r.getToCity())
+                && VehicleTariffService.areCitiesEqual(toCity, r.getFromCity());
+        if (!forward && !reverse) return false;
+        if ("SEASONAL".equalsIgnoreCase(r.getPricingType()) && travelDate != null) {
+            if (r.getStartDate() != null && travelDate.isBefore(r.getStartDate())) return false;
+            if (r.getEndDate() != null && travelDate.isAfter(r.getEndDate())) return false;
+        }
+        return true;
+    }
+
+    private void includeSiblingModelsForGroupedCategories(
+            List<PublicVehicleCardDto> cards,
+            List<VehicleModelConfigResponse> baseCatalogConfigs
+    ) {
+        if (cards == null || cards.isEmpty() || baseCatalogConfigs == null || baseCatalogConfigs.isEmpty()) {
+            return;
+        }
+        Map<String, PublicVehicleCardDto> templateByGroup = new LinkedHashMap<>();
+        Map<String, Set<String>> presentModelsByGroup = new HashMap<>();
+
+        for (PublicVehicleCardDto card : cards) {
+            String cat = card.getCategory() != null ? card.getCategory().trim() : "";
+            String title = card.getTitle() != null ? card.getTitle().trim() : "";
+            String combined = (cat + " " + title).toLowerCase();
+            if (combined.contains("innova") || combined.contains("crysta") || combined.contains("hycross")
+                    || combined.contains("tempo") || combined.contains("bus") || combined.contains("urbania")) {
+                continue;
+            }
+            int seats = card.getSeatingCapacity() != null ? card.getSeatingCapacity() : 4;
+            String groupKey = cat.toLowerCase() + "_" + seats;
+            templateByGroup.putIfAbsent(groupKey, card);
+            presentModelsByGroup.computeIfAbsent(groupKey, k -> new HashSet<>()).add(title.toLowerCase());
+        }
+
+        for (Map.Entry<String, PublicVehicleCardDto> entry : templateByGroup.entrySet()) {
+            String groupKey = entry.getKey();
+            PublicVehicleCardDto tpl = entry.getValue();
+            Set<String> presentModels = presentModelsByGroup.getOrDefault(groupKey, Collections.emptySet());
+            String tplSeats = String.valueOf(tpl.getSeatingCapacity() != null ? tpl.getSeatingCapacity() : 4);
+
+            for (VehicleModelConfigResponse cfg : baseCatalogConfigs) {
+                String mName = cfg.getModelName() != null ? cfg.getModelName().trim() : "";
+                if (mName.isEmpty() || "ALL".equalsIgnoreCase(mName) || mName.toLowerCase().contains("hycross")) {
+                    continue;
+                }
+                if (!VehicleTariffService.areCategoriesEqual(cfg.getCategory(), tpl.getCategory())
+                        || !VehicleTariffService.areSeatsCompatible(cfg.getSeatingCapacity(), tplSeats)) {
+                    continue;
+                }
+                if (presentModels.contains(mName.toLowerCase())) {
+                    continue;
+                }
+                presentModels.add(mName.toLowerCase());
+                String img = (cfg.getCommonPhotoUrl() != null && !cfg.getCommonPhotoUrl().isBlank())
+                        ? cfg.getCommonPhotoUrl()
+                        : tpl.getImage();
+                cards.add(PublicVehicleCardDto.builder()
+                        .id("sibling-" + tpl.getId() + "-" + mName.toLowerCase().replaceAll("\\s+", "-"))
+                        .title(mName)
+                        .subtitle(tpl.getSubtitle())
+                        .category(tpl.getCategory())
+                        .rating(tpl.getRating())
+                        .ratingCount(tpl.getRatingCount())
+                        .seating(tpl.getSeating())
+                        .seatingCapacity(tpl.getSeatingCapacity())
+                        .image(img)
+                        .includedKms(tpl.getIncludedKms())
+                        .postLimitRate(tpl.getPostLimitRate())
+                        .pricing(tpl.getPricing())
+                        .fuelOptions(tpl.getFuelOptions())
+                        .inclusions(tpl.getInclusions())
+                        .exclusions(tpl.getExclusions())
+                        .availableCount(tpl.getAvailableCount())
+                        .badge(tpl.getBadge())
+                        .vehicleNumber(tpl.getVehicleNumber())
+                        .regNumber(tpl.getRegNumber())
+                        .vehicleType(tpl.getVehicleType())
+                        .fuelType(tpl.getFuelType())
+                        .transmission(tpl.getTransmission())
+                        .year(tpl.getYear())
+                        .dailyPrice(tpl.getDailyPrice())
+                        .perKmRate(tpl.getPerKmRate())
+                        .extraKmRate(tpl.getExtraKmRate())
+                        .location(tpl.getLocation())
+                        .chauffeur(tpl.getChauffeur())
+                        .chauffeurRating(tpl.getChauffeurRating())
+                        .status(tpl.getStatus())
+                        .description(tpl.getDescription())
+                        .build());
+            }
+        }
     }
 }

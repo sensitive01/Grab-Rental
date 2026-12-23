@@ -47,7 +47,8 @@ export default function VehicleDetailModal({
 
   if (!isOpen || !vehicle) return null;
 
-  const title = formatVehicleSavaariTitle(vehicle.title, vehicle.category, vehicle.vehicleType);
+  const title = vehicle.displayTitle || formatVehicleSavaariTitle(vehicle.title, vehicle.category, vehicle.vehicleType);
+  const titleTag = vehicle.titleTag;
   const plate = vehicle.vehicleNumber || vehicle.regNumber || "KA 01 AB 1234";
   const type = vehicle.vehicleType || vehicle.category || "SUV";
   const fuel = vehicle.fuelType || (vehicle.fuelOptions?.[0]) || "Diesel";
@@ -86,7 +87,14 @@ export default function VehicleDetailModal({
           <div className="flex items-center gap-3">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
             <div>
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900">{title}</h2>
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+                {title}
+                {titleTag && (
+                  <span className="italic font-normal text-slate-400 text-sm ml-1.5">
+                    {titleTag}
+                  </span>
+                )}
+              </h2>
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 {plate} • {isLocal ? "Local Hourly Package Fleet" : "Commercial Outstation Fleet"}
               </p>
